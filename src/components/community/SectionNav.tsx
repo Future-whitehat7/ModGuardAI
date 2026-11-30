@@ -1,7 +1,6 @@
 const links = [
-  { href: '#founding', label: 'Founding' },
-  { href: '#five', label: '5 minutes' },
-  { href: '#trust', label: 'Your work' },
+  { href: '#onboarding', label: 'Start' },
+  { href: '#five', label: 'Practice' },
   { href: '#play', label: 'Play' },
   { href: '#prompts', label: 'Prompts' },
   { href: '#resources', label: 'Resources' },

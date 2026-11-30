@@ -8,20 +8,18 @@ import { Fold } from '../components/community/Fold';
 import { JoinChannel } from '../components/community/JoinChannel';
 import { Showcase } from '../components/community/Showcase';
 import { FiveMinute } from '../components/community/FiveMinute';
-import { Founding } from '../components/community/Founding';
 import { Hackathons } from '../components/community/Hackathons';
 import { Mission } from '../components/community/Mission';
 import { Partnerships } from '../components/community/Partnerships';
 import { Play } from '../components/community/Play';
 import { PromptStudio } from '../components/community/PromptStudio';
 import { Resources } from '../components/community/Resources';
-import { PlayerPath } from '../components/community/PlayerPath';
+import { OnboardingPath } from '../components/community/OnboardingPath';
 import { Readiness } from '../components/community/Readiness';
 import { Roadmap } from '../components/community/Roadmap';
 import { Rewards } from '../components/community/Rewards';
 import { SectionNav } from '../components/community/SectionNav';
 import { Sponsorship } from '../components/community/Sponsorship';
-import { Trust } from '../components/community/Trust';
 
 const emptyBoard: CommunityBoard = { contributors: [], shipped: [], hackathons: [] };
 
@@ -29,7 +27,6 @@ export function Community() {
   const [board, setBoard] = useState<CommunityBoard>(emptyBoard);
   const [progress, setProgress] = useState<Progress>(emptyProgress);
   const [now] = useState(() => Date.now());
-  const [animate, setAnimate] = useState(false);
 
   useEffect(() => {
     setProgress(readProgress(window.localStorage.getItem(PROGRESS_KEY)));
@@ -50,7 +47,6 @@ export function Community() {
     setProgress((current) => {
       const next = { ...recordTask(current, taskId, today), displayName: displayName || current.displayName };
       window.localStorage.setItem(PROGRESS_KEY, JSON.stringify(next));
-      setAnimate(true);
       return next;
     });
   };
@@ -59,34 +55,27 @@ export function Community() {
     <article className="page-wrap community-page mx-auto w-full max-w-6xl px-4 sm:px-6">
       <p className="eyebrow">Community</p>
       <h1 className="display section-display mt-4 text-ice">The ModGuard community.</h1>
-      <p className="community-copy">Practice a scam check, study public tools, and read real builds. A community chat is opening soon.</p>
+      <p className="community-copy">Practice a check, use public tools, study real builds, and get credit when a build is confirmed.</p>
+      <JoinChannel placement="hero" />
+      <OnboardingPath />
       <JoinChannel placement="hero" />
       <SectionNav />
-      <Fold title="Your path" summary="Start with one example, then a build, then a public name.">
-        <PlayerPath progress={progress} animate={animate} />
-      </Fold>
-      <Fold title="Founding Contributor" summary="Shape what ships while the community is still early.">
-        <Founding board={board} />
-      </Fold>
-      <Fold title="Start in 5 minutes" summary="Label one practice example and leave with a card.">
+      <Fold title="Practice one example" summary="Two cases. About five minutes. You keep the card.">
         <FiveMinute progress={progress} onDone={onDone} />
       </Fold>
-      <Fold title="How your work is used" summary="You keep the credit, and you can leave with your record.">
-        <Trust />
-      </Fold>
-      <Fold title="Play" summary="A daily scam duel, a real-or-AI round, and a squad you can start.">
+      <Fold title="Play today's check" summary="Spot the scam, score a real-or-AI round, or start a squad.">
         <Play />
       </Fold>
-      <Fold title="Prompt generator" summary="Build a defensive prompt in this browser and copy it anywhere.">
+      <Fold title="Write a prompt you can reuse" summary="Pick a role and a goal. Copy a defensive prompt. Nothing is sent.">
         <PromptStudio />
       </Fold>
-      <Fold title="Public security tools" summary="Free checks, lookups, and official places to report a scam.">
+      <Fold title="Use public tools" summary="Check a link, a domain, or an image, then report it to the right office.">
         <Resources />
       </Fold>
-      <Fold title="Build and showcase" summary="Public GitHub repos you can read, with the license and the upstream.">
+      <Fold title="Read builds and ship yours" summary="See the license and the upstream. Submit a build you can share.">
         <Showcase />
       </Fold>
-      <Fold title="I'm in" summary="Leave your name if you want a note when the chat opens.">
+      <Fold title="Leave your name" summary="The chat invite goes to this list when the channel opens.">
         <CommunityForm
           id="join"
           formName="community-join"
@@ -100,31 +89,31 @@ export function Community() {
           ]}
         />
       </Fold>
-      <Fold title="Vibe Code Sprints" summary="Pick 24, 48, or 72 hours and tell us what you want to ship.">
+      <Fold title="Ship inside a sprint window" summary="24, 48, or 72 hours. Tell us what you want to build.">
         <Hackathons board={board} now={now} />
       </Fold>
-      <Fold title="The work is the mission" summary="A labeled sample is the safety check, not an errand.">
+      <Fold title="See why the example matters" summary="Labeling a sample is the check that protects the next person.">
         <Mission />
       </Fold>
-      <Fold title="Start a chapter" summary="Run the campus kit with your own club. No chapter is listed yet.">
+      <Fold title="Run a night with your club" summary="Download the kit. No chapter is listed until one is confirmed.">
         <CampusKit />
       </Fold>
-      <Fold title="Rewards" summary="Credit and a record of work that actually shipped.">
+      <Fold title="Get credit for work that ships" summary="A handle on a pattern ModGuard adopts, or a letter about the work.">
         <Rewards />
       </Fold>
-      <Fold title="Career path" summary="From a real contribution toward a letter about that work.">
+      <Fold title="Turn the work into a next step" summary="A letter cites the contribution. No hire is listed until one is real.">
         <Career />
       </Fold>
-      <Fold title="For leaders" summary="The one-time check is live. Ongoing monitoring is coming soon.">
+      <Fold title="Check a leader once" summary="Impersonation Check is available. Ongoing monitoring is not on sale.">
         <Readiness />
       </Fold>
-      <Fold title="Sponsor the community" summary="Three tiers. Pricing is on request.">
+      <Fold title="Back the people doing the work" summary="Supporter, hackathon, or founding. Pricing is on request.">
         <Sponsorship />
       </Fold>
-      <Fold title="Partnerships" summary="Tell us the work you want to try together.">
+      <Fold title="Start a partnership" summary="Tell us the slice you want to try. No partner is shown until one is agreed.">
         <Partnerships />
       </Fold>
-      <Fold title="Get updates" summary="Community chat opening soon. Join the list to get the invite.">
+      <Fold title="Get the chat invite" summary="Leave your email. We write when the channel opens.">
         <Roadmap />
       </Fold>
       <JoinChannel placement="end" />

@@ -4,6 +4,21 @@ import test from 'node:test';
 import { detailsShouldOpen } from '../src/community/fold.ts';
 import { CHANNEL_WAITLIST_COPY, COMMUNITY_CHANNEL_URL, channelHref } from '../src/community/channel.ts';
 import { AUTHORIZED_TESTING, SHOWCASE_REPOS } from '../src/community/showcase.ts';
+import { ONBOARDING_STEPS } from '../src/community/onboarding.ts';
+
+test('the onboarding path has four visible steps with real links', () => {
+  assert.deepEqual(ONBOARDING_STEPS.map((step) => step.title), ['Join', 'First task', 'Build', 'Showcase']);
+  assert.deepEqual(ONBOARDING_STEPS.map((step) => step.href), ['#waitlist-form', '#five', '#showcase', '#partner-form']);
+  for (const step of ONBOARDING_STEPS) {
+    assert.equal(step.instructions.length >= 1 && step.instructions.length <= 3, true);
+    assert.equal(step.time.length > 0, true);
+    assert.equal(/\d+\s+members/.test(step.time), false);
+  }
+  const page = readFileSync('src/pages/Community.tsx', 'utf8');
+  assert.equal(page.includes('OnboardingPath'), true);
+  assert.equal(page.includes('title="Your path"'), false);
+  assert.equal(page.includes('title="Founding Contributor"'), false);
+});
 
 test('a closed section opens for its own deep link and not for an empty hash', () => {
   assert.equal(detailsShouldOpen('', false), false);
