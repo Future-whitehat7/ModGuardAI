@@ -25,13 +25,29 @@ export async function verifyBadgeToken(token: string) {
   const ok = await crypto.subtle.verify({ name: 'Ed25519' }, key, signature, body);
   if (!ok) return { valid: false as const };
   const payload = JSON.parse(new TextDecoder().decode(body)) as {
-    name: string;
-    badge: string;
-    score: number;
-    total: number;
-    issued: string;
+    name?: unknown;
+    badge?: unknown;
+    score?: unknown;
+    total?: unknown;
+    issued?: unknown;
   };
-  return { valid: true as const, payload: { ...payload, id: credentialIdFromSig(parts[1]) } };
+  const issued = typeof payload.issued === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(payload.issued);
+  if (typeof payload.name !== 'string' || payload.name.trim().length === 0 || payload.name.length > 60
+    || typeof payload.badge !== 'string' || payload.badge.length === 0
+    || !Number.isInteger(payload.score) || !Number.isInteger(payload.total) || !issued) {
+    return { valid: false as const };
+  }
+  return {
+    valid: true as const,
+    payload: {
+      name: payload.name,
+      badge: payload.badge,
+      score: payload.score as number,
+      total: payload.total as number,
+      issued: payload.issued as string,
+      id: credentialIdFromSig(parts[1]),
+    },
+  };
 }
 
 export function linkedInUrl(input: { name: string; issued: string; id: string; verifyUrl: string }) {

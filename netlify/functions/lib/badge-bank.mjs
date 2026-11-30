@@ -2,6 +2,7 @@
 export const PASS_RATIO = 0.8;
 export const QUIZ_SIZE = 12;
 export const MIN_MS = 45000;
+export const MAX_MS = 30 * 60 * 1000;
 
 export const badgeBank = [
   { id: 'sms-lock', prompt: 'A text says your bank locked the account and to tap a link that is not the bank’s own domain. What is this?', choices: ['A scam', 'A routine notice'], answer: 0, explanation: 'A lock notice that sends you to a lookalike site is a classic phishing text.' },
@@ -50,13 +51,21 @@ export function drawQuiz(bank, size, random = Math.random) {
 export function gradeAnswers(bank, answers) {
   const byId = new Map(bank.map((item) => [item.id, item]));
   const review = [];
+  const seen = new Set();
   let correct = 0;
   for (const answer of answers) {
     const item = byId.get(answer.id);
-    if (!item) continue;
+    if (!item || seen.has(item.id)) continue;
+    seen.add(item.id);
     const ok = answer.choice === item.answer;
     if (ok) correct += 1;
-    review.push({ id: item.id, ok, explanation: item.explanation });
+    review.push({
+      id: item.id,
+      ok,
+      correct: item.answer,
+      correctChoice: item.choices[item.answer],
+      explanation: item.explanation,
+    });
   }
   const total = review.length;
   const ratio = total ? correct / total : 0;
@@ -64,7 +73,24 @@ export function gradeAnswers(bank, answers) {
     correct,
     total,
     ratio,
-    passed: total >= 10 && ratio >= PASS_RATIO,
+    passed: total === QUIZ_SIZE && ratio >= PASS_RATIO,
     review,
   };
+}
+
+export function boundAnswers(bank, questionIds, answers) {
+  const mismatch = { ok: false, error: 'Those answers do not match this round.' };
+  if (!Array.isArray(questionIds) || questionIds.length !== QUIZ_SIZE) return mismatch;
+  if (new Set(questionIds).size !== questionIds.length) return mismatch;
+  const known = new Set(bank.map((item) => item.id));
+  if (questionIds.some((id) => !known.has(id))) return mismatch;
+  if (!Array.isArray(answers) || answers.length !== QUIZ_SIZE) return mismatch;
+  const seen = new Set();
+  for (const answer of answers) {
+    const id = answer && typeof answer.id === 'string' ? answer.id : '';
+    if (!id || seen.has(id) || !questionIds.includes(id)) return mismatch;
+    seen.add(id);
+  }
+  const ordered = questionIds.map((id) => answers.find((answer) => answer.id === id));
+  return { ok: true, result: gradeAnswers(bank, ordered) };
 }

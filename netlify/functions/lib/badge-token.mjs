@@ -1,4 +1,4 @@
-import { createPrivateKey, sign, verify, createPublicKey } from 'node:crypto';
+import { createHash, createHmac, createPrivateKey, createPublicKey, sign, timingSafeEqual, verify } from 'node:crypto';
 
 export const BADGE_NAME = 'ModGuard Scam Defense: Level 1';
 
@@ -26,6 +26,48 @@ export function signingKeyFromEnv(value) {
   return createPrivateKey(pem);
 }
 
+function sessionMacKey(privateKey) {
+  const der = privateKey.export({ type: 'pkcs8', format: 'der' });
+  return createHash('sha256').update('modguard-badge-session-v1').update(der).digest();
+}
+
+export function signSession(payload, privateKey) {
+  const body = Buffer.from(JSON.stringify(payload));
+  const mac = createHmac('sha256', sessionMacKey(privateKey)).update(body).digest();
+  return `${b64urlEncode(body)}.${b64urlEncode(mac)}`;
+}
+
+export function readSession(token, privateKey) {
+  const parts = String(token || '').split('.');
+  if (parts.length !== 2 || !privateKey) return { valid: false };
+  try {
+    const body = b64urlDecode(parts[0]);
+    const mac = b64urlDecode(parts[1]);
+    const expected = createHmac('sha256', sessionMacKey(privateKey)).update(body).digest();
+    if (mac.length !== expected.length || !timingSafeEqual(mac, expected)) return { valid: false };
+    const payload = JSON.parse(body.toString('utf8'));
+    if (!payload || !Array.isArray(payload.questionIds) || !Number.isFinite(payload.startedAt) || typeof payload.nonce !== 'string') {
+      return { valid: false };
+    }
+    return { valid: true, payload };
+  } catch {
+    return { valid: false };
+  }
+}
+
+export function credentialPayload(payload) {
+  return Boolean(payload
+    && typeof payload.name === 'string'
+    && payload.name.trim().length > 0
+    && payload.name.length <= 60
+    && typeof payload.badge === 'string'
+    && payload.badge.length > 0
+    && Number.isInteger(payload.score)
+    && Number.isInteger(payload.total)
+    && typeof payload.issued === 'string'
+    && /^\d{4}-\d{2}-\d{2}$/.test(payload.issued));
+}
+
 export function signCredential(payload, privateKey) {
   const body = Buffer.from(JSON.stringify(payload));
   const signature = sign(null, body, privateKey);
@@ -44,6 +86,7 @@ export function readCredential(token, publicKeyPem = PUBLIC_KEY_PEM) {
     const ok = verify(null, body, createPublicKey(publicKeyPem), signature);
     if (!ok) return { valid: false };
     const payload = JSON.parse(body.toString('utf8'));
+    if (!credentialPayload(payload)) return { valid: false };
     return { valid: true, payload: { ...payload, id: credentialId(signature) } };
   } catch {
     return { valid: false };
