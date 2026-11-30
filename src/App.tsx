@@ -6,6 +6,7 @@ import { Operator } from './pages/Operator';
 import { InsightArticle } from './pages/InsightArticle';
 import { Insights } from './pages/Insights';
 import { Community } from './pages/Community';
+import { VerifyBadge } from './pages/VerifyBadge';
 import { Daily } from './pages/Daily';
 import { GiveBack } from './pages/GiveBack';
 import { LandingPage } from './pages/LandingPage';
@@ -32,6 +33,8 @@ function App() {
           <Route path="/sponsor" element={<Sponsor />} />
           <Route path="/give-back" element={<GiveBack />} />
           <Route path="/community" element={<Community />} />
+          <Route path="/verify" element={<VerifyBadge />} />
+          <Route path="/verify/:id" element={<VerifyBadge />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Route>
       </Routes>

@@ -9,7 +9,7 @@ import { ONBOARDING_STEPS } from '../src/community/onboarding.ts';
 test('the onboarding path has four visible steps with real links', () => {
   assert.deepEqual(ONBOARDING_STEPS.map((step) => step.title), ['Join', 'First task', 'Build', 'Showcase']);
   assert.deepEqual(ONBOARDING_STEPS.map((step) => step.href), ['#waitlist-form', '#five', '#showcase', '#partner-form']);
-  assert.deepEqual(ONBOARDING_STEPS.map((step) => step.time), ['~1 min', '~5 min', 'Your pace', '~3 min']);
+  assert.deepEqual(ONBOARDING_STEPS.map((step) => step.time), ['~1 min', '~10 min', 'Your pace', '~3 min']);
   for (const step of ONBOARDING_STEPS) {
     assert.equal(step.instructions.length >= 1 && step.instructions.length <= 3, true);
     assert.equal(step.time.length > 0, true);
@@ -29,10 +29,12 @@ test('a closed section opens for its own deep link and not for an empty hash', (
 
 test('the safety-prompt task is gone and the chat link stays a placeholder', () => {
   const samples = readFileSync('src/community/samples.ts', 'utf8');
-  const five = readFileSync('src/components/community/FiveMinute.tsx', 'utf8');
+  const five = readFileSync('src/components/community/SkillCheck.tsx', 'utf8');
   const founding = readFileSync('src/components/community/Founding.tsx', 'utf8');
+  const page = readFileSync('src/pages/Community.tsx', 'utf8');
   assert.equal(samples.includes('Write one safety prompt'), false);
   assert.equal(five.includes('safety prompt'), false);
+  assert.equal(page.includes('FiveMinute'), false);
   assert.equal(founding.includes('safety prompt'), false);
   assert.equal(COMMUNITY_CHANNEL_URL, null);
   assert.equal(channelHref(null), '#waitlist-form');

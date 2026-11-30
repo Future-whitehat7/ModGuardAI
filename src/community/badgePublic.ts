@@ -1,0 +1,49 @@
+export const PUBLIC_KEY_PEM = `-----BEGIN PUBLIC KEY-----
+MCowBQYDK2VwAyEATngsXBhzcPpJCx8InZv52L8nmPA6dJRW1U/JAdJZhU0=
+-----END PUBLIC KEY-----`;
+
+export const BADGE_NAME = 'ModGuard Scam Defense: Level 1';
+
+export function b64urlToBytes(text: string) {
+  const pad = text.length % 4 === 0 ? '' : '='.repeat(4 - (text.length % 4));
+  const binary = atob(text.replace(/-/g, '+').replace(/_/g, '/') + pad);
+  return Uint8Array.from(binary, (char) => char.charCodeAt(0));
+}
+
+export function credentialIdFromSig(sig: string) {
+  return sig.slice(0, 12);
+}
+
+export async function verifyBadgeToken(token: string) {
+  const parts = token.split('.');
+  if (parts.length !== 2) return { valid: false as const };
+  const body = b64urlToBytes(parts[0]);
+  const signature = b64urlToBytes(parts[1]);
+  const pem = PUBLIC_KEY_PEM.replace(/-----[^-]+-----/g, '').replace(/\s/g, '');
+  const spki = Uint8Array.from(atob(pem), (char) => char.charCodeAt(0));
+  const key = await crypto.subtle.importKey('spki', spki, { name: 'Ed25519' }, false, ['verify']);
+  const ok = await crypto.subtle.verify({ name: 'Ed25519' }, key, signature, body);
+  if (!ok) return { valid: false as const };
+  const payload = JSON.parse(new TextDecoder().decode(body)) as {
+    name: string;
+    badge: string;
+    score: number;
+    total: number;
+    issued: string;
+  };
+  return { valid: true as const, payload: { ...payload, id: credentialIdFromSig(parts[1]) } };
+}
+
+export function linkedInUrl(input: { name: string; issued: string; id: string; verifyUrl: string }) {
+  const [year, month] = input.issued.split('-');
+  const params = new URLSearchParams({
+    startTask: 'CERTIFICATION_NAME',
+    name: input.name,
+    organizationName: 'ModGuard AI',
+    issueYear: year || '',
+    issueMonth: String(Number(month || '1')),
+    certUrl: input.verifyUrl,
+    certId: input.id,
+  });
+  return `https://www.linkedin.com/profile/add?${params.toString()}`;
+}

@@ -1,6 +1,6 @@
 const links = [
   { href: '#onboarding', label: 'Start' },
-  { href: '#five', label: 'Practice' },
+  { href: '#five', label: 'Skill check' },
   { href: '#play', label: 'Play' },
   { href: '#prompts', label: 'Prompts' },
   { href: '#resources', label: 'Resources' },

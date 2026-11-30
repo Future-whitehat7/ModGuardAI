@@ -27,6 +27,36 @@ export const duelPairs: DuelPair[] = [
   },
 ];
 
+export const mediumPairs: DuelPair[] = [
+  {
+    id: 'invoice',
+    scam: 'Please pay the attached invoice today. The account number has changed. Enable editing to view it.',
+    legit: 'The invoice you asked for yesterday is in the vendor portal you already use. The account number is unchanged.',
+    flags: 'A changed account and a file that wants macros.',
+  },
+];
+
+export const hardPairs: DuelPair[] = [
+  {
+    id: 'homoglyph',
+    scam: 'Your session expired. Sign in at paypa1.example to keep the transfer.',
+    legit: 'Your session expired. Sign in from the app you already installed. We will not text you a link.',
+    flags: 'A lookalike character in the name, and a link you did not start.',
+  },
+];
+
+export function secondsForLevel(level: 'easy' | 'medium' | 'hard') {
+  if (level === 'hard') return 8;
+  if (level === 'medium') return 12;
+  return 20;
+}
+
+export function pairForLevel(day: string, level: 'easy' | 'medium' | 'hard') {
+  if (level === 'hard') return hardPairs[Number(day.slice(-2)) % hardPairs.length];
+  if (level === 'medium') return mediumPairs[Number(day.slice(-2)) % mediumPairs.length];
+  return pairForDay(day);
+}
+
 export function pairForDay(day: string): DuelPair {
   const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(day);
   const index = match ? Number(match[3]) % duelPairs.length : 0;
@@ -38,36 +68,3 @@ export function votePercent(total: number | null, scamVotes: number): number | n
   return Math.round((scamVotes / total) * 100);
 }
 
-export interface ArcadeCard {
-  id: string;
-  src: string;
-  kind: 'real' | 'ai';
-  credit: string;
-}
-
-export const arcadeCards: ArcadeCard[] = [
-  {
-    id: 'earth',
-    src: '/community/arcade/real-earth.jpg',
-    kind: 'real',
-    credit: 'NASA, PIA18033, public domain',
-  },
-  {
-    id: 'moon',
-    src: '/community/arcade/real-moon.jpg',
-    kind: 'real',
-    credit: 'NASA, PIA00405, public domain',
-  },
-  {
-    id: 'harbor',
-    src: '/community/arcade/ai-harbor.jpg',
-    kind: 'ai',
-    credit: 'Generated for ModGuard',
-  },
-  {
-    id: 'citrus',
-    src: '/community/arcade/ai-citrus.jpg',
-    kind: 'ai',
-    credit: 'Generated for ModGuard',
-  },
-];

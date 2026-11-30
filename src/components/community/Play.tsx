@@ -4,12 +4,14 @@ import { emptyHabit, HABIT_KEY, readHabit, setStreaks, type PlayHabit } from '..
 import { Protected } from './Protected';
 import { RealOrAi } from './RealOrAi';
 import { ScamDuel } from './ScamDuel';
+import { ScamStories } from './ScamStories';
 import { Squads } from './Squads';
 
-const loop = ['Play daily', 'Spot scams', 'Verified finds feed ModGuard Daily'];
+const loop = ['Play daily', 'Spot scams', 'A checked find can reach Daily'];
 
 export function Play() {
   const [habit, setHabit] = useState<PlayHabit>(emptyHabit);
+  const [level, setLevel] = useState<'easy' | 'medium' | 'hard'>('easy');
 
   useEffect(() => {
     setHabit(readHabit(window.localStorage.getItem(HABIT_KEY)));
@@ -38,11 +40,19 @@ export function Play() {
         <button type="button" onClick={() => save(setStreaks(habit, !habit.streaksOn))}>
           {habit.streaksOn ? 'Streaks are on. Turn them off.' : 'Streaks are off. Turn them on.'}
         </button>
-        {habit.streaksOn ? ` One freeze is ready: ${habit.freezes}.` : ' Visits are not scored.'}
+        {habit.streaksOn ? ` Streak freeze: ${habit.freezes} available.` : ' Visits are not scored.'}
       </p>
+      <div className="preset-row" role="group" aria-label="Difficulty">
+        {(['easy', 'medium', 'hard'] as const).map((item) => (
+          <button key={item} type="button" className={level === item ? 'on' : undefined} onClick={() => setLevel(item)}>
+            {item[0].toUpperCase()}{item.slice(1)}
+          </button>
+        ))}
+      </div>
       <div className="play-grid">
-        <ScamDuel habit={habit} onHabit={save} />
-        <RealOrAi habit={habit} onHabit={save} />
+        <ScamStories />
+        <ScamDuel habit={habit} onHabit={save} level={level} />
+        <RealOrAi habit={habit} onHabit={save} level={level} />
         <Squads />
         <Protected />
       </div>

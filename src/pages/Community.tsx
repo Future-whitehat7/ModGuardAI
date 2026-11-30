@@ -1,13 +1,12 @@
 import { useEffect, useState } from 'react';
 import { readBoard, type CommunityBoard } from '../community/board';
-import { emptyProgress, PROGRESS_KEY, readProgress, recordTask, type Progress } from '../community/progress';
 import { CampusKit } from '../components/community/CampusKit';
 import { Career } from '../components/community/Career';
 import { CommunityForm } from '../components/community/CommunityForm';
 import { Fold } from '../components/community/Fold';
 import { JoinChannel } from '../components/community/JoinChannel';
 import { Showcase } from '../components/community/Showcase';
-import { FiveMinute } from '../components/community/FiveMinute';
+import { SkillCheck } from '../components/community/SkillCheck';
 import { Hackathons } from '../components/community/Hackathons';
 import { Mission } from '../components/community/Mission';
 import { Partnerships } from '../components/community/Partnerships';
@@ -25,11 +24,9 @@ const emptyBoard: CommunityBoard = { contributors: [], shipped: [], hackathons: 
 
 export function Community() {
   const [board, setBoard] = useState<CommunityBoard>(emptyBoard);
-  const [progress, setProgress] = useState<Progress>(emptyProgress);
   const [now] = useState(() => Date.now());
 
   useEffect(() => {
-    setProgress(readProgress(window.localStorage.getItem(PROGRESS_KEY)));
     const load = async () => {
       try {
         const response = await fetch('/community/board.json');
@@ -41,15 +38,6 @@ export function Community() {
     };
     void load();
   }, []);
-
-  const onDone = (taskId: string, displayName: string) => {
-    const today = new Date().toISOString().slice(0, 10);
-    setProgress((current) => {
-      const next = { ...recordTask(current, taskId, today), displayName: displayName || current.displayName };
-      window.localStorage.setItem(PROGRESS_KEY, JSON.stringify(next));
-      return next;
-    });
-  };
 
   return (
     <article className="page-wrap community-page mx-auto w-full max-w-6xl px-4 sm:px-6">
@@ -64,10 +52,10 @@ export function Community() {
       <JoinChannel placement="hero" />
       <OnboardingPath />
       <SectionNav />
-      <Fold title="Practice one example" summary="Two cases. About five minutes. You keep the card.">
-        <FiveMinute progress={progress} onDone={onDone} />
+      <Fold title="Take the skill check" summary="Twelve questions. A pass is 80 percent. This is a skill badge, not a certification.">
+        <SkillCheck />
       </Fold>
-      <Fold title="Play today's check" summary="Spot the scam, score a real-or-AI round, or start a squad.">
+      <Fold title="Play today's check" summary="Pick a difficulty, beat the clock, and read why the answer was right.">
         <Play />
       </Fold>
       <Fold title="Write a prompt you can reuse" summary="Pick a role and a goal. Copy a defensive prompt. Nothing is sent.">
@@ -114,7 +102,7 @@ export function Community() {
       <Fold title="Back the people doing the work" summary="Supporter, hackathon, or founding. Pricing is on request.">
         <Sponsorship />
       </Fold>
-      <Fold title="Start a partnership" summary="Tell us the slice you want to try. No partner is shown until one is agreed.">
+      <Fold title="Start a partnership" summary="Tell us the work you want to try together. A partner is listed only after both sides agree.">
         <Partnerships />
       </Fold>
       <Fold title="Get the chat invite" summary="Leave your email. We write when the channel opens.">

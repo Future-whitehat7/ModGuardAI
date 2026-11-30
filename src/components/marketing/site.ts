@@ -80,6 +80,12 @@ export function metaForPath(pathname: string): RouteMeta {
         'The Give back hiring principle for early-career community members. It is a stated principle, not a contract. The hire log lists only confirmed hires.',
     };
   }
+  if (path === '/verify' || path.startsWith('/verify/')) {
+    return {
+      title: 'Verify a badge | ModGuard AI',
+      description: 'Check a ModGuard skill badge. A valid result shows the name, score, and date. It is not an accredited certification.',
+    };
+  }
   if (path === '/community') {
     return {
       title: 'Community | ModGuard AI',

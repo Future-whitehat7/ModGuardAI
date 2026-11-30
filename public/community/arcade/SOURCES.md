@@ -1,23 +1,7 @@
 # Arcade image sources
 
-These files are the only pictures in the Real or AI round.
+The Real or AI round uses the WebP files listed in [credits.json](./credits.json) and [CREDITS.md](./CREDITS.md).
 
-## Real photographs
+Each credit names the Wikimedia Commons file, the author string recorded there, and the license. The licenses in this set are public domain, CC0, or CC BY 4.0.
 
-Public domain. United States government work, NASA image library.
-
-- `real-earth.jpg` is NASA image PIA18033, a view of Earth. Credit: NASA.
-- `real-moon.jpg` is NASA image PIA00405, a view of the Moon. Credit: NASA.
-
-Source pages: https://images.nasa.gov/
-
-## AI-made pictures
-
-Generated for this repository. They are not photographs.
-
-- `ai-harbor.jpg` is a generated lake scene with a hexagonal sun and a mismatched reflection.
-- `ai-citrus.jpg` is a generated orange with a second fruit growing from its side.
-
-## Audio
-
-No audio files are included. The page says the audio round is coming soon.
+Earlier NASA photographs and pictures generated for this repository are not part of the round.

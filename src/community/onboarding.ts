@@ -22,13 +22,13 @@ export const ONBOARDING_STEPS: OnboardingStep[] = [
   {
     n: 2,
     title: 'First task',
-    time: '~5 min',
+    time: '~10 min',
     instructions: [
-      'Open the practice examples.',
-      'Label one example.',
-      'Take your card.',
+      'Open the skill check.',
+      'Answer the round. A pass is 80 percent.',
+      'A pass can earn a ModGuard skill badge.',
     ],
-    action: 'Start the example',
+    action: 'Start the skill check',
     href: '#five',
   },
   {
