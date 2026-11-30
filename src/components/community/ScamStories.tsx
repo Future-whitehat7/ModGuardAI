@@ -7,6 +7,7 @@ export function ScamStories() {
   const [index, setIndex] = useState(start);
   const [drag, setDrag] = useState<number | null>(null);
   const story = scamStories[index];
+  const todayLabel = new Date(`${day}T00:00:00`).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
 
   const move = (delta: number) => {
     setIndex((current) => (current + delta + scamStories.length) % scamStories.length);
@@ -14,6 +15,8 @@ export function ScamStories() {
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
+      const target = event.target as HTMLElement | null;
+      if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT' || target.isContentEditable)) return;
       if (event.key === 'ArrowRight') move(1);
       if (event.key === 'ArrowLeft') move(-1);
     };
@@ -23,7 +26,7 @@ export function ScamStories() {
 
   return (
     <article
-      className="play-card"
+      className="play-card scam-card"
       id="scam-of-the-day"
       onTouchStart={(event) => setDrag(event.changedTouches[0].clientX)}
       onTouchEnd={(event) => {
@@ -34,18 +37,36 @@ export function ScamStories() {
         setDrag(null);
       }}
     >
-      <p className="community-kicker">{story.region} · {story.type}{index === start ? ' · Today' : ''}</p>
-      <h3>{story.summary}</h3>
-      <ul className="onboard-do">
+      <p className="scam-meta">
+        <span className="scam-code">{story.code}</span>
+        <span>{story.region}</span>
+        <span>{story.type}</span>
+        {index === start ? <span>Today · {todayLabel}</span> : null}
+      </p>
+      <h3 className="scam-title">{story.title}</h3>
+      <p className="scam-body">{story.summary}</p>
+      <p className="scam-label">Red flags</p>
+      <ul className="scam-flags">
         {story.flags.map((flag) => <li key={flag}>{flag}</li>)}
       </ul>
-      <p>{story.action}</p>
-      <p><a href={story.sourceUrl} target="_blank" rel="noopener noreferrer">{story.sourceName}</a></p>
+      <p className="scam-label">What to do</p>
+      <p className="scam-body">{story.action}</p>
+      <p className="scam-source">Source: <a href={story.sourceUrl} target="_blank" rel="noopener noreferrer">{story.sourceName}</a></p>
       <div className="badge-actions">
         <button type="button" onClick={() => move(-1)}>Previous</button>
         <button type="button" onClick={() => move(1)}>Next</button>
       </div>
-      <p className="badge-fine">{index + 1} of {scamStories.length}. Swipe, or use the arrow keys.</p>
+      <div className="scam-dots" role="tablist" aria-label="Scam cards">
+        {scamStories.map((item, dot) => (
+          <button
+            key={item.id}
+            type="button"
+            className={dot === index ? 'on' : undefined}
+            aria-label={`${item.title}${dot === start ? ', today' : ''}`}
+            onClick={() => setIndex(dot)}
+          />
+        ))}
+      </div>
     </article>
   );
 }

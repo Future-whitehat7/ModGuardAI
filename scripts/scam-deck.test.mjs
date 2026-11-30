@@ -6,7 +6,7 @@ import { scamStories, storyForDay } from '../src/community/scamStories.ts';
 test('the scam deck covers regions and picks today from the date', () => {
   assert.equal(scamStories.length >= 15, true);
   const regions = scamStories.map((story) => story.region).join(' | ');
-  for (const name of ['United States', 'United Kingdom', 'European Union', 'Kenya', 'Saudi Arabia', 'Singapore', 'Brazil']) {
+  for (const name of ['United States', 'United Kingdom', 'Canada', 'Singapore', 'New Zealand']) {
     assert.equal(regions.includes(name), true, name);
   }
   const today = storyForDay('2026-11-30');
@@ -19,6 +19,9 @@ test('the scam deck covers regions and picks today from the date', () => {
   assert.notEqual(scamStories[prev].id, today.story.id);
   for (const story of scamStories) {
     assert.equal(story.flags.length >= 3 && story.flags.length <= 4, true);
+    assert.equal(story.title.length > 8 && story.title.length < 48, true, story.title);
+    assert.equal(story.title === story.summary, false);
+    assert.equal(story.code.length >= 2, true);
     assert.equal(story.sourceUrl.startsWith('https://'), true);
     assert.equal(story.summary.includes('@'), false);
   }

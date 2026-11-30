@@ -121,7 +121,8 @@ test('a round is bound to a signed session and peek cannot reveal the key', asyn
     const foreign = signSession({ questionIds: ids, startedAt: Date.now() - 46000, nonce: 'foreign' }, other.privateKey);
     const foreignGrade = await postGrade({ name: 'ModGuard Test', session: foreign, answers: correct });
     assert.equal(foreignGrade.status, 400);
-    const flipped = `${ready.slice(0, -1)}${ready.endsWith('A') ? 'B' : 'A'}`;
+    const [sessionBody, sessionMac] = ready.split('.');
+    const flipped = `${sessionBody}.${sessionMac[0] === 'A' ? 'B' : 'A'}${sessionMac.slice(1)}`;
     const tampered = await postGrade({ name: 'ModGuard Test', session: flipped, answers: correct });
     assert.equal(tampered.status, 400);
 

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { globalChips } from '../../community/regions';
+import { squadRegions } from '../../community/regions';
 import { CommunityForm } from './CommunityForm';
 
 interface Squad {
@@ -40,7 +40,7 @@ export function Squads() {
       <p className="community-kicker">Guardian squads</p>
       <h3>Up to five people. One campus, city, or country.</h3>
       <ul className="region-chips">
-        {globalChips.map((chip) => (
+        {squadRegions.map((chip) => (
           <li key={chip}>{chip}</li>
         ))}
       </ul>

@@ -3046,7 +3046,123 @@ h2,
 }
 
 .play-hero .play-card h3 {
-  font-size: 2.15rem;
+  font-size: 1.65rem;
+}
+
+.scam-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem 0.7rem;
+  margin: 0;
+  color: #334155;
+  font-size: 0.85rem;
+}
+
+.scam-code {
+  padding: 0.1rem 0.45rem;
+  border-radius: 999px;
+  background: #1E3A8A;
+  color: #FAFAFA;
+  font-size: 0.75rem;
+  letter-spacing: 0.04em;
+}
+
+.scam-title {
+  font-size: 1.45rem;
+  line-height: 1.2;
+}
+
+.scam-body {
+  margin: 0.35rem 0 0.7rem;
+  font-size: 1rem;
+  line-height: 1.5;
+}
+
+.scam-label {
+  margin: 0.8rem 0 0.25rem;
+  color: #1E3A8A;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.scam-flags {
+  margin: 0.2rem 0 0.4rem;
+  padding-left: 1.1rem;
+}
+
+.scam-source {
+  margin-top: 0.8rem;
+}
+
+.scam-dots {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin-top: 0.8rem;
+}
+
+.scam-dots button {
+  width: 0.55rem;
+  height: 0.55rem;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: #C5A059;
+}
+
+.scam-dots button.on {
+  width: 1.15rem;
+  background: #1E3A8A;
+}
+
+.verdict-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  align-items: center;
+  margin: 0.7rem 0 0.4rem;
+}
+
+.verdict-chip,
+.verdict-state {
+  padding: 0.25rem 0.65rem;
+  border-radius: 999px;
+  font-size: 0.85rem;
+}
+
+.verdict-chip.ai,
+.verdict-state.wrong {
+  background: #F8F4E8;
+  color: #0F172A;
+  border: 1px solid #C5A059;
+}
+
+.verdict-chip.real,
+.verdict-state.right {
+  background: #1E3A8A;
+  color: #FAFAFA;
+}
+
+.credit-line {
+  margin: 0.45rem 0 0.7rem;
+  color: #64748B;
+  font-size: 0.82rem;
+}
+
+.streak-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  color: #0F172A;
+}
+
+.habit-toggle {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.7rem;
 }
 
 .duel-pair button.is-correct {
@@ -3069,7 +3185,9 @@ h2,
     grid-template-columns: 1fr 1fr;
   }
 
-  #scam-duel {
+  #scam-of-the-day,
+  #scam-duel,
+  #real-or-ai {
     grid-column: 1 / -1;
   }
 }

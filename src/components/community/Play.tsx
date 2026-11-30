@@ -37,10 +37,15 @@ export function Play() {
       </ol>
       <Link className="text-accent" to="/daily">Open ModGuard Daily</Link>
       <p className="habit-toggle">
-        <button type="button" onClick={() => save(setStreaks(habit, !habit.streaksOn))}>
-          {habit.streaksOn ? 'Streaks are on. Turn them off.' : 'Streaks are off. Turn them on.'}
-        </button>
-        {habit.streaksOn ? ` Streak freeze: ${habit.freezes} available.` : ' Visits are not scored.'}
+        <label className="streak-switch">
+          <input
+            type="checkbox"
+            checked={habit.streaksOn}
+            onChange={(event) => save(setStreaks(habit, event.target.checked))}
+          />
+          Streaks
+        </label>
+        <span className="badge-fine">{habit.streaksOn ? `Streak freeze: ${habit.freezes} available.` : 'Visits are not scored.'}</span>
       </p>
       <div className="preset-row" role="group" aria-label="Difficulty">
         {(['easy', 'medium', 'hard'] as const).map((item) => (
