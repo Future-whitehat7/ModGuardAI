@@ -11,12 +11,11 @@ export function OnboardingPath() {
             <span className="onboard-num">{step.n}</span>
             <h3>{step.title}</h3>
             <p className="onboard-time">{step.time}</p>
-            <ol className="onboard-do">
+            <ul className="onboard-do">
               {step.instructions.map((line) => (
                 <li key={line}>{line}</li>
               ))}
-            </ol>
-            <a className="btn-accent" href={step.href}>{step.action}</a>
+            </ul>
             {step.n === 1 ? (
               <details className="onboard-note">
                 <summary>How your work is used</summary>
@@ -29,6 +28,7 @@ export function OnboardingPath() {
                 <p>A title when your name is added, credit next to the work, and a say in what ships. No salary or equity yet.</p>
               </details>
             ) : null}
+            <a className="btn-accent" href={step.href}>{step.action}</a>
           </li>
         ))}
       </ol>

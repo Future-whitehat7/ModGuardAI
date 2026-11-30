@@ -2607,9 +2607,9 @@ h2,
 
 .section-nav {
   display: flex;
+  flex-wrap: wrap;
   gap: 0.45rem;
   margin-top: 1.25rem;
-  overflow-x: auto;
 }
 
 .section-nav a {
@@ -3202,9 +3202,10 @@ h2,
 }
 
 .onboard-steps > li {
-  display: grid;
-  gap: 0.35rem;
-  align-content: start;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  align-items: flex-start;
   padding: 0.9rem;
   border: 1px solid #C5A059;
   border-radius: 18px;
@@ -3231,19 +3232,43 @@ h2,
   font-weight: 400;
 }
 
-.onboard-time,
+.onboard-time {
+  display: inline-flex;
+  margin: 0;
+  padding: 0.12rem 0.55rem;
+  border: 1px solid #C5A059;
+  border-radius: 999px;
+  color: #1E3A8A;
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
 .onboard-do {
   margin: 0;
+  padding: 0;
+  list-style: none;
   color: #334155;
 }
 
-.onboard-do {
-  padding-left: 1.1rem;
+.onboard-do li {
+  display: flex;
+  gap: 0.45rem;
+  align-items: flex-start;
+  margin: 0.28rem 0 0;
+}
+
+.onboard-do li::before {
+  content: "";
+  flex: none;
+  width: 0.45rem;
+  height: 0.45rem;
+  margin-top: 0.4rem;
+  border-radius: 999px;
+  background: #C5A059;
 }
 
 .onboard-steps .btn-accent {
-  justify-self: start;
-  margin-top: 0.35rem;
+  margin-top: auto;
 }
 
 .onboard-note {
@@ -3325,6 +3350,29 @@ h2,
 
 .join-cta {
   margin-top: 1.1rem;
+}
+
+.join-note {
+  margin: 0.4rem 0 0;
+  color: #334155;
+  font-size: 0.92rem;
+}
+
+.benefit-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin: 0.9rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.benefit-chips li {
+  padding: 0.3rem 0.7rem;
+  border: 1px solid #C5A059;
+  border-radius: 999px;
+  background: #FFFFFF;
+  color: #0F172A;
 }
 
 .resource-fold {

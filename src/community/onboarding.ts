@@ -11,7 +11,7 @@ export const ONBOARDING_STEPS: OnboardingStep[] = [
   {
     n: 1,
     title: 'Join',
-    time: 'About a minute',
+    time: '~1 min',
     instructions: [
       'Enter your name and email in the list below.',
       'You get the chat invite when the channel opens.',
@@ -22,7 +22,7 @@ export const ONBOARDING_STEPS: OnboardingStep[] = [
   {
     n: 2,
     title: 'First task',
-    time: 'About 5 minutes',
+    time: '~5 min',
     instructions: [
       'Open the practice examples.',
       'Label one example.',
@@ -34,7 +34,7 @@ export const ONBOARDING_STEPS: OnboardingStep[] = [
   {
     n: 3,
     title: 'Build',
-    time: 'The time the build needs',
+    time: 'Your pace',
     instructions: [
       'Pick a project from Build and showcase, or start your own.',
       'Use the resource list and the prompt generator.',
@@ -46,7 +46,7 @@ export const ONBOARDING_STEPS: OnboardingStep[] = [
   {
     n: 4,
     title: 'Showcase',
-    time: 'A few minutes to send it',
+    time: '~3 min',
     instructions: [
       'Submit your build through the form.',
       'Approved builds are featured with credit.',

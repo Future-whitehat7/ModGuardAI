@@ -55,10 +55,14 @@ export function Community() {
     <article className="page-wrap community-page mx-auto w-full max-w-6xl px-4 sm:px-6">
       <p className="eyebrow">Community</p>
       <h1 className="display section-display mt-4 text-ice">The ModGuard community.</h1>
-      <p className="community-copy">Practice a check, use public tools, study real builds, and get credit when a build is confirmed.</p>
+      <p className="community-copy">Practice a scam check, use free public tools, and get credit when a build is confirmed.</p>
+      <ul className="benefit-chips">
+        <li>Practice scam checks</li>
+        <li>Free public tools</li>
+        <li>Credit on a confirmed build</li>
+      </ul>
       <JoinChannel placement="hero" />
       <OnboardingPath />
-      <JoinChannel placement="hero" />
       <SectionNav />
       <Fold title="Practice one example" summary="Two cases. About five minutes. You keep the card.">
         <FiveMinute progress={progress} onDone={onDone} />

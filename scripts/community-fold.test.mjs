@@ -9,6 +9,7 @@ import { ONBOARDING_STEPS } from '../src/community/onboarding.ts';
 test('the onboarding path has four visible steps with real links', () => {
   assert.deepEqual(ONBOARDING_STEPS.map((step) => step.title), ['Join', 'First task', 'Build', 'Showcase']);
   assert.deepEqual(ONBOARDING_STEPS.map((step) => step.href), ['#waitlist-form', '#five', '#showcase', '#partner-form']);
+  assert.deepEqual(ONBOARDING_STEPS.map((step) => step.time), ['~1 min', '~5 min', 'Your pace', '~3 min']);
   for (const step of ONBOARDING_STEPS) {
     assert.equal(step.instructions.length >= 1 && step.instructions.length <= 3, true);
     assert.equal(step.time.length > 0, true);
