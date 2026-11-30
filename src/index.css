@@ -3096,6 +3096,12 @@ h2,
   margin-top: 0.8rem;
 }
 
+.scam-source a {
+  color: #1E3A8A;
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+
 .scam-dots {
   display: flex;
   flex-wrap: wrap;
@@ -3531,11 +3537,16 @@ h2,
 
 @media (min-width: 980px) {
   .contribute-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(6, minmax(0, 1fr));
   }
 
+  .contribute-card {
+    grid-column: span 2;
+  }
+
+  .contribute-card:nth-last-child(2),
   .contribute-card:last-child {
-    grid-column: 1 / -1;
+    grid-column: span 3;
   }
 
   .start-strip {
@@ -3801,6 +3812,24 @@ h2,
   margin: 1rem 0 0;
   color: #475569;
   font-size: 0.82rem;
+}
+
+.certificate-paste {
+  display: grid;
+  gap: 0.65rem;
+  max-width: 28rem;
+  margin: 1rem auto 0;
+  text-align: left;
+}
+
+.certificate-paste input {
+  width: 100%;
+  margin-top: 0.3rem;
+  padding: 0.65rem 0.75rem;
+  border: 1px solid #C5A059;
+  border-radius: 12px;
+  background: #FFFFFF;
+  color: #0F172A;
 }
 
 @media (min-width: 700px) {

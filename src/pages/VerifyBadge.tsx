@@ -1,19 +1,23 @@
 import { useEffect, useState } from 'react';
+import type { FormEvent } from 'react';
 import { useParams, useSearchParams } from 'react-router-dom';
+import { tokenFromPaste } from '../community/badgePaste';
 import { linkedInUrl, verifyBadgeToken } from '../community/badgePublic';
 import { Certificate, type CertificateDetail } from '../components/community/Certificate';
 
 export function VerifyBadge() {
   const params = useParams();
-  const [search] = useSearchParams();
-  const [state, setState] = useState<'checking' | 'valid' | 'invalid'>('checking');
+  const [search, setSearch] = useSearchParams();
+  const [state, setState] = useState<'checking' | 'empty' | 'valid' | 'invalid'>('empty');
   const [detail, setDetail] = useState<CertificateDetail | null>(null);
   const [verifyUrl, setVerifyUrl] = useState('');
+  const [paste, setPaste] = useState('');
 
   useEffect(() => {
     const token = (window.location.hash || '').replace(/^#/, '') || search.get('c') || '';
     if (!token) {
-      setState('invalid');
+      setState('empty');
+      setDetail(null);
       return;
     }
     const url = `${window.location.origin}/verify?c=${encodeURIComponent(token)}`;
@@ -28,10 +32,28 @@ export function VerifyBadge() {
     }).catch(() => setState('invalid'));
   }, [search, params.id]);
 
+  const onCheck = (event: FormEvent) => {
+    event.preventDefault();
+    const token = tokenFromPaste(paste);
+    if (!token) return;
+    setSearch({ c: token });
+  };
+
   return (
     <article className="page-wrap certificate-page mx-auto w-full max-w-5xl px-4 sm:px-6">
       <h1 className="certificate-page-title">Verify</h1>
       {state === 'checking' ? <p>Checking the signature.</p> : null}
+      {state === 'empty' ? (
+        <Certificate empty id="verify-empty">
+          <form className="certificate-paste" onSubmit={onCheck}>
+            <label>
+              Badge link
+              <input value={paste} onChange={(event) => setPaste(event.target.value)} placeholder="Paste a verify link or token" />
+            </label>
+            <button className="btn-accent" type="submit">Check</button>
+          </form>
+        </Certificate>
+      ) : null}
       {state === 'invalid' ? <Certificate valid={false} id="verify-invalid" /> : null}
       {state === 'valid' && detail ? (
         <Certificate valid id="verify-result" detail={detail}>
