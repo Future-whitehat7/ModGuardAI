@@ -14,7 +14,7 @@ const tiers = [
   },
   {
     name: 'Founding sponsor',
-    kicker: 'Coming soon. Pricing on request. 3 to 5 spots.',
+    kicker: 'Coming soon. Pricing on request.',
     gets: 'A hosted vibe-code sprint, Red Team Seats, and early access to community members who opt in to be introduced. The Daily slot and badge mention come with it once a sponsorship is agreed.',
   },
 ];
@@ -50,7 +50,6 @@ export function Sponsorship() {
           { name: 'contact', label: 'Contact name' },
           { name: 'email', label: 'Email', type: 'email' },
           { name: 'tier', label: 'Tier interest', options: tiers.map((tier) => tier.name) },
-          { name: 'budget', label: 'Budget range, optional', required: false },
           { name: 'message', label: 'What do you want to back?', type: 'textarea' },
         ]}
       />

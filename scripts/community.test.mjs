@@ -46,8 +46,8 @@ test('a streak can freeze or turn off, and a skip does not score a miss', () => 
   const chapters = JSON.parse(readFileSync('public/community/chapters.json', 'utf8'));
   assert.equal(readChapters(chapters).length, 0);
   assert.deepEqual(chapterRegions, ['Gulf', 'Nigeria', 'India', 'US', 'Anywhere']);
-  assert.equal(partnerTypes.includes('Bank / Telco / Platform integration'), true);
-  assert.equal(partnerTypes.includes('Government / public agency'), true);
+  assert.equal(partnerTypes.includes('Integration'), true);
+  assert.equal(partnerTypes.includes('Government / public agency'), false);
   assert.equal(cardText('I protected someone', 'Not a public count').includes('%'), false);
   assert.equal(cardText('I spotted it', 'Scam of the Day, on this browser').includes('https://modguardai.org/community'), true);
 });

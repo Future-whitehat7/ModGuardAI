@@ -3,6 +3,5 @@ export const partnerTypes = [
   'Research and data',
   'Education and campus',
   'Distribution',
-  'Bank / Telco / Platform integration',
-  'Government / public agency',
+  'Integration',
 ] as const;

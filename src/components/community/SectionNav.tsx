@@ -3,6 +3,8 @@ const links = [
   { href: '#five', label: '5 minutes' },
   { href: '#trust', label: 'Your work' },
   { href: '#play', label: 'Play' },
+  { href: '#prompts', label: 'Prompts' },
+  { href: '#resources', label: 'Resources' },
   { href: '#sprints', label: 'Sprints' },
   { href: '#mission', label: 'Mission' },
   { href: '#campus', label: 'Chapters' },

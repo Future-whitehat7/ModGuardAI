@@ -10,6 +10,8 @@ import { Hackathons } from '../components/community/Hackathons';
 import { Mission } from '../components/community/Mission';
 import { Partnerships } from '../components/community/Partnerships';
 import { Play } from '../components/community/Play';
+import { PromptStudio } from '../components/community/PromptStudio';
+import { Resources } from '../components/community/Resources';
 import { PlayerPath } from '../components/community/PlayerPath';
 import { Readiness } from '../components/community/Readiness';
 import { Roadmap } from '../components/community/Roadmap';
@@ -61,6 +63,8 @@ export function Community() {
       <FiveMinute progress={progress} onDone={onDone} />
       <Trust />
       <Play />
+      <PromptStudio />
+      <Resources />
       <CommunityForm
         id="join"
         formName="community-join"
