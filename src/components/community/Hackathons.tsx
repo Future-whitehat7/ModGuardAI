@@ -12,7 +12,7 @@ const prompts = [
   'A scam text checker a friend can paste a message into.',
   'A deepfake spotter helper that lists what to check in a clip.',
   'An impersonation alert bot for one public handle.',
-  'A safety prompt kit an assistant must follow before it says “this is safe.”',
+  'A short checklist a friend can use before they trust a voice note.',
 ];
 
 const skills = ['New to vibe coding', 'Comfortable', 'Ships often'];

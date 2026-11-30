@@ -7,13 +7,6 @@ export interface ChoiceTask {
   why: string;
 }
 
-export interface WriteTask {
-  id: string;
-  title: string;
-  prompt: string;
-  min: number;
-}
-
 export const labelTask: ChoiceTask = {
   id: 'label-sms',
   title: 'Label one sample text',
@@ -32,17 +25,6 @@ export const flagTask: ChoiceTask = {
   why: 'The example asks for crypto first and invents urgency.',
 };
 
-export const promptTask: WriteTask = {
-  id: 'safety-prompt',
-  title: 'Write one safety prompt',
-  prompt: 'Write one instruction an assistant should follow before it tells someone a message is safe.',
-  min: 40,
-};
-
 export function choiceIsRight(task: ChoiceTask, choice: string) {
   return choice === task.answer;
-}
-
-export function promptIsReady(text: string) {
-  return text.trim().length >= promptTask.min;
 }

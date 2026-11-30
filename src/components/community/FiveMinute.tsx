@@ -1,13 +1,12 @@
 import { useState } from 'react';
 import type { Progress } from '../../community/progress';
-import { choiceIsRight, flagTask, labelTask, promptIsReady, promptTask, type ChoiceTask } from '../../community/samples';
+import { choiceIsRight, flagTask, labelTask, type ChoiceTask } from '../../community/samples';
 import { shareOrCopy } from '../../community/share';
 import { Burst } from './Burst';
 
 const taskTitle: Record<string, string> = {
   [labelTask.id]: labelTask.title,
   [flagTask.id]: flagTask.title,
-  [promptTask.id]: promptTask.title,
 };
 
 function todayStamp() {
@@ -76,7 +75,6 @@ export function FiveMinute({
   onDone: (taskId: string, name: string) => void;
 }) {
   const [name, setName] = useState(progress.displayName);
-  const [prompt, setPrompt] = useState('');
   const [burst, setBurst] = useState(false);
   const [copied, setCopied] = useState(false);
   const done = progress.tasks.length > 0;
@@ -97,7 +95,7 @@ export function FiveMinute({
       <p className="eyebrow">Start in 5 minutes</p>
       <h2 id="five-title" className="display section-display text-ice">Your first win takes one example.</h2>
       <p className="community-copy">
-        Three labeled examples. Finish one and you leave with a card, a streak, and a step on the path. These are practice cases, so you can learn the check before a real one lands.
+        Two labeled examples. Finish one and you leave with a card, a streak, and a step on the path. These are practice cases, so you can learn the check before a real one lands.
       </p>
       <label className="community-name">
         Name or handle, optional
@@ -105,15 +103,6 @@ export function FiveMinute({
       </label>
       <div className="community-tasks">
         <ChoiceBlock task={labelTask} onRight={() => finish(labelTask.id)} />
-        <article>
-          <h3>{promptTask.title}</h3>
-          <p className="community-kicker">Example exercise</p>
-          <p>{promptTask.prompt}</p>
-          <textarea value={prompt} maxLength={500} onChange={(event) => setPrompt(event.target.value)} />
-          <button type="button" className="btn-accent" disabled={!promptIsReady(prompt)} onClick={() => finish(promptTask.id)}>
-            Save this prompt
-          </button>
-        </article>
         <ChoiceBlock task={flagTask} onRight={() => finish(flagTask.id)} />
       </div>
       {done ? (

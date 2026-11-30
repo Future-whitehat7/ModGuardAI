@@ -10,7 +10,7 @@ import { partnerTypes } from '../src/community/partners.ts';
 import { pairForDay, votePercent } from '../src/community/play.ts';
 import { cardText } from '../src/community/share.ts';
 import { anchorRegions, gulfRegions, regionChoices } from '../src/community/regions.ts';
-import { choiceIsRight, labelTask, promptIsReady } from '../src/community/samples.ts';
+import { choiceIsRight, labelTask } from '../src/community/samples.ts';
 
 test('a duel rotates by date and hides a vote percent until votes exist', () => {
   assert.equal(pairForDay('2026-11-01').id, pairForDay('2026-12-01').id);
@@ -77,14 +77,12 @@ test('doorway progress stays on this browser and does not invent a public title'
   const sameDay = recordTask(first, 'flag-post', '2026-11-17');
   assert.equal(sameDay.streak, 1);
   assert.equal(sameDay.tasks.length, 2);
-  const nextDay = recordTask(sameDay, 'safety-prompt', '2026-11-18');
+  const nextDay = recordTask(sameDay, 'label-sms', '2026-11-18');
   assert.equal(nextDay.streak, 2);
   const afterGap = recordTask(nextDay, 'label-sms', '2026-11-21');
   assert.equal(afterGap.streak, 1);
   assert.equal(choiceIsRight(labelTask, 'Scam'), true);
   assert.equal(choiceIsRight(labelTask, 'Not a scam'), false);
-  assert.equal(promptIsReady('too short'), false);
-  assert.equal(promptIsReady('Tell the assistant not to invent a safe verdict without the message.'), true);
   assert.equal(readProgress('not json').tasks.length, 0);
   assert.equal(levelProgress(1).name, 'Scout');
   assert.equal(levelProgress(1).done, 1);

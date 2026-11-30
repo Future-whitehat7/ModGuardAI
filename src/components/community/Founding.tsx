@@ -12,7 +12,7 @@ export function Founding({ board }: { board: CommunityBoard }) {
       <div className="community-split">
         <article>
           <h3>What you do</h3>
-          <p>Label a sample, write a safety prompt, test a moderation case, host a campus night, or ship a small build. The first one takes a few minutes, right here.</p>
+          <p>Label a sample, test a moderation case, host a campus night, or ship a small build. The first one takes a few minutes, right here.</p>
         </article>
         <article>
           <h3>What you get</h3>

@@ -33,7 +33,7 @@ Use these as examples. Do not present them as real customer reports.
 1. Text: "Your bank locked the account. Verify at a link that is not the bank." Teams mark it scam or not, then say the one reason.
 2. Post: "Send a little crypto and a stranger will send more back today." Teams say what they would tell a friend.
 3. Voice note described in words: "A caller says they are a grandchild and asks for gift cards." Teams list two questions that would check it.
-4. Prompt writing: write one instruction an assistant should follow before it tells someone a message is safe.
+4. Voice note described in words: "A caller says they are from the school and asks for a payment code." Teams list two questions that would check it.
 
 ## Judging rubric
 

@@ -24,6 +24,6 @@ test('presets build a prompt and the resource filter matches a name', () => {
   const found = filterResources('wayback', '');
   assert.equal(found.length, 1);
   assert.equal(found[0].name, 'Wayback Machine');
-  assert.equal(filterResources('', 'Learning').every((item) => item.category === 'Learning'), true);
+  assert.equal(filterResources('', 'Learn the basics').every((item) => item.category === 'Learn the basics'), true);
   assert.equal(SECURITY_RESOURCES.every((item) => item.url.startsWith('https://')), true);
 });

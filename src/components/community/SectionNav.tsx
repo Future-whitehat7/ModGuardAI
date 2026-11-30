@@ -5,6 +5,7 @@ const links = [
   { href: '#play', label: 'Play' },
   { href: '#prompts', label: 'Prompts' },
   { href: '#resources', label: 'Resources' },
+  { href: '#showcase', label: 'Builds' },
   { href: '#sprints', label: 'Sprints' },
   { href: '#mission', label: 'Mission' },
   { href: '#campus', label: 'Chapters' },

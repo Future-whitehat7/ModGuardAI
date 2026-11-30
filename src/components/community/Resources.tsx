@@ -1,10 +1,11 @@
 import { useMemo, useState } from 'react';
-import { RESOURCE_CATEGORIES, filterResources } from '../../community/resources';
+import { RESOURCE_CATEGORIES, filterResources, resourcesByCategory } from '../../community/resources';
 
 export function Resources() {
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState('');
-  const items = useMemo(() => filterResources(query, category), [query, category]);
+  const groups = useMemo(() => resourcesByCategory(filterResources(query, category)), [query, category]);
+  const searching = query.trim().length > 0 || category.length > 0;
 
   return (
     <section id="resources" className="community-block" aria-labelledby="resources-title">
@@ -14,7 +15,7 @@ export function Resources() {
       <div className="resource-tools">
         <label>
           Search
-          <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Name or description" />
+          <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Name or use" />
         </label>
         <div className="preset-row" role="group" aria-label="Filter by category">
           <button type="button" className={category === '' ? 'on' : undefined} onClick={() => setCategory('')}>All</button>
@@ -23,17 +24,20 @@ export function Resources() {
           ))}
         </div>
       </div>
-      {items.length === 0 ? <p className="community-empty">No tools match that search.</p> : (
-        <ul className="resource-list">
-          {items.map((item) => (
-            <li key={item.url}>
-              <p className="community-kicker">{item.category}</p>
-              <a href={item.url} target="_blank" rel="noopener noreferrer">{item.name}</a>
-              <p>{item.description}</p>
-            </li>
-          ))}
-        </ul>
-      )}
+      {groups.length === 0 ? <p className="community-empty">No tools match that search.</p> : groups.map((group) => (
+        <details key={group.category} className="resource-fold" open={searching || undefined}>
+          <summary>{group.category}</summary>
+          <ul className="resource-list">
+            {group.items.map((item) => (
+              <li key={item.url}>
+                <p className="community-kicker">{item.access}</p>
+                <a href={item.url} target="_blank" rel="noopener noreferrer">{item.name}</a>
+                <p>Use it for: {item.useFor}</p>
+              </li>
+            ))}
+          </ul>
+        </details>
+      ))}
     </section>
   );
 }
