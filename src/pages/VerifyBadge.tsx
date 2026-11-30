@@ -1,12 +1,14 @@
 import { useEffect, useState } from 'react';
 import { useParams, useSearchParams } from 'react-router-dom';
-import { verifyBadgeToken } from '../community/badgePublic';
+import { linkedInUrl, verifyBadgeToken } from '../community/badgePublic';
+import { Certificate, type CertificateDetail } from '../components/community/Certificate';
 
 export function VerifyBadge() {
   const params = useParams();
   const [search] = useSearchParams();
   const [state, setState] = useState<'checking' | 'valid' | 'invalid'>('checking');
-  const [detail, setDetail] = useState<{ name: string; badge: string; score: number; total: number; issued: string; id: string } | null>(null);
+  const [detail, setDetail] = useState<CertificateDetail | null>(null);
+  const [verifyUrl, setVerifyUrl] = useState('');
 
   useEffect(() => {
     const token = (window.location.hash || '').replace(/^#/, '') || search.get('c') || '';
@@ -14,6 +16,8 @@ export function VerifyBadge() {
       setState('invalid');
       return;
     }
+    const url = `${window.location.origin}/verify?c=${encodeURIComponent(token)}`;
+    setVerifyUrl(url);
     void verifyBadgeToken(token).then((result) => {
       if (!result.valid) {
         setState('invalid');
@@ -25,21 +29,19 @@ export function VerifyBadge() {
   }, [search, params.id]);
 
   return (
-    <article className="page-wrap mx-auto w-full max-w-3xl px-4 sm:px-6">
+    <article className="page-wrap certificate-page mx-auto w-full max-w-3xl px-4 sm:px-6">
       <p className="eyebrow">Verify</p>
       <h1 className="display section-display mt-4 text-ice">Badge check</h1>
       {state === 'checking' ? <p>Checking the signature.</p> : null}
-      {state === 'invalid' ? <p role="status">Invalid. This link does not carry a signature this site can confirm.</p> : null}
+      {state === 'invalid' ? <Certificate valid={false} id="verify-invalid" /> : null}
       {state === 'valid' && detail ? (
-        <div className="badge-card" id="verify-result">
-          <p className="eyebrow">Valid</p>
-          <h2>{detail.badge}</h2>
-          <p>{detail.name}</p>
-          <p>{detail.score} of {detail.total}</p>
-          <p>Issued {detail.issued}</p>
-          <p>Credential {detail.id}</p>
-          <p>A ModGuard skill badge, not an accredited certification.</p>
-        </div>
+        <Certificate valid id="verify-result" detail={detail}>
+          <div className="certificate-actions">
+            <a className="btn-accent" href={linkedInUrl({ name: detail.badge, issued: detail.issued, id: detail.id, verifyUrl })} target="_blank" rel="noopener noreferrer">Add to LinkedIn</a>
+            <button type="button" className="btn-accent" onClick={() => { void navigator.clipboard.writeText(verifyUrl); }}>Copy link</button>
+            <button type="button" className="btn-accent" onClick={() => window.print()}>Print or save PDF</button>
+          </div>
+        </Certificate>
       ) : null}
     </article>
   );

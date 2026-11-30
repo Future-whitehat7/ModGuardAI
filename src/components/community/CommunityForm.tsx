@@ -11,7 +11,7 @@ export function CommunityForm({
   fields,
 }: {
   id: string;
-  formName: 'community-join' | 'campus-kit' | 'community-sponsor' | 'community-partner' | 'community-squad' | 'community-sprint' | 'community-readiness' | 'community-waitlist' | 'community-chapter';
+  formName: 'community-join' | 'campus-kit' | 'community-sponsor' | 'community-partner' | 'community-squad' | 'community-sprint' | 'community-readiness' | 'community-waitlist' | 'community-chapter' | 'community-contribution';
   title: string;
   lede: string;
   fields: { name: string; label: string; type?: string; required?: boolean; options?: string[]; defaultOption?: string }[];
@@ -73,7 +73,7 @@ export function CommunityForm({
       ) : (
         <label key={field.name} className={field.type === 'checkbox' ? 'check-row' : undefined}>
           {field.type === 'checkbox' ? (
-            <input name={field.name} type="checkbox" value="yes" />
+            <input name={field.name} type="checkbox" value="yes" required={field.required === true} />
           ) : null}
           {field.label}
           {field.type === 'checkbox' ? null : field.options ? (

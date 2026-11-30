@@ -20,8 +20,8 @@ export function Showcase() {
           </li>
         ))}
       </ul>
-      <p className="community-note">There is no upload here yet. Tell us about a build you can share.</p>
-      <p><a className="btn-accent" href="#partner-form">Submit your build</a></p>
+      <p className="community-note">There is no upload here yet. A merged change, a tool, or a prompt pack can be submitted for a Builder badge. Offensive practice stays inside the authorized-testing note on the card.</p>
+      <p><a className="btn-accent" href="#contribution-form">Submit a contribution</a></p>
     </section>
   );
 }

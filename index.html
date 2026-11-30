@@ -165,6 +165,16 @@
       <input type="checkbox" name="consent_limits" />
       <input name="bot-field" />
     </form>
+    <form name="community-contribution" method="POST" action="/" data-netlify="true" netlify netlify-honeypot="bot-field" hidden>
+      <input type="text" name="name" />
+      <input type="email" name="email" />
+      <select name="tier"></select>
+      <select name="contribution"></select>
+      <input type="text" name="proof" />
+      <textarea name="description"></textarea>
+      <input type="checkbox" name="consent" />
+      <input name="bot-field" />
+    </form>
     <form name="community-join" method="POST" action="/" data-netlify="true" netlify netlify-honeypot="bot-field" hidden>
       <input type="text" name="name" />
       <input type="email" name="email" />

@@ -2,7 +2,8 @@ export const PUBLIC_KEY_PEM = `-----BEGIN PUBLIC KEY-----
 MCowBQYDK2VwAyEATngsXBhzcPpJCx8InZv52L8nmPA6dJRW1U/JAdJZhU0=
 -----END PUBLIC KEY-----`;
 
-export const BADGE_NAME = 'ModGuard Scam Defense: Level 1';
+export const BADGE_NAME = 'ModGuard Community: Member';
+export const BADGE_TIERS = ['Member', 'Contributor', 'Guardian', 'Builder'] as const;
 
 export function b64urlToBytes(text: string) {
   const pad = text.length % 4 === 0 ? '' : '='.repeat(4 - (text.length % 4));
@@ -30,11 +31,19 @@ export async function verifyBadgeToken(token: string) {
     score?: unknown;
     total?: unknown;
     issued?: unknown;
+    tier?: unknown;
+    contribution?: unknown;
+    review?: unknown;
   };
   const issued = typeof payload.issued === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(payload.issued);
+  const scored = Number.isInteger(payload.score) && Number.isInteger(payload.total);
+  const tiered = typeof payload.tier === 'string'
+    && (BADGE_TIERS as readonly string[]).includes(payload.tier)
+    && typeof payload.contribution === 'string'
+    && payload.contribution.trim().length > 0;
   if (typeof payload.name !== 'string' || payload.name.trim().length === 0 || payload.name.length > 60
     || typeof payload.badge !== 'string' || payload.badge.length === 0
-    || !Number.isInteger(payload.score) || !Number.isInteger(payload.total) || !issued) {
+    || !issued || (!scored && !tiered)) {
     return { valid: false as const };
   }
   return {
@@ -42,9 +51,12 @@ export async function verifyBadgeToken(token: string) {
     payload: {
       name: payload.name,
       badge: payload.badge,
-      score: payload.score as number,
-      total: payload.total as number,
+      score: scored ? payload.score as number : undefined,
+      total: scored ? payload.total as number : undefined,
       issued: payload.issued as string,
+      tier: typeof payload.tier === 'string' ? payload.tier : undefined,
+      contribution: typeof payload.contribution === 'string' ? payload.contribution : undefined,
+      review: typeof payload.review === 'string' ? payload.review : undefined,
       id: credentialIdFromSig(parts[1]),
     },
   };

@@ -13,7 +13,10 @@ import { Partnerships } from '../components/community/Partnerships';
 import { Play } from '../components/community/Play';
 import { PromptStudio } from '../components/community/PromptStudio';
 import { Resources } from '../components/community/Resources';
+import { BadgeTiers } from '../components/community/BadgeTiers';
 import { OnboardingPath } from '../components/community/OnboardingPath';
+import { WaysToContribute } from '../components/community/WaysToContribute';
+import { Welcome } from '../components/community/Welcome';
 import { Readiness } from '../components/community/Readiness';
 import { Roadmap } from '../components/community/Roadmap';
 import { Rewards } from '../components/community/Rewards';
@@ -43,16 +46,19 @@ export function Community() {
     <article className="page-wrap community-page mx-auto w-full max-w-6xl px-4 sm:px-6">
       <p className="eyebrow">Community</p>
       <h1 className="display section-display mt-4 text-ice">The ModGuard community.</h1>
-      <p className="community-copy">Practice a scam check, use free public tools, and get credit when a build is confirmed.</p>
+      <p className="community-copy">Join, practice, and contribute. Credit follows work the team can review.</p>
       <ul className="benefit-chips">
         <li>Practice scam checks</li>
         <li>Free public tools</li>
         <li>Credit on a confirmed build</li>
       </ul>
+      <Welcome />
       <JoinChannel placement="hero" />
+      <BadgeTiers />
+      <WaysToContribute />
       <OnboardingPath />
       <SectionNav />
-      <Fold title="Take the skill check" summary="Twelve questions. A pass is 80 percent. This is a skill badge, not a certification.">
+      <Fold title="Take the skill check" summary="Twelve questions. A pass is 80 percent and can earn the Member badge.">
         <SkillCheck />
       </Fold>
       <Fold title="Play today's check" summary="Pick a difficulty, beat the clock, and read why the answer was right.">

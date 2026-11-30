@@ -45,13 +45,26 @@ export default async (req) => {
   const signed = signCredential({
     name,
     badge: BADGE_NAME,
+    tier: 'Member',
+    contribution: 'Skill check',
+    review: 'signed-check',
     score: result.correct,
     total: result.total,
     issued,
   }, key);
   return json({
     ...result,
-    badge: { ...signed, name, badge: BADGE_NAME, score: result.correct, total: result.total, issued },
+    badge: {
+      ...signed,
+      name,
+      badge: BADGE_NAME,
+      tier: 'Member',
+      contribution: 'Skill check',
+      review: 'signed-check',
+      score: result.correct,
+      total: result.total,
+      issued,
+    },
   }, 200);
 };
 

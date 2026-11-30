@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { BADGE_NAME, linkedInUrl } from '../../community/badgePublic';
+import { Certificate } from './Certificate';
 
 interface Question { id: string; prompt: string; choices: string[] }
 interface Review { id: string; ok: boolean; correctChoice: string; explanation: string }
@@ -8,6 +9,9 @@ interface Badge {
   id: string;
   name: string;
   badge: string;
+  tier?: string;
+  contribution?: string;
+  review?: string;
   score: number;
   total: number;
   issued: string;
@@ -97,42 +101,11 @@ export function SkillCheck() {
   const question = questions[index];
   const verifyUrl = result?.badge ? `${window.location.origin}/verify?c=${encodeURIComponent(result.badge.token)}` : '';
 
-  const download = () => {
-    if (!result?.badge) return;
-    const canvas = document.createElement('canvas');
-    canvas.width = 900;
-    canvas.height = 520;
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
-    ctx.fillStyle = '#FAFAFA';
-    ctx.fillRect(0, 0, 900, 520);
-    ctx.strokeStyle = '#C5A059';
-    ctx.lineWidth = 10;
-    ctx.strokeRect(24, 24, 852, 472);
-    ctx.fillStyle = '#1E3A8A';
-    ctx.font = '24px Inter, sans-serif';
-    ctx.fillText('MODGUARD SKILL BADGE', 56, 110);
-    ctx.fillStyle = '#0F172A';
-    ctx.font = '42px Georgia, serif';
-    ctx.fillText(result.badge.badge, 56, 180);
-    ctx.font = '28px Georgia, serif';
-    ctx.fillText(result.badge.name, 56, 240);
-    ctx.fillStyle = '#334155';
-    ctx.font = '22px Inter, sans-serif';
-    ctx.fillText(`${result.badge.score} of ${result.badge.total} · ${result.badge.issued}`, 56, 300);
-    ctx.fillText(`Credential ${result.badge.id}`, 56, 340);
-    ctx.fillText('A ModGuard skill badge, not an accredited certification.', 56, 400);
-    const link = document.createElement('a');
-    link.href = canvas.toDataURL('image/png');
-    link.download = 'modguard-skill-badge.png';
-    link.click();
-  };
-
   return (
     <section id="five" className="community-block" aria-labelledby="skill-title">
       <p className="eyebrow">Skill check</p>
-      <h2 id="skill-title" className="display section-display text-ice">Pass the round. Earn a skill badge.</h2>
-      <p className="community-copy">Twelve questions, drawn from a larger bank. A pass is 80 percent. This is a ModGuard skill badge, not an accredited certification. The answer key stays on the server.</p>
+      <h2 id="skill-title" className="display section-display text-ice">Pass the round. Earn the Member badge.</h2>
+      <p className="community-copy">Twelve questions, drawn from a larger bank. A pass is 80 percent, and it is one step: join the list, then pass this check. Higher badges follow a contribution the team reviews. This is a ModGuard skill badge, not an accredited certification. The answer key stays on the server.</p>
       {cool ? <p>{cool}</p> : null}
       {!question && !result ? (
         <form onSubmit={(event) => { event.preventDefault(); void start(); }}>
@@ -171,17 +144,13 @@ export function SkillCheck() {
           <p>{result.message || (result.passed ? 'You cleared 80 percent.' : '80 percent is the line. The explanations are below. You can try again after a short pause.')}</p>
           {result.badge ? (
             <div id="earned-badge">
-              <p className="eyebrow">Skill badge</p>
-              <h3>{result.badge.badge}</h3>
-              <p>{result.badge.name}</p>
-              <p>{result.badge.score} of {result.badge.total} · Issued {result.badge.issued}</p>
-              <p>Credential {result.badge.id}</p>
-              <p>A ModGuard skill badge, not an accredited certification.</p>
-              <div className="badge-actions">
-                <button type="button" className="btn-accent" onClick={download}>Download badge</button>
-                <button type="button" onClick={() => { void navigator.clipboard.writeText(verifyUrl); }}>Copy verify link</button>
-                <a className="btn-accent" href={linkedInUrl({ name: result.badge.name, issued: result.badge.issued, id: result.badge.id, verifyUrl })} target="_blank" rel="noopener noreferrer">Add to LinkedIn</a>
-              </div>
+              <Certificate valid detail={result.badge}>
+                <div className="certificate-actions">
+                  <a className="btn-accent" href={linkedInUrl({ name: result.badge.badge, issued: result.badge.issued, id: result.badge.id, verifyUrl })} target="_blank" rel="noopener noreferrer">Add to LinkedIn</a>
+                  <button type="button" className="btn-accent" onClick={() => { void navigator.clipboard.writeText(verifyUrl); }}>Copy link</button>
+                  <button type="button" className="btn-accent" onClick={() => window.print()}>Print or save PDF</button>
+                </div>
+              </Certificate>
             </div>
           ) : null}
           {result.review ? (
@@ -193,7 +162,7 @@ export function SkillCheck() {
           ) : null}
         </article>
       ) : null}
-      <p className="community-note">The badge name is {BADGE_NAME}. It is a skill badge from this check, not a license or a diploma.</p>
+      <p className="community-note">The automatic badge is {BADGE_NAME}. It is a skill badge from this check, not a license or a diploma.</p>
     </section>
   );
 }

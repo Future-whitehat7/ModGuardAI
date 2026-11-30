@@ -14,6 +14,9 @@ export interface RouteMeta {
   title: string;
   description: string;
   robots?: string;
+  image?: string;
+  imageWidth?: string;
+  imageHeight?: string;
 }
 
 export function metaForPath(pathname: string): RouteMeta {
@@ -83,7 +86,10 @@ export function metaForPath(pathname: string): RouteMeta {
   if (path === '/verify' || path.startsWith('/verify/')) {
     return {
       title: 'Verify a badge | ModGuard AI',
-      description: 'Check a ModGuard skill badge. A valid result shows the name, score, and date. It is not an accredited certification.',
+      description: 'Check a ModGuard skill badge. A valid result shows the tier, the contribution, and the date. It is not an accredited certification.',
+      image: `${SITE_URL}/brand/modguard-mark-512.png`,
+      imageWidth: '512',
+      imageHeight: '512',
     };
   }
   if (path === '/community') {

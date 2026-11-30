@@ -1,4 +1,7 @@
 const links = [
+  { href: '#welcome', label: 'Welcome' },
+  { href: '#badges', label: 'Badges' },
+  { href: '#contribute', label: 'Contribute' },
   { href: '#onboarding', label: 'Start' },
   { href: '#five', label: 'Skill check' },
   { href: '#play', label: 'Play' },

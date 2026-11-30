@@ -1,6 +1,7 @@
 import { createHash, createHmac, createPrivateKey, createPublicKey, sign, timingSafeEqual, verify } from 'node:crypto';
 
-export const BADGE_NAME = 'ModGuard Scam Defense: Level 1';
+export const BADGE_NAME = 'ModGuard Community: Member';
+export const BADGE_TIERS = ['Member', 'Contributor', 'Guardian', 'Builder'];
 
 export const PUBLIC_KEY_PEM = `-----BEGIN PUBLIC KEY-----
 MCowBQYDK2VwAyEATngsXBhzcPpJCx8InZv52L8nmPA6dJRW1U/JAdJZhU0=
@@ -56,16 +57,22 @@ export function readSession(token, privateKey) {
 }
 
 export function credentialPayload(payload) {
-  return Boolean(payload
-    && typeof payload.name === 'string'
-    && payload.name.trim().length > 0
-    && payload.name.length <= 60
-    && typeof payload.badge === 'string'
-    && payload.badge.length > 0
-    && Number.isInteger(payload.score)
-    && Number.isInteger(payload.total)
-    && typeof payload.issued === 'string'
-    && /^\d{4}-\d{2}-\d{2}$/.test(payload.issued));
+  if (!payload
+    || typeof payload.name !== 'string'
+    || payload.name.trim().length === 0
+    || payload.name.length > 60
+    || typeof payload.badge !== 'string'
+    || payload.badge.length === 0
+    || typeof payload.issued !== 'string'
+    || !/^\d{4}-\d{2}-\d{2}$/.test(payload.issued)) {
+    return false;
+  }
+  const scored = Number.isInteger(payload.score) && Number.isInteger(payload.total);
+  const tiered = BADGE_TIERS.includes(payload.tier)
+    && typeof payload.contribution === 'string'
+    && payload.contribution.trim().length > 0
+    && payload.contribution.length <= 160;
+  return scored || tiered;
 }
 
 export function signCredential(payload, privateKey) {
