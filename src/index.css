@@ -3519,10 +3519,27 @@ h2,
     grid-template-columns: 1fr 1fr;
   }
 
-  .contribute-grid,
-  .tier-list,
   .welcome-points {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .tier-list,
+  .start-strip {
     grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (min-width: 980px) {
+  .contribute-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .contribute-card:last-child {
+    grid-column: 1 / -1;
+  }
+
+  .start-strip {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
 
@@ -3546,6 +3563,8 @@ h2,
 .tier-list li,
 .contribute-card,
 .start-week {
+  display: flex;
+  flex-direction: column;
   padding: 1rem;
   border: 1px solid #C5A059;
   border-radius: 18px;
@@ -3553,11 +3572,103 @@ h2,
   color: #0F172A;
 }
 
-.welcome-points strong,
-.contribute-card span,
-.start-week span {
+.welcome-points strong {
   display: block;
   color: #1E3A8A;
+}
+
+.tier-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  margin-bottom: 0.7rem;
+}
+
+.tier-mark {
+  display: grid;
+  width: 2.8rem;
+  height: 2.8rem;
+  place-items: center;
+  border: 2px solid #1E3A8A;
+  border-radius: 999px;
+  background: #FAFAFA;
+}
+
+.tier-mark.cosmic { border-color: #1F5BFF; }
+.tier-mark.gold { border-color: #C5A059; }
+.tier-mark.deep { border-color: #8A6A2F; }
+
+.tier-mark img {
+  width: 1.7rem;
+  height: 1.7rem;
+}
+
+.tier-chip,
+.meta-chips span {
+  display: inline-block;
+  padding: 0.15rem 0.55rem;
+  border: 1px solid #C5A059;
+  border-radius: 999px;
+  color: #1E3A8A;
+  font-size: 0.75rem;
+}
+
+.meta-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin: 0.2rem 0 0.55rem;
+}
+
+.card-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin-top: auto;
+  padding-top: 0.85rem;
+  color: #1E3A8A;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.card-action::after {
+  content: "→";
+}
+
+.start-strip {
+  display: grid;
+  gap: 0.8rem;
+  margin: 0.8rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.start-strip li {
+  display: flex;
+  gap: 0.7rem;
+  align-items: flex-start;
+}
+
+.start-num {
+  display: grid;
+  width: 1.8rem;
+  height: 1.8rem;
+  flex: none;
+  place-items: center;
+  border-radius: 999px;
+  background: #1E3A8A;
+  color: #FAFAFA;
+  font-size: 0.85rem;
+}
+
+.start-strip p {
+  margin: 0.2rem 0 0;
+  color: #334155;
+}
+
+.start-strip .card-action {
+  padding-top: 0;
 }
 
 .contribute-card h3,
@@ -3573,22 +3684,31 @@ h2,
   margin-top: 1.2rem;
 }
 
+.certificate-page-title {
+  margin: 0 0 0.4rem;
+  color: #1E3A8A;
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
 .certificate-frame {
-  max-width: 40rem;
+  max-width: 47.5rem;
   margin: 0 auto;
-  padding: 2.2rem 1.6rem 1.5rem;
+  padding: 3.2rem 2.4rem 2.2rem;
   border: 1px solid #C5A059;
   outline: 1px solid #D4AF37;
-  outline-offset: -8px;
+  outline-offset: -10px;
   background: #FAFAFA;
   color: #0F172A;
   text-align: center;
 }
 
 .certificate-mark {
-  width: 4.5rem;
-  height: 4.5rem;
-  margin: 0 auto 0.6rem;
+  width: 6.5rem;
+  height: 6.5rem;
+  margin: 0 auto 0.8rem;
 }
 
 .certificate-word {
@@ -3600,16 +3720,23 @@ h2,
 }
 
 .certificate-tier {
-  margin: 0.35rem 0 0.8rem;
+  margin: 0.45rem 0 0.7rem;
   font-family: "Instrument Serif", Georgia, serif;
-  font-size: 2.4rem;
+  font-size: clamp(3rem, 6vw, 4.25rem);
   font-weight: 400;
-  line-height: 1.1;
+  line-height: 0.98;
 }
 
 .certificate-awarded,
 .certificate-line {
-  margin: 0.35rem 0;
+  margin: 0.3rem 0;
+}
+
+.certificate-name {
+  margin: 0 0 0.6rem;
+  font-family: "Instrument Serif", Georgia, serif;
+  font-size: clamp(1.8rem, 3vw, 2.4rem);
+  line-height: 1.1;
 }
 
 .certificate-grid {
@@ -3637,12 +3764,12 @@ h2,
 
 .certificate-seal {
   display: inline-block;
-  margin: 0.4rem 0 0.8rem;
-  padding: 0.35rem 0.8rem;
+  margin: 0.55rem 0 0.2rem;
+  padding: 0.3rem 0.75rem;
   border: 1px solid #C5A059;
   border-radius: 999px;
-  background: #1E3A8A;
-  color: #FAFAFA;
+  background: transparent;
+  color: #8A6A2F;
   font-size: 0.85rem;
 }
 
@@ -3655,7 +3782,19 @@ h2,
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 0.5rem;
+  gap: 0.55rem;
+  max-width: 47.5rem;
+  margin: 1rem auto 0;
+}
+
+.certificate-actions a,
+.certificate-actions button {
+  border: 1px solid #1E3A8A;
+  border-radius: 999px;
+  background: transparent;
+  color: #1E3A8A;
+  padding: 0.4rem 0.85rem;
+  font-weight: 600;
 }
 
 .certificate-note {
@@ -3666,7 +3805,7 @@ h2,
 
 @media (min-width: 700px) {
   .certificate-grid {
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
   }
 }
 

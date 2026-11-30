@@ -145,11 +145,9 @@ export function SkillCheck() {
           {result.badge ? (
             <div id="earned-badge">
               <Certificate valid detail={result.badge}>
-                <div className="certificate-actions">
-                  <a className="btn-accent" href={linkedInUrl({ name: result.badge.badge, issued: result.badge.issued, id: result.badge.id, verifyUrl })} target="_blank" rel="noopener noreferrer">Add to LinkedIn</a>
-                  <button type="button" className="btn-accent" onClick={() => { void navigator.clipboard.writeText(verifyUrl); }}>Copy link</button>
-                  <button type="button" className="btn-accent" onClick={() => window.print()}>Print or save PDF</button>
-                </div>
+                <a href={linkedInUrl({ name: result.badge.badge, issued: result.badge.issued, id: result.badge.id, verifyUrl })} target="_blank" rel="noopener noreferrer">Add to LinkedIn</a>
+                <button type="button" onClick={() => { void navigator.clipboard.writeText(verifyUrl); }}>Copy link</button>
+                <button type="button" onClick={() => window.print()}>Print or save PDF</button>
               </Certificate>
             </div>
           ) : null}

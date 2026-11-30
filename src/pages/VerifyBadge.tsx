@@ -29,18 +29,15 @@ export function VerifyBadge() {
   }, [search, params.id]);
 
   return (
-    <article className="page-wrap certificate-page mx-auto w-full max-w-3xl px-4 sm:px-6">
-      <p className="eyebrow">Verify</p>
-      <h1 className="display section-display mt-4 text-ice">Badge check</h1>
+    <article className="page-wrap certificate-page mx-auto w-full max-w-5xl px-4 sm:px-6">
+      <h1 className="certificate-page-title">Verify</h1>
       {state === 'checking' ? <p>Checking the signature.</p> : null}
       {state === 'invalid' ? <Certificate valid={false} id="verify-invalid" /> : null}
       {state === 'valid' && detail ? (
         <Certificate valid id="verify-result" detail={detail}>
-          <div className="certificate-actions">
-            <a className="btn-accent" href={linkedInUrl({ name: detail.badge, issued: detail.issued, id: detail.id, verifyUrl })} target="_blank" rel="noopener noreferrer">Add to LinkedIn</a>
-            <button type="button" className="btn-accent" onClick={() => { void navigator.clipboard.writeText(verifyUrl); }}>Copy link</button>
-            <button type="button" className="btn-accent" onClick={() => window.print()}>Print or save PDF</button>
-          </div>
+          <a href={linkedInUrl({ name: detail.badge, issued: detail.issued, id: detail.id, verifyUrl })} target="_blank" rel="noopener noreferrer">Add to LinkedIn</a>
+          <button type="button" onClick={() => { void navigator.clipboard.writeText(verifyUrl); }}>Copy link</button>
+          <button type="button" onClick={() => window.print()}>Print or save PDF</button>
         </Certificate>
       ) : null}
     </article>

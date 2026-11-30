@@ -18,7 +18,7 @@ export function WaysToContribute() {
   return (
     <section id="contribute" className="contribute" aria-labelledby="contribute-title">
       <p className="eyebrow">2027</p>
-      <h2 id="contribute-title" className="display text-ice">Ways to contribute</h2>
+      <h2 id="contribute-title" className="display section-display text-ice">Ways to contribute</h2>
       <p className="community-copy">
         Pick work that will still matter as voice clones, deepfakes, and agent tools get easier to misuse.
         None of these cards is a count of people. A contribution is listed only after the team reviews it.
@@ -27,19 +27,25 @@ export function WaysToContribute() {
         {CONTRIBUTION_CARDS.map((card) => (
           <article key={card.title} className="contribute-card">
             <h3>{card.title}</h3>
-            <p><span>Time</span> {card.time}</p>
+            <p className="meta-chips">
+              <span>{card.time}</span>
+              <span>{card.tag}</span>
+            </p>
             <p>{card.impact}</p>
-            <a href={card.href}>{card.action}</a>
+            <a className="card-action" href={card.href}>{card.action}</a>
           </article>
         ))}
       </div>
       <div className="start-week" id="start-week">
         <h3>Start this week</h3>
-        <ol>
-          {START_THIS_WEEK.map((item) => (
+        <ol className="start-strip">
+          {START_THIS_WEEK.map((item, index) => (
             <li key={item.title}>
-              <a href={item.href}>{item.title}</a>
-              <span>{item.detail}</span>
+              <span className="start-num">{index + 1}</span>
+              <div>
+                <a className="card-action" href={item.href}>{item.title}</a>
+                <p>{item.detail}</p>
+              </div>
             </li>
           ))}
         </ol>

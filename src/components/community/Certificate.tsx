@@ -24,17 +24,19 @@ export function Certificate({
   children?: ReactNode;
   id?: string;
 }) {
-  const tier = detail?.tier || 'Badge';
+  const tier = detail?.tier || detail?.badge || 'Badge';
   return (
     <section className="certificate" id={id} aria-label={valid ? 'Verified badge' : 'Badge not verified'}>
       <div className="certificate-frame">
-        <img className="certificate-mark" src="/brand/modguard-mark-512.png" alt="" width={72} height={72} />
+        <img className="certificate-mark" src="/brand/modguard-mark-512.png" alt="" width={104} height={104} />
         <p className="certificate-word">ModGuard AI</p>
+        {valid ? <p className="certificate-seal">Verified signature</p> : <p className="certificate-seal is-open">Not verified</p>}
         <h2 className="certificate-tier">{valid ? tier : 'Badge check'}</h2>
         {valid && detail ? (
           <>
-            <p className="certificate-awarded">Awarded to <strong>{detail.name}</strong></p>
-            <p className="certificate-line">{detail.contribution || detail.badge}</p>
+            <p className="certificate-awarded">Awarded to</p>
+            <p className="certificate-name">{detail.name}</p>
+            {detail.contribution && detail.contribution !== tier ? <p className="certificate-line">{detail.contribution}</p> : null}
             <dl className="certificate-grid">
               <div>
                 <dt>Credential ID</dt>
@@ -55,17 +57,13 @@ export function Certificate({
                 <dd>{reviewNote(detail.review)}</dd>
               </div>
             </dl>
-            <p className="certificate-seal">Verified signature</p>
           </>
         ) : (
-          <>
-            <p className="certificate-awarded">This link does not match a signature this site can confirm.</p>
-            <p className="certificate-seal is-open">Not verified</p>
-          </>
+          <p className="certificate-line">This link does not match a signature this site can confirm.</p>
         )}
-        {children}
         <p className="certificate-note">A ModGuard skill badge, not an accredited certification.</p>
       </div>
+      {children ? <div className="certificate-actions">{children}</div> : null}
     </section>
   );
 }
