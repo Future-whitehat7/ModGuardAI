@@ -25,13 +25,14 @@ export function RouteMeta() {
     upsertMeta('property', 'og:title', meta.title);
     upsertMeta('property', 'og:description', meta.description);
     upsertMeta('property', 'og:url', url);
-    upsertMeta('property', 'og:image', OG_IMAGE_URL);
-    upsertMeta('property', 'og:image:width', OG_IMAGE_WIDTH);
-    upsertMeta('property', 'og:image:height', OG_IMAGE_HEIGHT);
-    upsertMeta('name', 'twitter:card', 'summary_large_image');
+    const image = meta.image ?? OG_IMAGE_URL;
+    upsertMeta('property', 'og:image', image);
+    upsertMeta('property', 'og:image:width', meta.imageWidth ?? OG_IMAGE_WIDTH);
+    upsertMeta('property', 'og:image:height', meta.imageHeight ?? OG_IMAGE_HEIGHT);
+    upsertMeta('name', 'twitter:card', meta.image ? 'summary' : 'summary_large_image');
     upsertMeta('name', 'twitter:title', meta.title);
     upsertMeta('name', 'twitter:description', meta.description);
-    upsertMeta('name', 'twitter:image', OG_IMAGE_URL);
+    upsertMeta('name', 'twitter:image', image);
 
     const canonical = document.head.querySelector<HTMLLinkElement>('link[rel="canonical"]');
     if (canonical) canonical.href = url;

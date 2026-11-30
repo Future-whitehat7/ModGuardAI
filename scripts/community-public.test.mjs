@@ -4,9 +4,13 @@ import test from 'node:test';
 import { partnerTypes, sectionLines, sponsorTiers } from '../src/community/public.ts';
 
 test('the public community page names no unreleased product and has its own title', () => {
-  const page = readFileSync('src/pages/Community.tsx', 'utf8');
+  const page = [
+    readFileSync('src/pages/Community.tsx', 'utf8'),
+    readFileSync('src/components/community/Roadmap.tsx', 'utf8'),
+    readFileSync('src/community/partners.ts', 'utf8'),
+  ].join('\n');
   const html = readFileSync('index.html', 'utf8');
-  const waitlist = html.slice(html.indexOf('name="community-waitlist"'), html.indexOf('name="community-join"'));
+  const waitlist = html.slice(html.indexOf('name="community-waitlist"'), html.indexOf('name="community-chapter"'));
   const partner = html.slice(html.indexOf('name="community-partner"'), html.indexOf('name="community-waitlist"'));
   const joined = [page, waitlist, partner, ...partnerTypes, ...Object.values(sectionLines)].join('\n');
   for (const banned of ['WhatsApp', 'Telegram', 'Bank / Telco', 'Free scam-check', 'language library', 'Multilingual', 'No partner is named', 'No sponsor is named', 'These are plans']) {

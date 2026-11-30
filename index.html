@@ -18,7 +18,7 @@
           },
           '/community': {
             title: 'Community | ModGuard AI',
-            description: 'Join the ModGuard community, ask about a partnership, or inquire about a sponsorship tier.'
+            description: 'The ModGuard community: a doorway task, partnerships, and sponsorship inquiries. Sponsorship pricing is on request.'
           }
         }[path];
         if (!page) return;
@@ -165,10 +165,47 @@
       <input type="checkbox" name="consent_limits" />
       <input name="bot-field" />
     </form>
-    <form name="sponsor-inquiry" method="POST" action="/" data-netlify="true" netlify netlify-honeypot="bot-field" hidden>
+    <form name="community-contribution" method="POST" action="/" data-netlify="true" netlify netlify-honeypot="bot-field" hidden>
       <input type="text" name="name" />
       <input type="email" name="email" />
-      <input type="text" name="tier" />
+      <select name="tier"></select>
+      <select name="contribution"></select>
+      <input type="text" name="proof" />
+      <textarea name="description"></textarea>
+      <input type="checkbox" name="consent" />
+      <input name="bot-field" />
+    </form>
+    <form name="community-join" method="POST" action="/" data-netlify="true" netlify netlify-honeypot="bot-field" hidden>
+      <input type="text" name="name" />
+      <input type="email" name="email" />
+      <input type="text" name="handle" />
+      <textarea name="focus"></textarea>
+      <input name="bot-field" />
+    </form>
+    <form name="campus-kit" method="POST" action="/" data-netlify="true" netlify netlify-honeypot="bot-field" hidden>
+      <input type="text" name="name" />
+      <input type="email" name="email" />
+      <input type="text" name="school" />
+      <input type="text" name="club" />
+      <textarea name="build"></textarea>
+      <input name="bot-field" />
+    </form>
+    <form name="community-readiness" method="POST" action="/" data-netlify="true" netlify netlify-honeypot="bot-field" hidden>
+      <input type="text" name="name" />
+      <input type="text" name="company" />
+      <input type="text" name="role" />
+      <input type="text" name="executives" />
+      <input name="bot-field" />
+    </form>
+    <form name="community-sponsor" method="POST" action="/" data-netlify="true" netlify netlify-honeypot="bot-field" hidden>
+      <input type="text" name="company" />
+      <input type="text" name="contact" />
+      <input type="email" name="email" />
+      <select name="tier">
+        <option>Supporter</option>
+        <option>Hackathon sponsor</option>
+        <option>Founding sponsor</option>
+      </select>
       <textarea name="message"></textarea>
       <input name="bot-field" />
     </form>
@@ -183,8 +220,20 @@
         <option>Distribution</option>
         <option>Integration</option>
       </select>
-      <input type="text" name="region" />
+      <select name="region">
+        <option>UAE</option>
+        <option>Abu Dhabi</option>
+        <option>Dubai</option>
+        <option>Saudi Arabia</option>
+        <option>Qatar</option>
+        <option>Other</option>
+      </select>
       <input type="checkbox" name="give_back" value="yes" />
+      <input type="checkbox" name="rewards" value="Mentorship" />
+      <input type="checkbox" name="rewards" value="Red-team seats" />
+      <input type="checkbox" name="rewards" value="Early access" />
+      <input type="checkbox" name="rewards" value="Event invites" />
+      <input type="checkbox" name="rewards" value="Other" />
       <textarea name="message"></textarea>
       <input name="bot-field" />
     </form>
@@ -193,21 +242,43 @@
       <input type="email" name="email" />
       <input name="bot-field" />
     </form>
-    <form name="community-join" method="POST" action="/" data-netlify="true" netlify netlify-honeypot="bot-field" hidden>
-      <input type="text" name="name" />
-      <input type="email" name="email" />
-      <textarea name="focus"></textarea>
+    <form name="community-chapter" method="POST" action="/" data-netlify="true" netlify netlify-honeypot="bot-field" hidden>
+      <input type="text" name="school" />
+      <input type="text" name="country" />
+      <input type="text" name="contact" />
       <input name="bot-field" />
     </form>
-    <form name="community-sponsor" method="POST" action="/" data-netlify="true" netlify netlify-honeypot="bot-field" hidden>
-      <input type="text" name="company" />
-      <input type="text" name="contact" />
-      <input type="email" name="email" />
-      <select name="tier">
-        <option>Supporter</option>
-        <option>Hackathon sponsor</option>
-        <option>Founding sponsor</option>
+    <form name="community-squad" method="POST" action="/" data-netlify="true" netlify netlify-honeypot="bot-field" hidden>
+      <input type="text" name="squad" />
+      <select name="type">
+        <option>Campus</option>
+        <option>City</option>
+        <option>Country</option>
       </select>
+      <input type="text" name="location" />
+      <input type="text" name="captain" />
+      <input name="bot-field" />
+    </form>
+    <form name="community-sprint" method="POST" action="/" data-netlify="true" netlify netlify-honeypot="bot-field" hidden>
+      <input type="text" name="name" />
+      <input type="email" name="email" />
+      <select name="window">
+        <option>24h Blitz</option>
+        <option>48h Build</option>
+        <option>72h Moonshot</option>
+      </select>
+      <select name="skill">
+        <option>New to vibe coding</option>
+        <option>Comfortable</option>
+        <option>Ships often</option>
+      </select>
+      <textarea name="idea"></textarea>
+      <input name="bot-field" />
+    </form>
+    <form name="sponsor-inquiry" method="POST" action="/" data-netlify="true" netlify netlify-honeypot="bot-field" hidden>
+      <input type="text" name="name" />
+      <input type="email" name="email" />
+      <input type="text" name="tier" />
       <textarea name="message"></textarea>
       <input name="bot-field" />
     </form>

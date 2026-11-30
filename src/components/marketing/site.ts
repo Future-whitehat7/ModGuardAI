@@ -14,6 +14,9 @@ export interface RouteMeta {
   title: string;
   description: string;
   robots?: string;
+  image?: string;
+  imageWidth?: string;
+  imageHeight?: string;
 }
 
 export function metaForPath(pathname: string): RouteMeta {
@@ -80,11 +83,20 @@ export function metaForPath(pathname: string): RouteMeta {
         'The Give back hiring principle for early-career community members. It is a stated principle, not a contract. The hire log lists only confirmed hires.',
     };
   }
+  if (path === '/verify' || path.startsWith('/verify/')) {
+    return {
+      title: 'Verify a badge | ModGuard AI',
+      description: 'Check a ModGuard skill badge. A valid result shows the tier, the contribution, and the date. It is not an accredited certification.',
+      image: `${SITE_URL}/brand/modguard-mark-512.png`,
+      imageWidth: '512',
+      imageHeight: '512',
+    };
+  }
   if (path === '/community') {
     return {
       title: 'Community | ModGuard AI',
       description:
-        'Join the ModGuard community, ask about a partnership, or inquire about a sponsorship tier.',
+        'The ModGuard community: a doorway task, partnerships, and sponsorship inquiries. Sponsorship pricing is on request.',
     };
   }
   if (path === '/sponsor') {
@@ -106,6 +118,7 @@ export interface SiteLink {
 export const primaryLinks: SiteLink[] = [
   { label: 'ScamCheck', href: '/scamcheck' },
   { label: 'Daily', href: '/daily' },
+  { label: 'Community', href: '/community' },
   { label: 'Impersonation Check', href: '/impersonation-check' },
   { label: 'Insights', href: '/insights' },
   { label: 'Sponsors', href: '/sponsor' },
