@@ -19,7 +19,7 @@ const RULES = [
     id: "payment_pressure",
     category: "payment",
     weight: 24,
-    pattern: /\b(gift card|wire transfer|crypto(currency)?|bitcoin|payment in advance|pay a fee to release|send money|cash app|zelle)\b/i,
+    pattern: /\b(gift cards?|wire transfer|crypto(currency)?|bitcoin|payment in advance|pay a fee to release|send money|cash app|zelle)\b/i,
     message: "The message requests or steers payment toward methods often abused in scams.",
     advice: "Do not send money or cryptocurrency until you independently verify the recipient and request."
   },

@@ -20,6 +20,32 @@ npm test
 npm run check
 ```
 
+## Isolated preview (development only)
+
+`index.html` at this directory's root is a standalone preview of the engine.
+Serve this directory — not the repository root — as the project root, for
+example:
+
+```bash
+cd scamcheck-engine
+python3 -m http.server 8137
+```
+
+Then open http://127.0.0.1:8137/ . The preview imports
+`src/risk-engine.mjs` directly in the browser; it makes no network requests,
+sends nothing to any external service, stores nothing, and never fetches a
+submitted URL. It is not connected to the production domain, production API
+routes, or any deployment settings. Do not merge or deploy it to production
+from this preview.
+
+## Engine fix in this preview
+
+`payment_pressure` in `src/risk-engine.mjs` matched singular "gift card"
+only, so "Send the payment using gift cards today." scored 0 and the
+existing test "detects payment pressure" failed (7 of 8 tests passing
+before the fix). The pattern now matches `gift cards?`. No other detection
+logic was changed.
+
 ## Verdicts
 
 - Confirmed malicious: reserved for a future trusted threat-intelligence match.

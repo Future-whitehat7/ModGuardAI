@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="ScamCheck by ModGuardAI — analyze suspicious messages and links before you respond, share information, or send money. Local rule-based analysis; nothing leaves this page." />
+  <title>ScamCheck — Know before you click | ModGuardAI</title>
+  <link rel="stylesheet" href="./preview/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">M</span>
+        <span class="brand-text"><strong>ModGuardAI</strong></span>
+        <span class="brand-div" aria-hidden="true"></span>
+        <span class="brand-product">ScamCheck</span>
+      </div>
+      <span class="pill">Engine v1 · Isolated preview</span>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero">
+      <p class="eyebrow">ScamCheck</p>
+      <h1>Know before<br />you click.</h1>
+      <p class="lede">Analyze suspicious messages and links before you respond, share information, or send money.</p>
+      <p class="hero-note">Local rule-based analysis, run entirely in your browser. No network requests. Nothing you type is sent, stored, or fetched.</p>
+    </section>
+
+    <section class="panel" aria-label="Analyse a message or link">
+      <div class="field">
+        <label for="message">Message to analyse</label>
+        <textarea id="message" rows="6" maxlength="12000" placeholder="Paste the message, email or text here. Remove passwords, card numbers and one-time codes first — this preview does not need them."></textarea>
+        <p class="hint"><span id="message-count">0</span> / 12,000 characters · Up to 20 URLs are analysed.</p>
+      </div>
+
+      <div class="field">
+        <label for="url">Link to analyse <span class="optional">(optional — links inside the message are also checked)</span></label>
+        <input id="url" type="text" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://example.com/login" />
+        <p class="hint">The link is parsed locally only. It is never fetched, opened, or sent anywhere.</p>
+      </div>
+
+      <div class="actions">
+        <button id="analyze" type="button" class="btn primary"><span class="btn-label">Analyse</span><span class="spinner" aria-hidden="true"></span></button>
+        <button id="clear" type="button" class="btn">Clear</button>
+        <button id="reset" type="button" class="btn">Reset example</button>
+      </div>
+
+      <div class="examples">
+        <p class="examples-label">Try a scenario:</p>
+        <div id="example-buttons" class="example-buttons"></div>
+      </div>
+    </section>
+
+    <section id="result" class="panel result" aria-live="polite" hidden>
+      <div class="verdict-row">
+        <div>
+          <p class="eyebrow">Verdict</p>
+          <h2 id="verdict">—</h2>
+          <p id="summary" class="summary">—</p>
+          <p id="evidence-note" class="evidence-note"></p>
+        </div>
+        <div class="score-block">
+          <p class="eyebrow">Risk score</p>
+          <p class="score"><span id="score">0</span><span class="score-max"> / 100</span></p>
+          <div class="score-bar" role="img" aria-label="Risk score bar">
+            <div id="score-fill" class="score-fill" style="width: 0%"></div>
+            <span class="tick" style="left: 15%"></span>
+            <span class="tick" style="left: 40%"></span>
+            <span class="tick" style="left: 70%"></span>
+          </div>
+          <p class="score-scale"><span>&lt; 15 · No known threat</span><span>15–39 · Insufficient</span><span>40–69 · Suspicious</span><span>70+ · High risk</span></p>
+          <p class="score-note">A rule-based total from the detected warning signs — not a statistically validated probability, and never a confidence percentage.</p>
+        </div>
+      </div>
+
+      <div class="result-grid">
+        <div>
+          <h3>Evidence found</h3>
+          <div id="findings" class="findings"></div>
+          <p id="no-findings" class="muted" hidden>No warning signs were detected by these rules. That is not a guarantee of safety.</p>
+        </div>
+        <div>
+          <h3>Links checked</h3>
+          <ul id="urls" class="urls"></ul>
+          <p id="no-urls" class="muted" hidden>No links were found in the message or the link field.</p>
+          <h3>Recommended next steps</h3>
+          <ol id="steps" class="steps"></ol>
+        </div>
+      </div>
+
+      <div class="limitations">
+        <h3>Limitations — read before acting</h3>
+        <ul id="limitations"></ul>
+        <p>Threat-intelligence matching is not connected in this prototype, so “Confirmed malicious” cannot be produced by these rules alone — it is reserved for a future trusted threat-intelligence match. A result of “No known threat detected” means no matching warning signs were found; it does not prove a message or link is legitimate.</p>
+      </div>
+    </section>
+
+    <section class="panel about">
+      <h2>How this preview works</h2>
+      <p>Every analysis calls <code>analyzeScamCheck()</code> from <code>src/risk-engine.mjs</code> — the same deterministic rules engine in this repository. The engine looks for credential requests, urgency, payment pressure, investment guarantees, impersonation scenarios, remote-access requests, and requests for sensitive personal data, and it analyses link structure (shorteners, punycode, brand lookalikes, unusual ports, deep subdomains, embedded credentials) without visiting any link.</p>
+      <p>Verdicts: <strong>Confirmed malicious</strong> (trusted threat-intelligence match only) · <strong>High risk</strong> (score 70+) · <strong>Suspicious</strong> (40–69) · <strong>Insufficient evidence</strong> (15–39) · <strong>No known threat detected</strong> (below 15). A single weak signal never produces “Confirmed malicious.”</p>
+      <p class="muted">This is a development preview, not the live ScamCheck service. It is not connected to the production domain, production API routes, or any external feed.</p>
+    </section>
+  </main>
+
+  <footer class="wrap footer">
+    <p>ModGuardAI ScamCheck Engine v1 · Isolated preview · Local rules only · Nothing you type leaves this page.</p>
+  </footer>
+
+  <script type="module" src="./preview/app.mjs"></script>
+</body>
+</html>
