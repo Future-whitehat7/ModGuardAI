@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import type { FormEvent } from 'react';
+import type { TrackedEvent } from '../../lib/analytics';
 
 type Status = 'idle' | 'sending' | 'done' | 'error';
 
@@ -9,12 +10,20 @@ export function CommunityForm({
   title,
   lede,
   fields,
+  trackingEvent,
 }: {
   id: string;
   formName: 'community-join' | 'campus-kit' | 'community-sponsor' | 'community-partner' | 'community-squad' | 'community-sprint' | 'community-readiness' | 'community-waitlist' | 'community-chapter' | 'community-contribution';
   title: string;
   lede: string;
   fields: { name: string; label: string; type?: string; required?: boolean; options?: string[]; defaultOption?: string }[];
+  /**
+   * Optional analytics event for this form's submit button. Only pass an
+   * allowlisted event from src/lib/analytics.ts. Most forms pass nothing:
+   * the attribute is what opts a form into tracking, so untracked forms
+   * stay untracked.
+   */
+  trackingEvent?: TrackedEvent;
 }) {
   const [status, setStatus] = useState<Status>('idle');
 
@@ -91,7 +100,13 @@ export function CommunityForm({
         </label>
       ))}
       {status === 'error' ? <p role="alert">The form did not go through. Try again in a moment.</p> : null}
-      <button className="btn-accent" type="submit" disabled={status === 'sending'}>
+      <button
+        className="btn-accent"
+        type="submit"
+        disabled={status === 'sending'}
+        data-mg-event={trackingEvent}
+        data-mg-placement={trackingEvent ? formName : undefined}
+      >
         {status === 'sending' ? 'Sending…' : 'Send'}
       </button>
       </form>
