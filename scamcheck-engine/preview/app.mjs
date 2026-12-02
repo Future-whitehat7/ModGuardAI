@@ -79,6 +79,7 @@ function animateScore(target) {
   const scoreEl = el("score");
   const fillEl = el("score-fill");
   const reduce = typeof window !== "undefined" && window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  fillEl.className = "score-fill " + (target >= 70 ? "sev-high" : target >= 40 ? "sev-medium" : target < 15 ? "sev-none" : "");
   fillEl.style.width = `${Math.max(0, Math.min(100, target))}%`;
   if (reduce) { scoreEl.textContent = String(target); return; }
   const start = performance.now();
@@ -155,7 +156,7 @@ function render(view) {
     stepsEl.append(li);
   }
 
-  const limitsEl = el("limitations");
+  const limitsEl = el("limitations-list");
   limitsEl.innerHTML = "";
   for (const item of view.limitations) {
     const li = document.createElement("li");

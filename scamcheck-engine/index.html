@@ -4,47 +4,55 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="description" content="ScamCheck by ModGuardAI — analyze suspicious messages and links before you respond, share information, or send money. Local rule-based analysis; nothing leaves this page." />
+  <meta name="theme-color" content="#FAFAFA" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./brand/modguard-mark-192.png" />
   <title>ScamCheck — Know before you click | ModGuardAI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter+Tight:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="./preview/styles.css" />
 </head>
 <body>
-  <header class="topbar">
-    <div class="wrap topbar-inner">
-      <div class="brand">
-        <span class="brand-mark" aria-hidden="true">M</span>
-        <span class="brand-text"><strong>ModGuardAI</strong></span>
-        <span class="brand-div" aria-hidden="true"></span>
-        <span class="brand-product">ScamCheck</span>
-      </div>
-      <span class="pill">Engine v1 · Isolated preview</span>
+  <div class="grain" aria-hidden="true"></div>
+  <header class="hud-nav">
+    <div class="wrap hud-row">
+      <a class="logo-link" href="#" aria-label="ModGuardAI — ScamCheck home">
+        <img class="logo-lockup" src="./brand/lockup-horizontal-ink.png" alt="ModGuardAI" width="1227" height="260" />
+      </a>
+      <span class="product-label">ScamCheck</span>
+      <nav class="hud-links" aria-label="ScamCheck">
+        <a class="hud-link" href="#analyse">Analyse</a>
+        <a class="hud-link" href="#how-it-works">How it works</a>
+        <a class="hud-link" href="#limitations">Limitations</a>
+      </nav>
     </div>
   </header>
 
   <main class="wrap">
     <section class="hero">
-      <p class="eyebrow">ScamCheck</p>
-      <h1>Know before<br />you click.</h1>
+      <p class="eyebrow">ScamCheck by ModGuardAI</p>
+      <h1 class="display">Know before<br />you <em>click.</em></h1>
       <p class="lede">Analyze suspicious messages and links before you respond, share information, or send money.</p>
       <p class="hero-note">Local rule-based analysis, run entirely in your browser. No network requests. Nothing you type is sent, stored, or fetched.</p>
     </section>
 
-    <section class="panel" aria-label="Analyse a message or link">
-      <div class="field">
+    <section id="analyse" class="glass panel" aria-label="Analyse a message or link">
+      <div class="field-block">
         <label for="message">Message to analyse</label>
-        <textarea id="message" rows="6" maxlength="12000" placeholder="Paste the message, email or text here. Remove passwords, card numbers and one-time codes first — this preview does not need them."></textarea>
+        <textarea id="message" class="field" rows="6" maxlength="12000" placeholder="Paste the message, email or text here. Remove passwords, card numbers and one-time codes first — this preview does not need them."></textarea>
         <p class="hint"><span id="message-count">0</span> / 12,000 characters · Up to 20 URLs are analysed.</p>
       </div>
 
-      <div class="field">
+      <div class="field-block">
         <label for="url">Link to analyse <span class="optional">(optional — links inside the message are also checked)</span></label>
-        <input id="url" type="text" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://example.com/login" />
+        <input id="url" class="field" type="text" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://example.com/login" />
         <p class="hint">The link is parsed locally only. It is never fetched, opened, or sent anywhere.</p>
       </div>
 
       <div class="actions">
-        <button id="analyze" type="button" class="btn primary"><span class="btn-label">Analyse</span><span class="spinner" aria-hidden="true"></span></button>
-        <button id="clear" type="button" class="btn">Clear</button>
-        <button id="reset" type="button" class="btn">Reset example</button>
+        <button id="analyze" type="button" class="btn-accent"><span class="btn-label">Analyse</span><span class="spinner" aria-hidden="true"></span></button>
+        <button id="clear" type="button" class="btn-ghost">Clear</button>
+        <button id="reset" type="button" class="btn-ghost">Reset example</button>
       </div>
 
       <div class="examples">
@@ -53,11 +61,11 @@
       </div>
     </section>
 
-    <section id="result" class="panel result" aria-live="polite" hidden>
+    <section id="result" class="glass panel result" aria-live="polite" hidden>
       <div class="verdict-row">
         <div>
           <p class="eyebrow">Verdict</p>
-          <h2 id="verdict">—</h2>
+          <h2 id="verdict" class="display">—</h2>
           <p id="summary" class="summary">—</p>
           <p id="evidence-note" class="evidence-note"></p>
         </div>
@@ -90,20 +98,29 @@
         </div>
       </div>
 
-      <div class="limitations">
+      <div id="limitations" class="limitations">
         <h3>Limitations — read before acting</h3>
-        <ul id="limitations"></ul>
+        <ul id="limitations-list"></ul>
         <p>Threat-intelligence matching is not connected in this prototype, so “Confirmed malicious” cannot be produced by these rules alone — it is reserved for a future trusted threat-intelligence match. A result of “No known threat detected” means no matching warning signs were found; it does not prove a message or link is legitimate.</p>
       </div>
     </section>
 
-    <section class="panel about">
-      <h2>How this preview works</h2>
+    <section id="how-it-works" class="panel about">
+      <p class="plate-index">How it works</p>
+      <h2 class="display">A check, not a guarantee.</h2>
       <p>Every analysis calls <code>analyzeScamCheck()</code> from <code>src/risk-engine.mjs</code> — the same deterministic rules engine in this repository. The engine looks for credential requests, urgency, payment pressure, investment guarantees, impersonation scenarios, remote-access requests, and requests for sensitive personal data, and it analyses link structure (shorteners, punycode, brand lookalikes, unusual ports, deep subdomains, embedded credentials) without visiting any link.</p>
       <p>Verdicts: <strong>Confirmed malicious</strong> (trusted threat-intelligence match only) · <strong>High risk</strong> (score 70+) · <strong>Suspicious</strong> (40–69) · <strong>Insufficient evidence</strong> (15–39) · <strong>No known threat detected</strong> (below 15). A single weak signal never produces “Confirmed malicious.”</p>
       <p class="muted">This is a development preview, not the live ScamCheck service. It is not connected to the production domain, production API routes, or any external feed.</p>
     </section>
   </main>
+
+  <section class="threat-band">
+    <div class="wrap threat-band-inner">
+      <p class="eyebrow eyebrow-light">ScamCheck by ModGuardAI</p>
+      <h2 class="display">Check the message before you pay.</h2>
+      <p>Local rules only. Nothing you type leaves this page.</p>
+    </div>
+  </section>
 
   <footer class="wrap footer">
     <p>ModGuardAI ScamCheck Engine v1 · Isolated preview · Local rules only · Nothing you type leaves this page.</p>

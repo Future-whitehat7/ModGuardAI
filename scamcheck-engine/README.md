@@ -38,6 +38,19 @@ submitted URL. It is not connected to the production domain, production API
 routes, or any deployment settings. Do not merge or deploy it to production
 from this preview.
 
+## Brand alignment
+
+The preview follows the original ModGuardAI design system from the main
+site (`src/index.css`, `tailwind.config.js`, main): pearl `#F6F6F3`,
+ink `#0F172A`, deep blue `#1E3A8A`, interactive `#1F5BFF`, champagne gold
+`#C5A059`, soft gold `#C6B48A`, warm borders, white glass panels, Instrument
+Serif headlines, Inter Tight body, JetBrains Mono labels, and a sparing dark
+threat-band contrast section. The official logo in `brand/` is copied
+unchanged from `public/brand/` on main — never recreated. The only external
+dependency is the Google Fonts stylesheet for the same three families the
+main site self-hosts via @fontsource; Georgia / system fallbacks apply
+without it.
+
 ## Engine fix in this preview
 
 `payment_pressure` in `src/risk-engine.mjs` matched singular "gift card"
