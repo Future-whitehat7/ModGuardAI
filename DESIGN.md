@@ -6,7 +6,7 @@ Status: Proposed. This document establishes the shared visual and interaction di
 
 ModGuardAI is one recognizable digital trust and intelligence brand with distinct product experiences.
 
-Brand promise: Understand what to trust. Know what is changing. Make better digital decisions.
+Brand promise: ModGuardAI helps people understand digital threats, verify information and make safer decisions in an AI-driven world.
 
 Product philosophy: DISCOVER → UNDERSTAND → DECIDE → IMPLEMENT → VERIFY → MEASURE → IMPROVE.
 
@@ -99,6 +99,7 @@ Direction:
 - Distinguish facts, analysis, recommendations, and unverified reports.
 - Use filters and structured metadata to support scanning without turning every item into a dashboard tile.
 - Signal remains independent of ScamCheck detection systems, feeds, verdicts, and backend.
+- D7 licensing rule (Signal): no source enters commercial Signal use without verified commercial-use, redistribution, attribution and API terms. Unclear terms mean exclusion. This includes no OpenPhish, no Phishing Army, no Google Safe Browsing for commercial use, and no URLhaus community API in Signal; every new source's terms must be checked before adding.
 
 ### D. Enterprise experience
 
