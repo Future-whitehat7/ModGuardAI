@@ -125,6 +125,19 @@ Direction:
 - Preserve the same evidence and uncertainty standards as enterprise experiences.
 - Avoid shame, fear-based messaging, or claims that a badge guarantees authenticity.
 
+### F. Mobile experience (cross-product)
+
+Mobile is a first-class experience, not a compressed desktop layout.
+
+- Design around one primary task per screen, clear reading order, and thumb-reachable actions.
+- Keep critical status, verdict, source, and next-step information visible without relying on hover.
+- Use progressive disclosure for secondary evidence and advanced controls, while keeping the essential explanation available.
+- Prefer single-column flows for forms, review steps, and decision tasks. Use horizontal scrolling only for genuinely tabular data with a clear affordance.
+- Preserve content order and task completion when navigation collapses. Do not hide essential product actions in hover-only menus.
+- Respect safe areas, dynamic text sizing, orientation changes, and platform conventions.
+- Test real touch targets, keyboard access where applicable, text zoom, and narrow viewport reflow.
+- Do not add mobile-only feature claims or alter product behavior by viewport size.
+
 ## 4. Interaction system
 
 ### Actions
@@ -183,16 +196,98 @@ Implementation rules:
 - Keep product-specific styles scoped. Shared tokens do not require identical layouts.
 - Preserve existing routes, data flows, forms, analytics behavior, and product functionality during visual work unless a separate change explicitly authorizes otherwise.
 
-## 8. Using design references and Hallmark
+## 8. Reference audit and extraction rules
 
-The repositories `awesome-design-md` and `hallmark-design-` are reference resources, not competing authorities.
+The following references were reviewed as design analyses, not adopted as templates. Their design systems describe their own brands. ModGuardAI borrows transferable principles only.
 
-- Use `awesome-design-md` to study individual design systems and borrow applicable principles, not another company's identity, copy, or distinctive visual signature.
-- Use Hallmark selectively for layout exploration, responsive review, accessibility reminders, and checks against generic AI-generated patterns.
-- This ModGuardAI `DESIGN.md` is the authority for brand tokens, product distinctions, content integrity, and approved exceptions.
-- Hallmark's default preferences are not mandatory where they conflict with this document or a documented product need. For example, an eyebrow label, a gradient, or a specific layout pattern is acceptable only when it serves a clear purpose and passes accessibility and brand review.
-- Hallmark's automated lint is a heuristic. A clean result does not prove usability, accessibility conformance, correctness, or production readiness. Human review and real-device checks remain necessary.
-- Do not install or run a design skill in production as part of this specification. Tool installation and workflow adoption require separate review.
+### Apple: hierarchy, whitespace, and product focus
+
+Observed reference patterns:
+- Content is ordered by importance, with deliberate alignment and grouping.
+- Negative space, separators, and containers clarify relationships.
+- Progressive disclosure reduces the initial choice burden.
+- Product imagery carries the story while interface chrome stays restrained.
+
+ModGuardAI application:
+- Marketing: use a clear editorial hierarchy and generous spacing around the primary proposition.
+- ScamCheck: make the suspicious item, verdict, explanation, and next action the visual sequence.
+- Mobile: keep the primary task prominent and reveal secondary detail progressively.
+
+Do not copy Apple's Action Blue, SF Pro typography, product photography, or proprietary visual identity. Keep ModGuardAI's existing palette and fonts.
+
+### Linear: precision, navigation, and information density
+
+Observed reference patterns:
+- Compact, predictable navigation supports frequent movement between work areas.
+- Strong typographic hierarchy and restrained surfaces make dense product information scannable.
+- A limited accent color signals focus and active states.
+- Product UI and real workflow context carry more weight than decorative effects.
+
+ModGuardAI application:
+- Signal: use consistent navigation, filters, source metadata, and scannable research rows.
+- Enterprise: support dense tables and operational views with clear grouping, alignment, and status.
+- Shared shell: maintain consistent navigation behavior while allowing product-specific information architecture.
+
+Do not copy Linear's near-black canvas, lavender accent, custom typefaces, or signature component styling.
+
+### Stripe: data presentation and trust communication
+
+Observed reference patterns:
+- Technical and financial concepts are explained through structured hierarchy and examples.
+- Numerical information benefits from consistent alignment and tabular figures.
+- Complex systems are made legible through diagrams, product examples, and carefully staged detail.
+- Visual polish supports clarity rather than replacing evidence.
+
+ModGuardAI application:
+- Enterprise: define every metric, its time window, data source, and limitations.
+- ScamCheck: present signals and evidence separately from the overall verdict.
+- Signal: make source, date, confidence, and practical implications easy to compare.
+
+Do not copy Stripe's purple gradients, proprietary Sohne font, color palette, or distinctive visual motifs. Use ModGuardAI tokens and verified product evidence.
+
+### Intercom: guided next steps and conversational clarity
+
+Observed reference patterns:
+- Product-led explanations use approachable language and concrete examples.
+- A clear next action helps people move from understanding to completion.
+- Screenshots and interface examples explain functionality better than abstract claims.
+- Surface hierarchy and restrained accent use keep attention on the task.
+
+ModGuardAI application:
+- ScamCheck: explain what the result means and give a safe, concrete next step.
+- Creator experience: use short explanations, examples, and optional guidance without shame or fear.
+- Marketing: make the path from product explanation to the relevant action obvious.
+
+Do not copy Intercom's Fin Orange, Saans typeface, proprietary assets, or distinctive brand expression.
+
+### Reference collection quality and licensing
+
+The canonical collection is [VoltAgent/awesome-design-md](https://github.com/VoltAgent/awesome-design-md), not an unnamed fork. Its README lists 84 DESIGN.md analyses and the repository is MIT licensed. The MIT licence applies to the repository's licensed contents and does not transfer ownership of referenced companies' trademarks, proprietary fonts, photographs, logos, or other brand assets.
+
+A third-party audit published 24 November 2026 reports 0 lint errors across 84 files, but 0 files with no warnings, 1,655 warnings, 201 WCAG AA contrast findings across 49 files, and 716 orphaned color tokens across 70 files. These figures are from that named audit and tool version, not a ModGuardAI test. Treat the collection as inspiration requiring independent review, not production-ready specifications.
+
+### Hallmark's role
+
+The user's Future-whitehat7/hallmark-design- repository is a fork of Nutlope/hallmark. Its README describes 50 themes, page structures derived from the requested job, a browser-based review workflow, responsive checks at eight widths, and redesign/audit commands intended to preserve existing content and wiring. It is MIT licensed.
+
+Use Hallmark as an optional design review and anti-generic-pattern aid:
+- Prefer audit-only review before any redesign.
+- Use responsive and visual checks as prompts for human review.
+- Preserve existing content, routes, handlers, forms, analytics, and product behavior.
+- Treat automated lint as heuristic feedback. It does not establish WCAG conformance, usability, security, or functional correctness.
+- Do not automatically accept theme selection where it conflicts with ModGuardAI's locked tokens or product needs.
+- Do not install the skill, run a redesign, add dependencies, or modify any product as part of this documentation proposal. Tool adoption and implementation require separate authorization.
+
+### Authority order
+
+1. ModGuardAI product requirements, evidence register, and explicit founder decisions.
+2. This ModGuardAI DESIGN.md for shared brand and experience rules.
+3. Accessibility standards and platform conventions.
+4. Selected principles from the named design references.
+5. Hallmark suggestions and automated lint findings.
+
+A reference or tool recommendation never overrides a verified product constraint, accessibility requirement, or founder decision.
+
 
 ## 9. Review checklist
 
