@@ -9,8 +9,14 @@
 //   does nothing. The site never breaks because analytics is missing.
 // - Campaign attribution needs no code: Umami records UTM parameters,
 //   referrer and entry page from the URL automatically.
-// - Events are wired by `data-umami-event` attributes, so adding a pilot CTA
+// - Events are wired by `data-mg-event` attributes, so adding a pilot CTA
 //   later only means adding the attribute — no tracking code changes.
+//   The attributes are deliberately NOT named `data-umami-event`: Umami's
+//   script natively auto-tracks clicks on `data-umami-event` elements, so
+//   using that name alongside our own listener recorded every click twice
+//   (once without placement, once with). Project-specific `data-mg-*`
+//   attributes are invisible to Umami's native tracker, so each click is
+//   recorded exactly once, by our listener, with placement.
 // - Pilot events are defined here but no element on the site carries them
 //   yet (there is no pilot CTA or application form in production). They will
 //   correctly report zero until the recruitment CTA exists.
@@ -77,19 +83,21 @@ export function shouldFire(key: string, now = Date.now()): boolean {
 /**
  * Installs one delegated click listener for the whole page. Safe to call
  * more than once (React StrictMode double-effects included): the second call
- * is a no-op. Elements opt in with `data-umami-event="<event>"` and an
- * optional `data-umami-placement="<label>"`.
+ * is a no-op. Elements opt in with `data-mg-event="<event>"` and an
+ * optional `data-mg-placement="<label>"`. The `data-mg-*` names are
+ * deliberate: Umami natively auto-tracks `data-umami-event` elements, which
+ * would record each click a second time without placement.
  */
 export function initAnalytics(): void {
   if (typeof document === 'undefined' || typeof window === 'undefined') return;
   if (window.__modguardAnalyticsInstalled) return;
   window.__modguardAnalyticsInstalled = true;
   document.addEventListener('click', (event) => {
-    const target = (event.target as HTMLElement | null)?.closest?.('[data-umami-event]');
+    const target = (event.target as HTMLElement | null)?.closest?.('[data-mg-event]');
     if (!target) return;
-    const name = target.getAttribute('data-umami-event');
+    const name = target.getAttribute('data-mg-event');
     if (!isTrackedEvent(name)) return;
-    const placement = target.getAttribute('data-umami-placement') ?? '';
+    const placement = target.getAttribute('data-mg-placement') ?? '';
     const key = `${name}:${placement}:${target.tagName}`;
     if (!shouldFire(key)) return;
     trackEvent(name, placement || undefined);

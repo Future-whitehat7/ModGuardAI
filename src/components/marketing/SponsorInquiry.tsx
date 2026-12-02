@@ -93,8 +93,8 @@ export function SponsorInquiry({ initialTier = 'starter' }: { initialTier?: Tier
         className="btn-accent mt-4"
         type="submit"
         disabled={status === 'sending'}
-        data-umami-event="contact_click"
-        data-umami-placement="sponsor-inquiry"
+        data-mg-event="contact_click"
+        data-mg-placement="sponsor-inquiry"
       >
         {status === 'sending' ? 'Sending…' : 'Send inquiry'}
       </button>

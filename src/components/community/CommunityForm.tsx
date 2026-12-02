@@ -104,8 +104,8 @@ export function CommunityForm({
         className="btn-accent"
         type="submit"
         disabled={status === 'sending'}
-        data-umami-event={trackingEvent}
-        data-umami-placement={trackingEvent ? formName : undefined}
+        data-mg-event={trackingEvent}
+        data-mg-placement={trackingEvent ? formName : undefined}
       >
         {status === 'sending' ? 'Sending…' : 'Send'}
       </button>

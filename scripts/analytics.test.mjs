@@ -3,6 +3,7 @@ import test from 'node:test';
 import {
   TRACKED_EVENTS,
   cleanPlacement,
+  initAnalytics,
   isTrackedEvent,
   shouldFire,
   trackEvent,
@@ -68,4 +69,49 @@ test('shouldFire drops repeat fires inside the dedupe window', () => {
   assert.equal(shouldFire('contact_click:sponsor-inquiry:BUTTON', 1_500), false);
   assert.equal(shouldFire('contact_click:sponsor-inquiry:BUTTON', 3_000), true);
   assert.equal(shouldFire('contact_click:community-partner:BUTTON', 3_100), true);
+});
+
+test('initAnalytics fires exactly once from data-mg-event and ignores data-umami-event', () => {
+  // Regression test for PR #26: the first version used data-umami-event
+  // attributes, which Umami's script ALSO auto-tracks natively, so one
+  // click was recorded twice (once without placement, once with).
+  const calls = [];
+  const handlers = {};
+  const mgButton = {
+    tagName: 'BUTTON',
+    getAttribute: (name) =>
+      ({ 'data-mg-event': 'contact_click', 'data-mg-placement': 'sponsor-inquiry' })[name] ?? null,
+    closest: (selector) => (selector === '[data-mg-event]' ? mgButton : null),
+  };
+  const umamiButton = {
+    tagName: 'BUTTON',
+    getAttribute: (name) =>
+      ({ 'data-umami-event': 'contact_click', 'data-umami-placement': 'sponsor-inquiry' })[name] ?? null,
+    closest: () => null,
+  };
+  globalThis.window = {
+    umami: { track: (event, data) => calls.push([event, data]) },
+  };
+  globalThis.document = {
+    addEventListener: (type, fn) => {
+      handlers[type] = fn;
+    },
+  };
+  try {
+    initAnalytics();
+    assert.equal(typeof handlers.click, 'function');
+    handlers.click({ target: mgButton });
+    handlers.click({ target: mgButton });
+    handlers.click({ target: umamiButton });
+    assert.deepEqual(calls, [['contact_click', { placement: 'sponsor-inquiry' }]]);
+    // A second initAnalytics() call (e.g. React StrictMode) installs nothing extra.
+    initAnalytics();
+    handlers.click({ target: mgButton });
+    assert.equal(calls.length, 1);
+  } finally {
+    // @ts-expect-error test teardown: restore Node's no-window state.
+    delete globalThis.window;
+    // @ts-expect-error test teardown: restore Node's no-document state.
+    delete globalThis.document;
+  }
 });
