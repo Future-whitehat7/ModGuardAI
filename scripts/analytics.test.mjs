@@ -1,0 +1,71 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import {
+  TRACKED_EVENTS,
+  cleanPlacement,
+  isTrackedEvent,
+  shouldFire,
+  trackEvent,
+} from '../src/lib/analytics.ts';
+
+test('only the four approved events are tracked', () => {
+  assert.deepEqual([...TRACKED_EVENTS], [
+    'pilot_cta_click',
+    'pilot_application_start',
+    'pilot_application_submit',
+    'contact_click',
+  ]);
+  assert.equal(isTrackedEvent('contact_click'), true);
+  assert.equal(isTrackedEvent('pilot_application_submit'), true);
+  assert.equal(isTrackedEvent('pageview'), false);
+  assert.equal(isTrackedEvent('signup'), false);
+  assert.equal(isTrackedEvent(''), false);
+  assert.equal(isTrackedEvent(null), false);
+  assert.equal(isTrackedEvent(undefined), false);
+});
+
+test('placement only accepts a short kebab-case label, never free text', () => {
+  assert.equal(cleanPlacement('sponsor-inquiry'), 'sponsor-inquiry');
+  assert.equal(cleanPlacement('community-partner'), 'community-partner');
+  assert.equal(cleanPlacement('John Doe'), undefined);
+  assert.equal(cleanPlacement('samuel@modguardai.org'), undefined);
+  assert.equal(cleanPlacement(''), undefined);
+  assert.equal(cleanPlacement(null), undefined);
+  assert.equal(cleanPlacement(undefined), undefined);
+  assert.equal(cleanPlacement('a'.repeat(41)), undefined);
+});
+
+test('trackEvent does nothing when Umami has not loaded', () => {
+  const before = globalThis.window;
+  // @ts-expect-error test setup: no window in Node.
+  delete globalThis.window;
+  assert.equal(trackEvent('contact_click', 'sponsor-inquiry'), false);
+  assert.equal(trackEvent('not-an-event'), false);
+  if (before !== undefined) globalThis.window = before;
+});
+
+test('trackEvent sends only the event name and placement when Umami is present', () => {
+  const seen = [];
+  globalThis.window = {
+    umami: { track: (event, data) => seen.push([event, data]) },
+  };
+  try {
+    assert.equal(trackEvent('contact_click', 'sponsor-inquiry'), true);
+    assert.deepEqual(seen, [['contact_click', { placement: 'sponsor-inquiry' }]]);
+    assert.equal(trackEvent('contact_click'), true);
+    assert.deepEqual(seen[1], ['contact_click', undefined]);
+    // Unapproved event names never reach Umami.
+    assert.equal(trackEvent('pageview'), false);
+    assert.equal(seen.length, 2);
+  } finally {
+    // @ts-expect-error test teardown: restore Node's no-window state.
+    delete globalThis.window;
+  }
+});
+
+test('shouldFire drops repeat fires inside the dedupe window', () => {
+  assert.equal(shouldFire('contact_click:sponsor-inquiry:BUTTON', 1_000), true);
+  assert.equal(shouldFire('contact_click:sponsor-inquiry:BUTTON', 1_500), false);
+  assert.equal(shouldFire('contact_click:sponsor-inquiry:BUTTON', 3_000), true);
+  assert.equal(shouldFire('contact_click:community-partner:BUTTON', 3_100), true);
+});

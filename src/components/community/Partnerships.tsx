@@ -81,6 +81,7 @@ export function Partnerships() {
         formName="community-partner"
         title="Start a partnership"
         lede="We read every one and reply by email."
+        trackingEvent="contact_click"
         fields={[
           { name: 'organization', label: 'Organization' },
           { name: 'contact', label: 'Contact name' },
