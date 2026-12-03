@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { readBoard, type CommunityBoard } from '../community/board';
 import { CampusKit } from '../components/community/CampusKit';
 import { Career } from '../components/community/Career';
@@ -52,6 +53,12 @@ export function Community() {
         <li>Free public tools</li>
         <li>Credit on a confirmed build</li>
       </ul>
+      <section className="glass mt-6 p-5 sm:p-7">
+        <p className="eyebrow">Featured practice</p>
+        <h2 className="display mt-2 text-3xl text-ice">Phishing & deepfake defence drill</h2>
+        <p className="mt-3 max-w-2xl text-frost">Four invented scenarios. Spot warning signs, choose the safest first move, and review the reasoning. No real messages or uploads.</p>
+        <Link className="btn-accent mt-5" to="/defence-drill">Start the drill</Link>
+      </section>
       <Welcome />
       <JoinChannel placement="hero" />
       <BadgeTiers />
