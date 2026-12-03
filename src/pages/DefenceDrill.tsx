@@ -7,7 +7,7 @@ type Scenario = {
   title: string;
   prompt: string;
   detail: string;
-  flags: { id: string; label: string }[];
+  flags: { id: string; label: string; isFlag: boolean }[];
   actions: string[];
   correctAction: number;
   explanation: string;
@@ -26,7 +26,8 @@ const scenarios: Scenario[] = [
       { id: 'payment', label: 'It requests a change to payment details.' },
       { id: 'urgency', label: 'It pressures you to act today.' },
       { id: 'attachment', label: 'It includes an unexpected attachment.' },
-      { id: 'verify', label: 'It has not been confirmed through a trusted channel.' },
+      { id: 'verify', label: 'It has not been confirmed through a trusted channel.', isFlag: true },
+      { id: 'greeting', label: 'The message starts with a polite greeting.', isFlag: false },
     ],
     actions: [
       'Open the attachment and compare the bank details.',
@@ -48,7 +49,8 @@ const scenarios: Scenario[] = [
       { id: 'domain', label: 'The sender domain contains a subtle spelling difference.' },
       { id: 'credentials', label: 'It asks for a password and one-time code.' },
       { id: 'urgency', label: 'It creates a short deadline.' },
-      { id: 'link', label: 'It directs you to a link in the message.' },
+      { id: 'link', label: 'It directs you to a link in the message.', isFlag: true },
+      { id: 'logo', label: 'The email includes the company logo.', isFlag: false },
     ],
     actions: [
       'Open the link and check whether the page looks genuine.',
@@ -71,7 +73,8 @@ const scenarios: Scenario[] = [
       { id: 'urgency', label: 'It sets an urgent deadline.' },
       { id: 'secrecy', label: 'It asks you to keep the request secret.' },
       { id: 'avoid', label: 'It tells you not to call the office.' },
-      { id: 'voice', label: 'It uses a familiar voice as proof of identity.' },
+      { id: 'voice', label: 'It uses a familiar voice as proof of identity.', isFlag: true },
+      { id: 'name', label: 'The caller knows the finance director’s name.', isFlag: false },
     ],
     actions: [
       'Trust the familiar voice and process the payment.',
@@ -94,7 +97,8 @@ const scenarios: Scenario[] = [
       { id: 'urgency', label: 'It sets a deadline.' },
       { id: 'secrecy', label: 'It says the request is confidential.' },
       { id: 'bypass', label: 'It asks staff to bypass normal approval.' },
-      { id: 'video', label: 'It treats a video as sufficient proof of identity.' },
+      { id: 'video', label: 'It treats a video as sufficient proof of identity.', isFlag: true },
+      { id: 'quality', label: 'The video picture and sound are clear.', isFlag: false },
     ],
     actions: [
       'Follow the video because the CEO appears and sounds familiar.',
@@ -119,7 +123,7 @@ export function DefenceDrill() {
   const scenario = scenarios[index];
   const currentFlagScore = useMemo(() => {
     if (!scenario) return 0;
-    return selectedFlags.filter((id) => scenario.flags.some((flag) => flag.id === id)).length;
+    return selectedFlags.filter((id) => scenario.flags.some((flag) => flag.id === id && flag.isFlag)).length;
   }, [scenario, selectedFlags]);
 
   if (finished) {
@@ -147,10 +151,10 @@ export function DefenceDrill() {
   const submitAnswer = () => {
     if (selectedAction === null || checked) return;
     setChecked(true);
-    const correct = selectedFlags.filter((id) => scenario.flags.some((flag) => flag.id === id)).length;
+    const correct = selectedFlags.filter((id) => scenario.flags.some((flag) => flag.id === id && flag.isFlag)).length;
     setResults((previous) => [...previous, {
       correctFlags: correct,
-      totalFlags: scenario.flags.length,
+      totalFlags: scenario.flags.filter((flag) => flag.isFlag).length,
       actionCorrect: selectedAction === scenario.correctAction ? 1 : 0,
     }]);
   };
@@ -219,7 +223,8 @@ export function DefenceDrill() {
             <p className="mt-5 font-semibold text-ice">Flags you spotted: {currentFlagScore} of {scenario.flags.length}</p>
             <p className="mt-2 text-sm text-frost">Key flags in this scenario:</p>
             <ul className="mt-2 list-disc space-y-1 pl-5 text-frost">
-              {scenario.flags.map((flag) => <li key={flag.id}>{flag.label}{selectedFlags.includes(flag.id) ? ' ✓' : ' · missed'}</li>)}
+              {scenario.flags.filter((flag) => flag.isFlag).map((flag) => <li key={flag.id}>{flag.label}{selectedFlags.includes(flag.id) ? ' ✓ spotted' : ' · missed'}</li>)}
+              {scenario.flags.filter((flag) => !flag.isFlag && selectedFlags.includes(flag.id)).map((flag) => <li key={flag.id}>{flag.label} · not a warning sign by itself</li>)}
             </ul>
             <h4 className="mt-5 font-semibold text-ice">Safer next steps</h4>
             <ol className="mt-2 list-decimal space-y-1 pl-5 text-frost">
