@@ -220,7 +220,7 @@ export function DefenceDrill() {
             <p className="eyebrow">Feedback</p>
             <h3 className="display mt-2 text-3xl text-ice">{selectedAction === scenario.correctAction ? 'Correct first move.' : 'Pause and verify first.'}</h3>
             <p className="mt-3 text-frost">{scenario.explanation}</p>
-            <p className="mt-5 font-semibold text-ice">Flags you spotted: {currentFlagScore} of {scenario.flags.length}</p>
+            <p className="mt-5 font-semibold text-ice">Flags you spotted: {currentFlagScore} of {scenario.flags.filter((flag) => flag.isFlag).length}</p>
             <p className="mt-2 text-sm text-frost">Key flags in this scenario:</p>
             <ul className="mt-2 list-disc space-y-1 pl-5 text-frost">
               {scenario.flags.filter((flag) => flag.isFlag).map((flag) => <li key={flag.id}>{flag.label}{selectedFlags.includes(flag.id) ? ' ✓ spotted' : ' · missed'}</li>)}
