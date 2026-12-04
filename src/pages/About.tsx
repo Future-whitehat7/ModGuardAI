@@ -12,7 +12,7 @@ export const About = () => {
           ModGuard AI is an AI safety studio. The first live tool is ScamCheck, a free AI scam checker for messages, links, and screenshots of texts or emails.
         </p>
         <p>
-          A check returns an AI verdict. Links are also compared with known-phishing blocklists from OpenPhish and Phishing Army. ScamCheck includes a newsletter.
+          ScamCheck gives a verdict and an explanation for the message or link you paste in.
         </p>
         <p>
           Other work is in research. This site does not describe unreleased tools, and it does not promise dates.
@@ -26,7 +26,7 @@ export const About = () => {
         <p className="eyebrow">Contact</p>
         <h2 className="rise display mt-4 text-3xl text-ice">Use the live tool</h2>
         <p className="rise mt-4 text-lg leading-relaxed text-ice/80">
-          ScamCheck is the shipped product. Open it to run a check or join the newsletter.
+          ScamCheck is the shipped product. Open it to run a check.
         </p>
         <a href={SCAMCHECK_URL} className="btn-ghost mt-6 w-full sm:w-auto">
           scamcheck.modguardai.org

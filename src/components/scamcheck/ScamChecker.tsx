@@ -149,7 +149,6 @@ export function ScamChecker() {
       </div>
       {step === 'message' ? <MessageCheck /> : <StatementCheck />}
       <p className="check-privacy">
-        We don&apos;t store your messages. ScamCheck analyzes them for the result and does not save them to a database.{' '}
         <a href={SCAMCHECK_FAQ_URL}>How a check is handled</a>
       </p>
     </div>

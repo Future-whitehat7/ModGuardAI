@@ -12,7 +12,7 @@ ScamCheck is a free AI scam checker. You can submit:
 - a link
 - a screenshot of a text or email
 
-A check returns an AI verdict. Links are also checked against known-phishing blocklists from OpenPhish and Phishing Army. ScamCheck includes a newsletter.
+ScamCheck gives a verdict and an explanation for the message or link you paste in.
 
 Other ModGuard work is in research. This site does not describe unreleased capabilities or dates.
 
