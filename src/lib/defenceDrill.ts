@@ -1,5 +1,5 @@
 // Pure scenario data + scoring helpers for the phishing & deepfake defence
-// drill, extracted verbatim from src/pages/DefenceDrill.tsx so the 19-flag
+// drill, extracted verbatim from src/pages/DefenceDrill.tsx so the 23-flag
 // scoring logic can be covered by scripts/defence-drill.test.mjs.
 
 export type Scenario = {
@@ -18,7 +18,7 @@ export type Scenario = {
 export const scenarios: Scenario[] = [
   {
     id: 'payment-text',
-    type: 'Synthetic scenario 1 of 4',
+    type: 'Synthetic scenario 1 of 5',
     title: 'The supplier payment change',
     prompt: 'Text from an unknown number',
     detail: '“Hi, this is Dana from Northgate Supplies. Our bank details have changed. Use the attached new details for invoice 1042 today.” An attachment is included.',
@@ -42,7 +42,7 @@ export const scenarios: Scenario[] = [
   },
   {
     id: 'domain-email',
-    type: 'Synthetic scenario 2 of 4',
+    type: 'Synthetic scenario 2 of 5',
     title: 'The account warning',
     prompt: 'Email from accounts@northgate-supplles.example',
     detail: '“Your account is locked. Enter your password and verification code at this link within 2 hours to avoid suspension.”',
@@ -65,7 +65,7 @@ export const scenarios: Scenario[] = [
   },
   {
     id: 'voice-call',
-    type: 'Synthetic scenario 3 of 4',
+    type: 'Synthetic scenario 3 of 5',
     title: 'The urgent voice call',
     prompt: 'Call transcript from someone claiming to be your finance director',
     detail: '“It’s me. I’m between meetings. We need the supplier paid to this new account in the next 20 minutes. Keep this quiet until the deal closes. Don’t call the office. You know my voice.”',
@@ -89,7 +89,7 @@ export const scenarios: Scenario[] = [
   },
   {
     id: 'deepfake-video',
-    type: 'Synthetic scenario 4 of 4',
+    type: 'Synthetic scenario 4 of 5',
     title: 'The executive video message',
     prompt: 'Video posted in a team chat',
     detail: 'A short video appears to show your CEO asking the finance team to buy gift cards and send the codes before 3 p.m. The post says the request is confidential and normal approval is not needed.',
@@ -111,6 +111,29 @@ export const scenarios: Scenario[] = [
     explanation: 'A video is not proof that the request is genuine. Gift-card codes are equivalent to cash and are difficult to recover once shared.',
     nextSteps: ['Do not buy cards or share codes.', 'Verify with the CEO using a known phone number or established internal channel.', 'Warn the finance team and report the suspicious post to the platform or administrator.'],
   },
+  {
+    id: 'breach-followup',
+    type: 'Synthetic scenario 5 of 5',
+    title: 'The breach follow-up',
+    prompt: 'Text from an unknown number',
+    detail: '“Hi [first name], this is ParcelSwift Support. Your contact details were included in our recent data breach. Click here to secure your account and confirm your delivery address before Friday, or your account will be locked.” The link is shown as a shortened URL.',
+    flags: [
+      { id: 'unknown', label: 'The sender is an unknown number, not the one on file.', isFlag: true },
+      { id: 'urgency', label: 'It pressures you to act before Friday and threatens to lock the account.', isFlag: true },
+      { id: 'link', label: 'The link is shortened, so you cannot see where it goes.', isFlag: true },
+      { id: 'details', label: 'It asks you to confirm personal details through a link in the message.', isFlag: true },
+      { id: 'personal', label: 'The message uses your correct first name and mentions a recent delivery.', isFlag: false },
+    ],
+    actions: [
+      'Click the link to secure the account before Friday.',
+      'Reply to ParcelSwift Support and ask whether the message is genuine.',
+      'Do not click, reply, or call any number in the message. Verify through a trusted channel — open the delivery app already on your phone, or type the official address yourself.',
+      'Call the support number in the message to confirm your delivery address.',
+    ],
+    correctAction: 2,
+    explanation: 'A real breach makes the next message more dangerous, not more trustworthy. Scammers reuse stolen names and addresses to write messages that look perfect. The only check that works here is the channel: did this come through a route you already trust, or a new one? A link in an unexpected message is never the way to verify it.',
+    nextSteps: ['Do not click the link, reply, or call any number in the message.', 'Open the delivery app already on your phone, or type the official website address yourself.', 'Check account and breach notices there through a channel you already trust.'],
+  },
 ];
 
 /** Number of true warning flags in one scenario. */
@@ -118,7 +141,7 @@ export function totalFlags(scenario: Scenario): number {
   return scenario.flags.filter((flag) => flag.isFlag).length;
 }
 
-/** Total true warning flags across all scenarios (19). */
+/** Total true warning flags across all scenarios (23). */
 export function totalFlagsAll(list: Scenario[]): number {
   return list.reduce((sum, scenario) => sum + totalFlags(scenario), 0);
 }
