@@ -54,13 +54,12 @@ export function Community() {
         <li>Credit on a confirmed build</li>
       </ul>
       <section className="glass mt-6 p-5 sm:p-7">
-        <p className="eyebrow">Featured practice</p>
+        <p className="eyebrow">Recommended first step</p>
         <h2 className="display mt-2 text-3xl text-ice">Phishing & deepfake defence drill</h2>
         <p className="mt-3 max-w-2xl text-frost">Four invented scenarios. Spot warning signs, choose the safest first move, and review the reasoning. No real messages or uploads.</p>
         <Link className="btn-accent mt-5" to="/defence-drill">Start the drill</Link>
       </section>
       <Welcome />
-      <JoinChannel placement="hero" />
       <BadgeTiers />
       <WaysToContribute />
       <OnboardingPath />
@@ -85,7 +84,7 @@ export function Community() {
           id="join"
           formName="community-join"
           title="I'm in"
-          lede="We read every one and reply by email."
+          lede="Leave your name and email, and tell us what you want to help build."
           fields={[
             { name: 'name', label: 'Name' },
             { name: 'email', label: 'Email', type: 'email' },

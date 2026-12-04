@@ -15,7 +15,7 @@ const stats = [
   { value: '22,364', label: '2025 AI-related IC3 complaints', href: fbi, source: 'FBI, 6 April 2026' },
 ];
 
-const pains = [
+const pains: { fear: string; answer: string; href: string; cta?: string }[] = [
   {
     fear: 'A text is pushing you to pay.',
     answer: 'ScamCheck reads that message, and the links in it, before the transfer.',
@@ -26,7 +26,6 @@ const pains = [
     fear: 'A statement line does not look like yours.',
     answer: 'The same free tool has a second step for bank or card lines.',
     href: '/scamcheck',
-    cta: 'Check a statement',
   },
   {
     fear: 'Someone is using your name.',
@@ -103,7 +102,7 @@ export const LandingPage = () => {
               Check the message before you pay. Check the account before it asks as you.
             </p>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-              <Link className="btn-accent" to="/scamcheck">Open ScamCheck</Link>
+              <Link className="btn-accent" to="/scamcheck">Check a message — free, no account</Link>
               <Link className="btn-ghost" to="/impersonation-check">Impersonation Check, $199</Link>
             </div>
           </div>
@@ -136,7 +135,9 @@ export const LandingPage = () => {
               <article key={pain.fear} className="glass plate pain-row">
                 <h3 className="display text-3xl text-ice">{pain.fear}</h3>
                 <p className="mt-3 leading-relaxed text-frost">{pain.answer}</p>
-                <Link className="btn-accent mt-5" to={pain.href}>{pain.cta}</Link>
+                {pain.cta ? (
+                  <Link className="btn-accent mt-5" to={pain.href}>{pain.cta}</Link>
+                ) : null}
               </article>
             ))}
           </div>

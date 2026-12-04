@@ -34,7 +34,7 @@ export function Readiness() {
         id="readiness-form"
         formName="community-readiness"
         title="Ask about Executive Deepfake Readiness"
-        lede="We read every one and reply by email. This is a waitlist, not a purchase."
+        lede="This is a waitlist, not a purchase."
         fields={[
           { name: 'name', label: 'Name' },
           { name: 'company', label: 'Company' },

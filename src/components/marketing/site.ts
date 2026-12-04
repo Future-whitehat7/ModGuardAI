@@ -8,7 +8,7 @@ export const SCAMCHECK_LABEL = 'ScamCheck';
 export const DEFAULT_TITLE = 'ModGuard AI — Free AI Scam Checker | ScamCheck';
 
 export const DEFAULT_DESCRIPTION =
-  'Check if a message is a scam. ModGuard ScamCheck is a free AI scam checker for texts, emails, and links, with an AI verdict and phishing link checks against OpenPhish and Phishing Army.';
+  'Check if a message is a scam. ModGuard ScamCheck is a free AI scam checker for texts, emails, and links. ScamCheck gives a verdict and an explanation for the message or link you paste in.';
 
 export interface RouteMeta {
   title: string;

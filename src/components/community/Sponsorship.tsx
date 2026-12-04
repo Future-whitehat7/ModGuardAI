@@ -25,7 +25,7 @@ export function Sponsorship() {
       <p className="eyebrow">Sponsor the community</p>
       <h2 id="sponsor-community-title" className="display section-display text-ice">Sponsor the people building the check.</h2>
       <p className="community-copy">
-        Companies can back Founding Contributors, hackathons and campus kits, and ModGuard Daily. Pricing is on request. Talk to us, and we will reply with a scope.
+        Companies can back Founding Contributors, hackathons and campus kits, and ModGuard Daily. Pricing is on request. Talk to us about what you want to back.
       </p>
       <ul className="sponsor-tiers">
         {tiers.map((tier) => (
@@ -44,7 +44,7 @@ export function Sponsorship() {
         id="sponsor-form"
         formName="community-sponsor"
         title="Talk to us"
-        lede="We read every one and reply by email."
+        lede="Tell us what you want to back."
         fields={[
           { name: 'company', label: 'Company' },
           { name: 'contact', label: 'Contact name' },

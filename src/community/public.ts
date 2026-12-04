@@ -18,9 +18,9 @@ export const communityDescription =
   'Join the ModGuard community, ask about a partnership, or inquire about a sponsorship tier.';
 
 export const sectionLines = {
-  hero: 'Raise a hand. We read every note and write back.',
+  hero: 'Raise a hand. Send us a note about new tools or integrations.',
   partner: 'Tell us the work you want to do with ModGuard.',
-  updates: "We'll email you when something new is ready.",
+  updates: 'Send us a note about new tools or integrations.',
   join: 'Leave your name and the kind of help you want to give.',
   sponsor: 'Supporter, hackathon, or founding. Pricing is on request.',
   card: 'Example card. Daily games are coming soon; this is not a real score.',
