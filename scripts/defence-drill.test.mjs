@@ -46,6 +46,7 @@ test('scenario 5 teaches the trusted-channel check', () => {
   assert.equal(breach?.title, 'The breach follow-up');
   assert.equal(totalFlags(breach), 4);
   assert.equal(breach?.detail.includes('https://short.example/x7q'), true);
+  assert.equal(breach?.explanation.includes('The safest check is to verify through a channel you already trust.'), true);
   assert.equal(
     breach?.actions[breach.correctAction].includes('trusted channel'),
     true,
