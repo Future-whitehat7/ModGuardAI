@@ -27,7 +27,7 @@ export function DefenceDrill() {
         <section className="glass mt-8 p-6 sm:p-8" aria-live="polite">
           <p className="eyebrow">Flags correctly spotted</p>
           <p className="display mt-2 text-6xl text-ice">{correctFlags} <span className="text-3xl">of {totalFlagCount}</span></p>
-          <p className="mt-4 text-frost">You selected the safe first action in {correctActions} of 4 scenarios.</p>
+          <p className="mt-4 text-frost">You selected the safe first action in {correctActions} of {scenarios.length} scenarios.</p>
           <p className="mt-5 text-sm text-frost">This is a training score, not a safety rating, certification, or measure of real-world detection ability.</p>
           <button className="btn-accent mt-6" type="button" onClick={() => { setIndex(0); setSelectedFlags([]); setSelectedAction(null); setChecked(false); setResults([]); setFinished(false); }}>Run the drill again</button>
         </section>
