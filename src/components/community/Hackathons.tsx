@@ -69,7 +69,7 @@ export function Hackathons({ board, now }: { board: CommunityBoard; now: number 
         id="sprint-form"
         formName="community-sprint"
         title="Get on the list"
-        lede="We read every one and reply by email. No date is set yet."
+        lede="No date is set yet."
         fields={[
           { name: 'name', label: 'Name' },
           { name: 'email', label: 'Email', type: 'email' },

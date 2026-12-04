@@ -84,7 +84,7 @@ export function Community() {
           id="join"
           formName="community-join"
           title="I'm in"
-          lede="We read every one and reply by email."
+          lede="Leave your name and email, and tell us what you want to help build."
           fields={[
             { name: 'name', label: 'Name' },
             { name: 'email', label: 'Email', type: 'email' },

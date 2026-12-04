@@ -54,7 +54,7 @@ export function CampusKit() {
         id="chapter-form"
         formName="community-chapter"
         title="Start a chapter"
-        lede="We read every one and reply by email. A chapter appears here only after it is confirmed."
+        lede="A chapter appears here only after it is confirmed."
         fields={[
           { name: 'school', label: 'School' },
           { name: 'country', label: 'Country' },
@@ -78,7 +78,7 @@ export function CampusKit() {
         id="campus-form"
         formName="campus-kit"
         title="Send the night back"
-        lede="We read every one and reply by email."
+        lede="Tell us what the room built."
         fields={[
           { name: 'name', label: 'Your name' },
           { name: 'email', label: 'Email', type: 'email' },

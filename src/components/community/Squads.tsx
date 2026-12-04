@@ -60,7 +60,7 @@ export function Squads() {
         id="squad-form"
         formName="community-squad"
         title="Create or join a squad"
-        lede="We read every one and reply by email. A squad appears on the board after it is confirmed."
+        lede="A squad appears on the board after it is confirmed."
         fields={[
           { name: 'squad', label: 'Squad name' },
           { name: 'type', label: 'Type', options: ['Campus', 'City', 'Country'] },

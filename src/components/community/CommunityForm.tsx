@@ -43,7 +43,7 @@ export function CommunityForm({
   if (status === 'done') {
     return (
       <p className="community-note" role="status">
-        Got it. We read every one and reply by email.
+        Got it.
       </p>
     );
   }

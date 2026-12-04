@@ -80,7 +80,7 @@ export function Partnerships() {
         id="partner-form"
         formName="community-partner"
         title="Start a partnership"
-        lede="We read every one and reply by email."
+        lede="Tell us the work you want to try together."
         fields={[
           { name: 'organization', label: 'Organization' },
           { name: 'contact', label: 'Contact name' },
