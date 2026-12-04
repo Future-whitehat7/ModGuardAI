@@ -9,12 +9,12 @@ import {
   totalFlagsAll,
 } from '../src/lib/defenceDrill.ts';
 
-test('the drill has five scenarios with 23 true flags', () => {
-  assert.equal(scenarios.length, 5);
-  assert.equal(totalFlagsAll(scenarios), 23);
+test('the drill has four scenarios with 19 true flags', () => {
+  assert.equal(scenarios.length, 4);
+  assert.equal(totalFlagsAll(scenarios), 19);
   assert.deepEqual(
     scenarios.map((scenario) => totalFlags(scenario)),
-    [5, 4, 5, 5, 4],
+    [5, 4, 5, 5],
   );
 });
 
@@ -39,18 +39,4 @@ test('selecting nothing scores zero and every safe action is in range', () => {
       true,
     );
   }
-});
-
-test('scenario 5 teaches the trusted-channel check', () => {
-  const breach = scenarios.find((scenario) => scenario.id === 'breach-followup');
-  assert.equal(breach?.title, 'The breach follow-up');
-  assert.equal(totalFlags(breach), 4);
-  assert.equal(
-    breach?.actions[breach.correctAction].includes('trusted channel'),
-    true,
-  );
-  assert.equal(
-    breach?.explanation.includes('more dangerous, not more trustworthy'),
-    true,
-  );
 });
