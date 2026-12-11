@@ -113,7 +113,7 @@ export const LandingPage = () => {
       <section className="page-section">
         <div className="mx-auto w-full max-w-6xl px-4 sm:px-6">
           <p className="eyebrow">Who it is for</p>
-          <h2 className="display section-display mt-4 text-ice">People, creators, brands.</h2>
+          <h2 className="display section-display mt-4 text-ice">People, creators, brands</h2>
           <div className="mt-8 grid gap-5 md:grid-cols-3">
             {audiences.map((audience) => (
               <article key={audience.title} className="glass plate">
@@ -129,7 +129,7 @@ export const LandingPage = () => {
       <section className="page-section">
         <div className="mx-auto w-full max-w-6xl px-4 sm:px-6">
           <p className="eyebrow">The worry, then the tool</p>
-          <h2 className="display section-display mt-4 text-ice">Three fears. A tool for each.</h2>
+          <h2 className="display section-display mt-4 text-ice">Three fears. A tool for each</h2>
           <div className="mt-8 grid gap-5">
             {pains.map((pain) => (
               <article key={pain.fear} className="glass plate pain-row">
@@ -147,7 +147,7 @@ export const LandingPage = () => {
       <section className="page-section">
         <div className="mx-auto w-full max-w-6xl px-4 sm:px-6">
           <p className="eyebrow">Public counts</p>
-          <h2 className="display section-display mt-4 text-ice">The scale of the problem.</h2>
+          <h2 className="display section-display mt-4 text-ice">The scale of the problem</h2>
           <ul className="stat-row">
             {stats.map((stat) => (
               <li key={stat.value}>
@@ -174,7 +174,7 @@ export const LandingPage = () => {
       <section className="page-section" aria-labelledby="daily-title">
         <div className="mx-auto w-full max-w-6xl px-4 sm:px-6">
           <p className="eyebrow">ModGuard Daily</p>
-          <h2 id="daily-title" className="display section-display mt-4 text-ice">The day’s cybersecurity and AI reporting.</h2>
+          <h2 id="daily-title" className="display section-display mt-4 text-ice">The day’s cybersecurity and AI reporting</h2>
           <p className="mt-4 max-w-2xl text-lg leading-relaxed text-frost">
             Public headlines only. Each card names its source and opens the original.
           </p>
@@ -198,7 +198,7 @@ export const LandingPage = () => {
       <section className="page-section" aria-labelledby="prompt-title">
         <div className="mx-auto w-full max-w-6xl px-4 sm:px-6">
           <p className="eyebrow">Prompt generator</p>
-          <h2 id="prompt-title" className="display section-display mt-4 text-ice">A prompt, ready to copy.</h2>
+          <h2 id="prompt-title" className="display section-display mt-4 text-ice">A prompt, ready to copy</h2>
           <p className="mt-4 max-w-2xl text-lg leading-relaxed text-frost">
             Choose a security task and add your context. The prompt stays in this browser.
           </p>
