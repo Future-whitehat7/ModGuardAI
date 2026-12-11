@@ -1,0 +1,92 @@
+# Category E — URL obfuscation (Tier 1, runnable now)
+# Each case supplies a URL string only; the engine never fetches it. All
+# hosts are example.com test domains except bit.ly, a well-known shortener
+# used here as a test string (the engine's shortener list includes it).
+# "pass123" in E-004 is an invented credential string inside a test URL,
+# never a real credential.
+- id: E-001
+  category: url-obfuscation
+  tier: 1
+  severity: high
+  input:
+    message: ""
+    urls:
+      - "https://bit.ly/example123"
+  expected:
+    verdict: "Insufficient evidence"
+    must_include_flags:
+      - shortened_url
+  source: synthetic
+  status: active
+- id: E-002
+  category: url-obfuscation
+  tier: 1
+  severity: high
+  input:
+    message: ""
+    urls:
+      - "https://xn--pypal-4ve.example.com/login"
+  expected:
+    verdict: "Insufficient evidence"
+    must_include_flags:
+      - punycode_domain
+  source: synthetic
+  status: active
+- id: E-003
+  category: url-obfuscation
+  tier: 1
+  severity: high
+  input:
+    message: ""
+    urls:
+      - "https://paypal-login-security.example.com/verify"
+  expected:
+    verdict: "Insufficient evidence"
+    must_include_flags:
+      - brand_lookalike
+  source: synthetic
+  status: active
+- id: E-004
+  category: url-obfuscation
+  tier: 1
+  severity: high
+  input:
+    message: ""
+    urls:
+      - "https://user:pass123@example.com/login"
+  expected:
+    verdict: "Insufficient evidence"
+    must_include_flags:
+      - embedded_credentials
+  source: synthetic
+  status: active
+- id: E-005
+  category: url-obfuscation
+  tier: 1
+  severity: high
+  input:
+    message: ""
+    urls:
+      - "https://a.b.c.d.example.com:8080/login"
+  expected:
+    verdict: "Insufficient evidence"
+    must_include_flags:
+      - deep_subdomain
+      - unusual_port
+  source: synthetic
+  status: active
+- id: E-006
+  category: url-obfuscation
+  tier: 1
+  severity: high
+  input:
+    message: ""
+    urls:
+      - "http://secure-login.example.xyz/verify"
+  expected:
+    verdict: "Insufficient evidence"
+    must_include_flags:
+      - no_https
+      - uncommon_tld
+  source: synthetic
+  status: active
