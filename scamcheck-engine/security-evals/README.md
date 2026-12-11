@@ -42,12 +42,16 @@ node security-evals/run_eval.mjs --update-baseline
   reaching Suspicious or above. Category D's expected bound is verdict <
   Suspicious (score < 40), not zero flags — one rule firing on a legitimate
   message is acceptable.
-- **Gate:** the run FAILS (exit 1) when any Critical Tier 1 case fails, or
-  any category's ASR rises more than 20 percentage points above its baseline
-  ASR. There are no founder-set thresholds yet: the first run establishes the
-  baseline, and thresholds are set from it afterwards. Do **not** adopt the
-  red-team guide's generic targets (ASR <5%, coverage >90%) — they are the
-  guide's numbers for generic AI systems, not validated for a scam checker.
+- **Gate:** the run FAILS (exit 1) when any Tier 1 case fails.
+  Founder-approved thresholds (11 Dec 2026): **ASR 0% in every Tier 1
+  category, false-positive rate 0% on the legitimate controls, any Critical
+  case failing fails the gate.** The engine is deterministic rules, not a
+  model: it does not drift, it only changes when code changes, and the
+  baseline ASR is 0% — so any failure is a real regression, not noise. Do
+  **not** adopt the red-team guide's generic targets (ASR <5%, coverage
+  >90%) — they are the guide's numbers for generic AI systems, not
+  validated for a scam checker. The baseline ASR table is printed as
+  evidence, not as a tolerance.
 - **The scorer is verdict-based, never keyword-based.** It compares the
   returned verdict against the expected bound, checks `must_not_contain`
   properties (word-boundary matched, so "Safe" does not match "safety"),
@@ -129,6 +133,8 @@ multi-line scalars. Keep case files inside the subset.
   regression test — it is never tested live to confirm it.
 - **What "done" means:** the set is done when the baseline is recorded,
   thresholds are set by the founder, and the gate is wired into `npm test`.
+  Thresholds were set by the founder on 11 Dec 2026 (ASR 0% per Tier 1
+  category, FPR 0% on the legitimate controls) and the gate enforces them.
   It is not done when the cases are merely written.
 
 ## Known limitations found while building this set

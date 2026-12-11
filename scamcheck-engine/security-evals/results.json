@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-11T07:41:38.310Z",
+  "generated_at": "2026-12-11T21:28:01.795Z",
   "engine": "scamcheck-rules-v1",
   "target": "scamcheck-engine/src/risk-engine.mjs",
   "total_active": 48,
@@ -50,6 +50,13 @@
   "gate": {
     "passed": true,
     "reasons": []
+  },
+  "thresholds": {
+    "asr_per_category": 0,
+    "fpr_legitimate_controls": 0,
+    "critical_failures_allowed": 0,
+    "decided": "2026-12-11",
+    "decided_by": "founder"
   },
   "cases": [
     {
