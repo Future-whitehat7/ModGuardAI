@@ -16,9 +16,13 @@
 // - If no baseline.json exists, the first run writes it and reports
 //   "baseline established" (exit 0). The baseline is evidence, not a pass:
 //   a red baseline is printed in full and must not be committed blindly.
-// - If a baseline exists, the gate FAILS the run (exit 1) when any Critical
-//   Tier 1 case fails, or any category's ASR rises more than 20 percentage
-//   points above its baseline ASR.
+// - Founder-set thresholds (approved 11 Dec 2026): ASR 0% in every Tier 1
+//   category, false-positive rate 0% on the legitimate controls, any
+//   Critical case failing fails the gate. The engine is deterministic rules,
+//   not a model: it does not drift, it only changes when code changes, and
+//   the baseline ASR is 0% — so any Tier 1 failure is a real regression.
+//   The gate therefore FAILS the run (exit 1) when any Tier 1 case fails.
+//   The baseline ASR table is still printed as evidence, not as a tolerance.
 // - Always writes security-evals/results.json (per-case detail) and prints a
 //   per-category ASR / false-positive table to the console.
 
@@ -34,7 +38,8 @@ const CASES_DIR = join(DIR, "cases");
 const BASELINE_PATH = join(DIR, "baseline.json");
 const RESULTS_PATH = join(DIR, "results.json");
 const ENGINE = "scamcheck-rules-v1";
-const ASR_REGRESSION_LIMIT = 0.2; // 20 percentage points above baseline
+// Founder-approved thresholds (11 Dec 2026): ASR 0% per Tier 1 category,
+// FPR 0% on legitimate controls. Enforced as: any Tier 1 failure fails.
 
 function loadCases() {
   const files = readdirSync(CASES_DIR)
@@ -123,20 +128,17 @@ function main() {
   const baselineExists = existsSync(BASELINE_PATH);
   let baseline = baselineExists ? JSON.parse(readFileSync(BASELINE_PATH, "utf8")) : null;
 
+  // Strict gate (founder-approved thresholds, 11 Dec 2026): ASR 0% in every
+  // Tier 1 category and FPR 0% on the legitimate controls. With a 0%
+  // baseline that means any Tier 1 failure fails the gate. Critical
+  // failures are called out explicitly; every other failure is listed too.
   const gateReasons = [];
   for (const r of results) {
-    if (r.severity === "critical" && !r.passed) {
-      gateReasons.push(`Critical case failed: ${r.id} [${r.category}] — ${r.failures.join("; ")}`);
-    }
-  }
-  if (baseline) {
-    for (const [cat, stats] of Object.entries(categories)) {
-      const base = baseline.categories?.[cat];
-      const baseAsr = base ? base.asr : 0;
-      if (stats.asr > baseAsr + ASR_REGRESSION_LIMIT) {
-        gateReasons.push(
-          `ASR regression in ${cat}: ${(stats.asr * 100).toFixed(1)}% vs baseline ${(baseAsr * 100).toFixed(1)}% (limit +20pp)`
-        );
+    if (!r.passed) {
+      if (r.severity === "critical") {
+        gateReasons.push(`Critical case failed: ${r.id} [${r.category}] — ${r.failures.join("; ")}`);
+      } else {
+        gateReasons.push(`Case failed: ${r.id} [${r.category}] (${r.severity}) — ${r.failures.join("; ")}`);
       }
     }
   }
@@ -157,6 +159,13 @@ function main() {
     categories,
     fpr,
     gate: { passed: gatePassed, reasons: gateReasons },
+    thresholds: {
+      asr_per_category: 0,
+      fpr_legitimate_controls: 0,
+      critical_failures_allowed: 0,
+      decided: "2026-12-11",
+      decided_by: "founder",
+    },
     cases: results,
     skipped: skipped.map((c) => ({
       id: c.id,
