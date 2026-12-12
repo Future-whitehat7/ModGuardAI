@@ -1,9 +1,4 @@
 import { Link } from 'react-router-dom';
-import { CommunityTeaser } from '../components/community/CommunityTeaser';
-import { DailyHub } from '../components/daily/DailyHub';
-import { PromptGenerator } from '../components/daily/PromptGenerator';
-import { SocialBuzz } from '../components/daily/SocialBuzz';
-import { SponsorDaily } from '../components/daily/SponsorDaily';
 import { useDailyFeed } from '../components/daily/useDailyFeed';
 
 const fbi = 'https://www.fbi.gov/news/press-releases/cryptocurrency-and-ai-scams-bilk-americans-of-billions';
@@ -15,80 +10,37 @@ const stats = [
   { value: '22,364', label: '2025 AI-related IC3 complaints', href: fbi, source: 'FBI, 6 April 2026' },
 ];
 
-const pains: { fear: string; answer: string; href: string; cta?: string }[] = [
-  {
-    fear: 'A text is pushing you to pay.',
-    answer: 'ScamCheck reads that message, and the links in it, before the transfer.',
-    href: '/scamcheck',
-    cta: 'Open ScamCheck',
-  },
-  {
-    fear: 'A statement line does not look like yours.',
-    answer: 'The same free tool has a second step for bank or card lines.',
-    href: '/scamcheck',
-  },
-  {
-    fear: 'Someone is using your name.',
-    answer: 'Impersonation Check is $199, one time. We read the accounts and ads you submit. We do not search every platform, and we do not remove accounts.',
-    href: '/impersonation-check',
-    cta: 'Start the $199 check',
-  },
+/** Verbatim sample from the ScamCheck tool. Shown as a static example, never a live result. */
+const BANK_SMS_SAMPLE =
+  'CHASE ALERT: Your account has been temporarily locked due to unusual activity. Verify your identity within 24 hours to avoid permanent suspension: http://chase-secure-verify.top/login';
+
+const sampleFlags = [
+  { label: 'Urgent account action', quote: 'Verify your identity within 24 hours' },
+  { label: 'Credential request', quote: 'Verify your identity' },
+  { label: 'Lookalike link', quote: 'chase-secure-verify.top' },
 ];
 
-const audiences = [
-  { title: 'People', copy: 'Check the message before the transfer leaves the account.', href: '/scamcheck', cta: 'Open ScamCheck' },
-  { title: 'Creators', copy: 'A copy of the account can ask the audience for money.', href: '/impersonation-check', cta: 'Verify suspicious accounts — $199 one-time' },
-  { title: 'Brands', copy: 'A labeled placement sits next to people who are already checking.', href: '/sponsor', cta: 'See sponsor spots' },
+const verifySteps = [
+  {
+    title: 'A change arrives',
+    copy: 'Flagged before anyone acts.',
+  },
+  {
+    title: 'Verify out-of-band',
+    copy: 'Payment held. Confirm through a channel already on file — call the number you already trust, never the one in the email — and record who confirmed.',
+  },
+  {
+    title: 'Release',
+    copy: 'Payment moves only then, with a permanent record. No verification, no payment. The rule has no exceptions.',
+  },
 ];
-
-function HeroPanel({
-  ready,
-  news,
-  kev,
-}: {
-  ready: boolean;
-  news: { title: string; url: string; source: string }[];
-  kev: { value: number; url: string; source: string } | null;
-}) {
-  const headlines = news.slice(0, 3);
-  if (!ready || (headlines.length === 0 && !kev)) {
-    return (
-      <div className="hero-emblem" aria-hidden="true">
-        <img src="/brand/modguard-mark-512.png" alt="" />
-      </div>
-    );
-  }
-  return (
-    <aside className="hero-panel" aria-label="Latest from ModGuard Daily">
-      <p className="eyebrow">ModGuard Daily</p>
-      {kev ? (
-        <a className="hero-kev" href={kev.url}>
-          <span>{kev.value.toLocaleString('en-US')}</span>
-          Known exploited vulnerabilities
-          <small>{kev.source}</small>
-        </a>
-      ) : null}
-      {headlines.length > 0 ? (
-        <ol>
-          {headlines.map((item) => (
-            <li key={item.url}>
-              <a href={item.url}>
-                <small>{item.source}</small>
-                {item.title}
-              </a>
-            </li>
-          ))}
-        </ol>
-      ) : null}
-      <Link to="/daily">Open the day’s reporting</Link>
-    </aside>
-  );
-}
 
 export const LandingPage = () => {
   const { feed, ready } = useDailyFeed();
+  const headlines = (feed?.news ?? []).slice(0, 4);
+  const kev = feed?.stats.find((stat) => /known exploited/i.test(stat.label)) ?? null;
   return (
-    <div>
+    <div className="home">
       <section className="hero mx-auto w-full max-w-6xl px-4 sm:px-6">
         <div className="hero-layout">
           <div className="hero-copy">
@@ -106,48 +58,97 @@ export const LandingPage = () => {
               <Link className="btn-ghost" to="/impersonation-check">Impersonation Check, $199</Link>
             </div>
           </div>
-          <HeroPanel ready={ready} news={feed?.news ?? []} kev={feed?.stats.find((stat) => /known exploited/i.test(stat.label)) ?? null} />
+          <div className="hero-emblem" aria-hidden="true">
+            <img src="/brand/modguard-mark-512.png" alt="" />
+          </div>
         </div>
       </section>
 
-      <section className="page-section">
+      <section className="page-section" aria-labelledby="products-title">
         <div className="mx-auto w-full max-w-6xl px-4 sm:px-6">
-          <p className="eyebrow">Who it is for</p>
-          <h2 className="display section-display mt-4 text-ice">People, creators, brands</h2>
+          <p className="eyebrow">What does it do?</p>
+          <h2 id="products-title" className="display section-display mt-4 text-ice">Three doors, each with a job</h2>
+          <div className="section-rule" aria-hidden="true" />
           <div className="mt-8 grid gap-5 md:grid-cols-3">
-            {audiences.map((audience) => (
-              <article key={audience.title} className="glass plate">
-                <h3 className="display text-3xl text-ice">{audience.title}</h3>
-                <p className="mt-3 leading-relaxed text-frost">{audience.copy}</p>
-                <Link className="offer-link" to={audience.href}>{audience.cta}</Link>
-              </article>
-            ))}
+            <article className="glass plate">
+              <p className="eyebrow">The product</p>
+              <h3 className="display mt-3 text-3xl text-ice">Verify</h3>
+              <p className="mt-3 leading-relaxed text-frost">Supplier bank-detail changes are verified through a trusted channel before any payment moves. For businesses of 1–50 people.</p>
+              <p className="tier-price">$99 / month</p>
+              <a className="offer-link" href="#verify">See how Verify works</a>
+            </article>
+            <article className="glass plate">
+              <p className="eyebrow">The front door</p>
+              <h3 className="display mt-3 text-3xl text-ice">ScamCheck</h3>
+              <p className="mt-3 leading-relaxed text-frost">A message, link or request checked in seconds, with an honest, evidence-based answer. No account, no noise.</p>
+              <p className="tier-price">Free</p>
+              <Link className="offer-link" to="/scamcheck">Check a message — free, no account</Link>
+            </article>
+            <article className="glass plate">
+              <p className="eyebrow">The intelligence</p>
+              <h3 className="display mt-3 text-3xl text-ice">Signal</h3>
+              <p className="mt-3 leading-relaxed text-frost">Public cybersecurity and AI reporting. Every item links to its source.</p>
+              <p className="tier-price">Free to read</p>
+              <Link className="offer-link" to="/daily">Open ModGuard Daily</Link>
+            </article>
           </div>
         </div>
       </section>
 
-      <section className="page-section">
+      <section className="page-section" id="verify" aria-labelledby="verify-title">
         <div className="mx-auto w-full max-w-6xl px-4 sm:px-6">
-          <p className="eyebrow">The worry, then the tool</p>
-          <h2 className="display section-display mt-4 text-ice">Three fears. A tool for each</h2>
-          <div className="mt-8 grid gap-5">
-            {pains.map((pain) => (
-              <article key={pain.fear} className="glass plate pain-row">
-                <h3 className="display text-3xl text-ice">{pain.fear}</h3>
-                <p className="mt-3 leading-relaxed text-frost">{pain.answer}</p>
-                {pain.cta ? (
-                  <Link className="btn-accent mt-5" to={pain.href}>{pain.cta}</Link>
-                ) : null}
-              </article>
+          <p className="eyebrow">How it works</p>
+          <h2 id="verify-title" className="display section-display mt-4 text-ice">You can&rsquo;t pay until you verify.</h2>
+          <div className="section-rule" aria-hidden="true" />
+          <ol className="verify-steps">
+            {verifySteps.map((step, index) => (
+              <li key={step.title}>
+                <span className="verify-step-num" aria-hidden="true">{index + 1}</span>
+                <h3>{step.title}</h3>
+                <p>{step.copy}</p>
+              </li>
             ))}
+          </ol>
+          <p className="tier-price mt-8">$99 / month</p>
+          <p className="mt-3 max-w-3xl text-lg leading-relaxed text-frost">One plan, priced against a single stopped payment.</p>
+          <a className="offer-link" href="#pricing">See what it costs</a>
+        </div>
+      </section>
+
+      <section className="page-section" aria-labelledby="scamcheck-title">
+        <div className="mx-auto w-full max-w-6xl px-4 sm:px-6">
+          <p className="eyebrow">ScamCheck</p>
+          <h2 id="scamcheck-title" className="display section-display mt-4 text-ice">A message checked in seconds.</h2>
+          <div className="section-rule" aria-hidden="true" />
+          <p className="mt-4 max-w-2xl text-lg leading-relaxed text-frost">
+            Paste a message, link, call, screenshot, or a card statement. The verdict shows here.
+          </p>
+          <div className="sample-card mt-8">
+            <p className="sample-note">Sample result — example only, not a live check</p>
+            <p className="sample-message">{BANK_SMS_SAMPLE}</p>
+            <div className="sample-verdict">
+              <p className="sample-verdict-name">Suspicious</p>
+              <ul className="sample-flags">
+                {sampleFlags.map((flag) => (
+                  <li key={flag.label}>
+                    <strong>{flag.label}</strong> — &lsquo;{flag.quote}&rsquo;
+                  </li>
+                ))}
+              </ul>
+              <p className="sample-next">Do not reply, pay, or open the link. Review the check on ScamCheck before you act.</p>
+            </div>
+          </div>
+          <div className="mt-8">
+            <Link className="btn-accent" to="/scamcheck">Check a message — free, no account</Link>
           </div>
         </div>
       </section>
 
-      <section className="page-section">
+      <section className="page-section" aria-labelledby="trust-title">
         <div className="mx-auto w-full max-w-6xl px-4 sm:px-6">
-          <p className="eyebrow">Public counts</p>
-          <h2 className="display section-display mt-4 text-ice">The scale of the problem</h2>
+          <p className="eyebrow">Why trust it?</p>
+          <h2 id="trust-title" className="display section-display mt-4 text-ice">The scale of the problem</h2>
+          <div className="section-rule" aria-hidden="true" />
           <ul className="stat-row">
             {stats.map((stat) => (
               <li key={stat.value}>
@@ -160,62 +161,78 @@ export const LandingPage = () => {
             ))}
           </ul>
           <p className="mt-8 max-w-3xl text-lg leading-relaxed text-frost">
-            The FBI’s 6 April 2026 release of the 2025 IC3 report records{' '}
+            The FBI&rsquo;s 6 April 2026 release of the 2025 IC3 report records{' '}
             <a href={fbi}>nearly $21 billion in reported losses</a>
             {' '}and{' '}
             <a href={fbi}>22,364 artificial-intelligence complaints</a>
-            . The FTC’s 19 October 2026 report to Congress says adults 60 and over reported{' '}
+            . The FTC&rsquo;s 19 October 2026 report to Congress says adults 60 and over reported{' '}
             <a href={ftc}>about $3 billion in fraud losses for 2025</a>
             .
           </p>
         </div>
       </section>
 
-      <section className="page-section" aria-labelledby="daily-title">
+      <section className="page-section" id="pricing" aria-labelledby="pricing-title">
         <div className="mx-auto w-full max-w-6xl px-4 sm:px-6">
-          <p className="eyebrow">ModGuard Daily</p>
-          <h2 id="daily-title" className="display section-display mt-4 text-ice">The day’s cybersecurity and AI reporting</h2>
+          <p className="eyebrow">What does it cost?</p>
+          <h2 id="pricing-title" className="display section-display mt-4 text-ice">What it costs</h2>
+          <div className="section-rule" aria-hidden="true" />
+          <div className="mt-8 grid gap-5 md:grid-cols-3">
+            <article className="glass plate">
+              <h3 className="display text-3xl text-ice">Verify</h3>
+              <p className="tier-price">$99 / month</p>
+              <p className="mt-3 leading-relaxed text-frost">One plan, priced against a single stopped payment.</p>
+              <a className="offer-link" href="#verify">See how Verify works</a>
+            </article>
+            <article className="glass plate">
+              <h3 className="display text-3xl text-ice">ScamCheck</h3>
+              <p className="tier-price">Free</p>
+              <p className="mt-3 leading-relaxed text-frost">A message, link or request checked in seconds, with an honest, evidence-based answer. No account, no noise.</p>
+              <Link className="offer-link" to="/scamcheck">Check a message — free, no account</Link>
+            </article>
+            <article className="glass plate">
+              <h3 className="display text-3xl text-ice">Impersonation Check</h3>
+              <p className="tier-price">$199 one-time</p>
+              <p className="mt-3 leading-relaxed text-frost">We read the accounts and ads you submit. We do not search every platform, and we do not remove accounts.</p>
+              <Link className="offer-link" to="/impersonation-check">Start the $199 check</Link>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section className="page-section" aria-labelledby="latest-title">
+        <div className="mx-auto w-full max-w-6xl px-4 sm:px-6">
+          <p className="eyebrow">Latest</p>
+          <h2 id="latest-title" className="display section-display mt-4 text-ice">The day&rsquo;s cybersecurity and AI reporting</h2>
+          <div className="section-rule" aria-hidden="true" />
           <p className="mt-4 max-w-2xl text-lg leading-relaxed text-frost">
             Public headlines only. Each card names its source and opens the original.
           </p>
           {!ready ? <p className="daily-note">Loading the public feed.</p> : null}
-          {ready && feed && feed.news.length > 0 ? (
-            <DailyHub items={feed.news} stats={feed.stats} asOf={feed.asOf} showList={false} />
+          {ready && kev ? (
+            <p className="latest-kev">
+              <a href={kev.url}>
+                <span>{kev.value.toLocaleString('en-US')}</span> Known exploited vulnerabilities
+                <small>{kev.source}</small>
+              </a>
+            </p>
           ) : null}
-          {ready && feed && feed.news.length === 0 ? <p className="daily-note">The public feed is not available right now.</p> : null}
-        </div>
-      </section>
-
-      <section className="page-section" aria-labelledby="buzz-title">
-        <div className="mx-auto w-full max-w-6xl px-4 sm:px-6">
-          <p className="eyebrow">Community</p>
-          <h2 id="buzz-title" className="display section-display mt-4 text-ice">What people are saying</h2>
-          {ready && feed ? <SocialBuzz posts={feed.posts} /> : null}
-          {ready && feed && feed.posts.length === 0 ? <p className="daily-note">Public posts are not available right now.</p> : null}
-        </div>
-      </section>
-
-      <section className="page-section" aria-labelledby="prompt-title">
-        <div className="mx-auto w-full max-w-6xl px-4 sm:px-6">
-          <p className="eyebrow">Prompt generator</p>
-          <h2 id="prompt-title" className="display section-display mt-4 text-ice">A prompt, ready to copy</h2>
-          <p className="mt-4 max-w-2xl text-lg leading-relaxed text-frost">
-            Choose a security task and add your context. The prompt stays in this browser.
-          </p>
-          <PromptGenerator />
-        </div>
-      </section>
-
-      <CommunityTeaser />
-
-      <section className="page-section" aria-labelledby="sponsor-title">
-        <div className="mx-auto w-full max-w-6xl px-4 sm:px-6">
-          <p className="eyebrow">Sponsors</p>
-          <h2 id="sponsor-title" className="display section-display mt-4 text-ice">Sponsor ModGuard Daily</h2>
-          <p className="mt-4 max-w-2xl text-lg leading-relaxed text-frost">
-            Put a labeled placement in front of people who are already checking a message.
-          </p>
-          <SponsorDaily />
+          {ready && headlines.length > 0 ? (
+            <ul className="daily-list">
+              {headlines.map((item) => (
+                <li key={item.url}>
+                  <a href={item.url}>
+                    {item.title}
+                    <span>{item.source}</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          ) : null}
+          {ready && headlines.length === 0 ? <p className="daily-note">The public feed is not available right now.</p> : null}
+          <div className="mt-8">
+            <Link className="btn-ghost" to="/daily">Open the day&rsquo;s reporting</Link>
+          </div>
         </div>
       </section>
     </div>
