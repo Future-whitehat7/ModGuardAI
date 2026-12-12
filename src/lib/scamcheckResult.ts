@@ -19,7 +19,12 @@
  *   substantially non-overlapping with the flags; otherwise it is dropped.
  *   The rule is structural, not a list of phrasings: the old word-overlap
  *   heuristic failed twice on live data because the backend rewords its
- *   flags. A backend step that repeats the primary action is dropped too,
+ *   flags. A line that only judges the message ("is not legitimate",
+ *   "designed to steal") with no concrete detail is dropped too — flags as
+ *   well as summaries, because the backend returns judgment lines as
+ *   flags. And a summary sentence whose only new fact is a domain already
+ *   shown in Threat intelligence is dropped — the domain appears once,
+ *   there. A backend step that repeats the primary action is dropped too,
  *   unless it asks for a distinct outcome (a new card, a dispute, a freeze).
  * - Suspicious URLs are plain text. Nothing in a card is a link, and no
  *   card can open a link, send a report, or contact anyone.
@@ -255,19 +260,11 @@ const CAPITAL_STOPWORDS = new Set([
 ]);
 
 /**
- * A concrete token is a specific, checkable fact: a domain/URL, a phone
- * number, a money amount, a brand/name, or a date. Returns true when the
- * sentence carries at least one that does not appear in the flags. This is
- * a shape check, not a phrasing list — it is what lets a sentence survive
- * the coverage rule below.
+ * Bare domains named in a sentence: from email addresses and from URLs
+ * (with or without a scheme). Lowercased and deduped. A bare TLD on its
+ * own (".top") is not a domain — the pattern needs a label before the dot.
  */
-function hasNewConcreteToken(sentence: string, flagText: string, flagWords: Set<string>): boolean {
-  const flagNorm = normalizeText(flagText);
-  const flagDigitRuns = flagText.match(/\d+/g) ?? [];
-
-  // Domains / URLs / email addresses. Compare the bare domain, so
-  // "support@chase-secure-verify.top" counts as new only when the domain
-  // itself is absent from the flags.
+function extractDomains(sentence: string): string[] {
   const domains = new Set<string>();
   for (const match of sentence.matchAll(/[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}/gi)) {
     domains.add(match[0].toLowerCase().split('@')[1]);
@@ -275,9 +272,70 @@ function hasNewConcreteToken(sentence: string, flagText: string, flagWords: Set<
   for (const match of sentence.matchAll(/(?:https?:\/\/)?(?:www\.)?([a-z0-9-]+(?:\.[a-z0-9-]+)*\.[a-z]{2,})(?:\/[^\s]*)?/gi)) {
     domains.add(match[1].toLowerCase());
   }
-  for (const domain of domains) {
-    if (!flagNorm.includes(normalizeText(domain))) return true;
-  }
+  return [...domains];
+}
+
+/** Domains a sentence names that the flags don't — bare-domain compare, so
+ *  "support@chase-secure-verify.top" counts as new only when the domain
+ *  itself is absent from the flags. */
+function newDomains(sentence: string, flagText: string): string[] {
+  const flagNorm = normalizeText(flagText);
+  return extractDomains(sentence).filter((domain) => !flagNorm.includes(normalizeText(domain)));
+}
+
+/** Capitalized-word runs in a sentence, with whether each starts the
+ *  sentence. */
+function capitalizedNameRuns(sentence: string): { words: string[]; startsSentence: boolean }[] {
+  const tokens = sentence
+    .split(/\s+/)
+    .map((token) => token.replace(/^[^a-zA-Z0-9]+|[^a-zA-Z0-9]+$/g, '').replace(/'s$/i, ''));
+  const isCapitalized = (token: string): boolean =>
+    token.length >= 2 && !CAPITAL_STOPWORDS.has(token.toLowerCase())
+    && (/^[A-Z][a-z]+$/.test(token) || /^[A-Z]{2,}$/.test(token));
+  const runs: { words: string[]; startsSentence: boolean }[] = [];
+  let run: string[] = [];
+  let runStart = -1;
+  tokens.forEach((token, index) => {
+    if (isCapitalized(token)) {
+      if (run.length === 0) runStart = index;
+      run.push(token);
+    } else if (run.length > 0) {
+      runs.push({ words: run, startsSentence: runStart === 0 });
+      run = [];
+    }
+  });
+  if (run.length > 0) runs.push({ words: run, startsSentence: runStart === 0 });
+  return runs;
+}
+
+/** The non-generic words of a capitalized run, or null when the run names
+ *  nothing — "Chase Bank" names the bank; a lone "Suspicious" at the
+ *  sentence start is positional, not a name. A run at the start of the
+ *  sentence counts only when it is at least two words. */
+function nameRunContent(entry: { words: string[]; startsSentence: boolean }): string[] | null {
+  if (entry.startsSentence && entry.words.length < 2) return null;
+  const content = entry.words
+    .map((word) => word.toLowerCase())
+    .filter((word) => !GENERIC_NAME_WORDS.has(word) && !STOPWORDS.has(word));
+  return content.length > 0 ? content : null;
+}
+
+/**
+ * A concrete token is a specific, checkable fact: a domain/URL, a phone
+ * number, a money amount, a brand/name, or a date. Returns true when the
+ * sentence carries at least one that does not appear in the flags. This is
+ * a shape check, not a phrasing list — it is what lets a sentence survive
+ * the coverage rule below.
+ */
+function hasNewConcreteToken(sentence: string, flagText: string, flagWords: Set<string>): boolean {
+  return newDomains(sentence, flagText).length > 0 || hasNewNonDomainToken(sentence, flagText, flagWords);
+}
+
+/** The non-domain half of hasNewConcreteToken: a phone number, money
+ *  amount, date, or brand/name the flags don't already carry. */
+function hasNewNonDomainToken(sentence: string, flagText: string, flagWords: Set<string>): boolean {
+  const flagNorm = normalizeText(flagText);
+  const flagDigitRuns = flagText.match(/\d+/g) ?? [];
 
   // Phone numbers: seven or more digits, separators allowed.
   for (const match of sentence.matchAll(/\+?\d[\d\s().-]{5,}\d/g)) {
@@ -299,34 +357,11 @@ function hasNewConcreteToken(sentence: string, flagText: string, flagWords: Set<
     if (!flagNorm.includes(normalizeText(match[0]))) return true;
   }
 
-  // Brand / proper names: runs of capitalized words. A run at the start of
-  // the sentence counts only when it is at least two words — a single
-  // capitalized word there is positional, not a name.
-  const tokens = sentence
-    .split(/\s+/)
-    .map((token) => token.replace(/^[^a-zA-Z0-9]+|[^a-zA-Z0-9]+$/g, '').replace(/'s$/i, ''));
-  const isCapitalized = (token: string): boolean =>
-    token.length >= 2 && !CAPITAL_STOPWORDS.has(token.toLowerCase())
-    && (/^[A-Z][a-z]+$/.test(token) || /^[A-Z]{2,}$/.test(token));
-  const runs: { words: string[]; startsSentence: boolean }[] = [];
-  let run: string[] = [];
-  let runStart = -1;
-  tokens.forEach((token, index) => {
-    if (isCapitalized(token)) {
-      if (run.length === 0) runStart = index;
-      run.push(token);
-    } else if (run.length > 0) {
-      runs.push({ words: run, startsSentence: runStart === 0 });
-      run = [];
-    }
-  });
-  if (run.length > 0) runs.push({ words: run, startsSentence: runStart === 0 });
-  for (const entry of runs) {
-    if (entry.startsSentence && entry.words.length < 2) continue;
-    const content = entry.words
-      .map((word) => word.toLowerCase())
-      .filter((word) => !GENERIC_NAME_WORDS.has(word) && !STOPWORDS.has(word));
-    if (content.length === 0) continue;
+  // Brand / proper names: a capitalized run counts only when it has a
+  // non-generic word the flags don't already contain.
+  for (const entry of capitalizedNameRuns(sentence)) {
+    const content = nameRunContent(entry);
+    if (content === null) continue;
     const isNew = content.some(
       (word) => ![...flagWords].some((flagWord) => wordsMatch(word, flagWord)),
     );
@@ -355,11 +390,93 @@ function restatesFlags(sentence: string, flagWords: Set<string>, flagText: strin
 }
 
 /**
+ * Whether a line carries any concrete detail at all — a domain/URL, phone
+ * number, money amount, date, quoted phrase, or capitalized brand/name.
+ * Presence-only, not compared against the flags: a bare TLD (".top") is
+ * not a domain, and a lone capitalized word at the sentence start is
+ * positional, not a name. A false positive here only keeps a line, never
+ * drops one.
+ */
+function hasConcreteDetail(line: string): boolean {
+  if (extractDomains(line).length > 0) return true;
+  for (const match of line.matchAll(/\+?\d[\d\s().-]{5,}\d/g)) {
+    if (match[0].replace(/\D/g, '').length >= 7) return true;
+  }
+  if (/[$£€]\s?[\d,]+(?:\.\d{1,2})?/.test(line)) return true;
+  if (/\b\d[\d,]*\s?(?:dollars|usd|gbp|eur|pounds|naira)\b/i.test(line)) return true;
+  if (/\b\d{4}-\d{2}-\d{2}\b|\b\d{1,2}\/\d{1,2}(?:\/\d{2,4})?\b|\b\d{1,2}\s+(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\s+\d{2,4}\b|\b(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\s+\d{1,2}(?:,?\s+\d{2,4})?\b/i.test(line)) return true;
+  // Quoted phrases are specific wording from the message. A double-quoted
+  // span counts; a single-quoted span counts only when it starts with a
+  // capital or a digit, so an apostrophe ("sender's", "don't") doesn't.
+  if (/"[^"]+"|[‘“][^’”]+[’”]|'[A-Z0-9][^']*'/.test(line)) return true;
+  for (const entry of capitalizedNameRuns(line)) {
+    if (nameRunContent(entry) !== null) return true;
+  }
+  return false;
+}
+
+/**
+ * Verdict-judgment phrasings: a line that only judges the message, with no
+ * mechanism and no detail. A copula + judgment ("is not legitimate",
+ * "is a scam"), a bare "not genuine", an intent-to-steal construction
+ * ("designed to steal"), or a seems/looks/appears judgment. A bare
+ * adjective with no copula ("Suspicious domain name…") is NOT a judgment,
+ * and neither is a mechanism description ("Request to verify identity via
+ * an unsolicited link").
+ */
+const VERDICT_JUDGMENT_PATTERNS: RegExp[] = [
+  /\b(is|isn't|is not|are|aren't|are not|was|wasn't|was not|were|were not)\s+(not\s+)?(a\s+)?(legitimate|genuine|real|fake|fraudulent|phishing|malicious|scam|fraud)\b/i,
+  /\bnot\s+(legitimate|genuine|real)\b/i,
+  /\b(designed|trying|attempting|attempts|wants|wanting|aims|aiming|intends|intending)\s+to\s+steal\b/i,
+  /\b(seems|seem|looks|look|appears|appear)\s+(to\s+be\s+|like\s+)?(a\s+)?(scam|fake|fraud|fraudulent|phishing|malicious|illegitimate)\b/i,
+];
+
+/**
+ * A generic line: no concrete detail AND only a verdict judgment. Applied
+ * to the final spotted list — flags as well as summary sentences, because
+ * the backend returns judgment lines as flags too ("The link provided is
+ * not legitimate and is designed to steal your information"). The verdict
+ * header already says what the message is; a line that adds no detail
+ * adds nothing.
+ */
+function isGenericJudgmentLine(line: string): boolean {
+  if (hasConcreteDetail(line)) return false;
+  return VERDICT_JUDGMENT_PATTERNS.some((pattern) => pattern.test(line));
+}
+
+/** The bare host of a URL: scheme, "www.", path, query, and fragment
+ *  stripped, lowercased. "http://chase-secure-verify.top/login" and
+ *  "chase-secure-verify.top" are the same domain. */
+function bareDomainOf(url: string): string {
+  return url.toLowerCase().replace(/^[a-z][a-z0-9+.-]*:\/\//, '').replace(/^www\./, '').split(/[/:?#]/)[0];
+}
+
+/**
+ * True when a sentence's only new concrete token is a domain that is
+ * already shown in Threat intelligence. The domain is evidence there, with
+ * its blocklist note — repeating it in "What we spotted" says it twice.
+ * A sentence carrying any other new concrete token (a date, an amount,
+ * another name) is kept. A sentence with no new domain at all is
+ * untouched — it is governed by the other rules, not this one.
+ */
+function onlyNewTokenIsLinkedDomain(
+  sentence: string,
+  flagText: string,
+  flagWords: Set<string>,
+  linkDomains: Set<string>,
+): boolean {
+  const domains = newDomains(sentence, flagText);
+  if (domains.length === 0) return false;
+  if (!domains.every((domain) => linkDomains.has(domain))) return false;
+  return !hasNewNonDomainToken(sentence, flagText, flagWords);
+}
+
+/**
  * Collapse a prose summary and a flag list into one short list, one idea per
  * line. Flags win over summary sentences that say the same thing — whether
  * worded identically or reworded.
  */
-export function dedupePoints(summary: string, flags: string[]): string[] {
+export function dedupePoints(summary: string, flags: string[], linkUrls: string[] = []): string[] {
   const kept: string[] = [];
   const add = (line: string) => {
     const clean = line.trim().replace(/\.$/, '');
@@ -371,12 +488,16 @@ export function dedupePoints(summary: string, flags: string[]): string[] {
   const flagWords = new Set<string>();
   for (const line of kept) for (const word of contentWords(line)) flagWords.add(word);
   const flagText = kept.join(' ');
+  const linkDomains = new Set(linkUrls.map((url) => bareDomainOf(url)).filter((domain) => domain.length > 0));
   for (const sentence of splitSentences(summary)) {
     if (restatesVerdict(sentence)) continue;
     if (restatesFlags(sentence, flagWords, flagText)) continue;
+    if (linkDomains.size > 0 && onlyNewTokenIsLinkedDomain(sentence, flagText, flagWords, linkDomains)) continue;
     add(sentence);
   }
-  return kept.slice(0, 5);
+  // Generic judgment lines add nothing the verdict header doesn't already
+  // say — drop them from the final list, flags as well as summaries.
+  return kept.filter((line) => !isGenericJudgmentLine(line)).slice(0, 5);
 }
 
 /** Words that name a contact channel. A backend step repeating the primary action's channel is the same action, reworded. */
@@ -520,7 +641,7 @@ export function normalizeMessageResult(data: unknown): MessageCard | { status: '
     verdictTone: verdict.tone,
     scamType,
     primaryAction,
-    spotted: dedupePoints(summary, flags),
+    spotted: dedupePoints(summary, flags, links.map((link) => link.url)),
     notVerified,
     nextSteps: dedupeSteps(steps, primaryAction),
     links,

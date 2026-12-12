@@ -344,6 +344,87 @@ test('dedupe: a low-coverage abstract restatement with no new concrete token is 
   ]);
 });
 
+test('dedupe: a generic judgment line drops whether it arrives as a summary or as a flag', () => {
+  const GENERIC = 'The link provided is not legitimate and is designed to steal your information';
+  // As a summary sentence against the four live flags: coverage is 1/6,
+  // below the 0.3 threshold, so the structural rule alone would keep it —
+  // the generic-line filter is what drops it.
+  assert.deepEqual(dedupePoints(GENERIC, BANK_SMS_LIVE.redFlags), [
+    'Impersonation of a bank (Chase)',
+    'Urgent and threatening language ("temporarily locked", "unusual activity", "24 hours", "permanent suspension")',
+    'Request to click a link to "verify identity"',
+    'Suspicious domain name (`.top` TLD, multiple hyphens, attempts to mimic brand)',
+  ]);
+  // As a flag: the rule never touched flags before; now it does.
+  assert.deepEqual(dedupePoints('', [...BANK_SMS_LIVE.redFlags, `${GENERIC}.`]), [
+    'Impersonation of a bank (Chase)',
+    'Urgent and threatening language ("temporarily locked", "unusual activity", "24 hours", "permanent suspension")',
+    'Request to click a link to "verify identity"',
+    'Suspicious domain name (`.top` TLD, multiple hyphens, attempts to mimic brand)',
+  ]);
+});
+
+test('dedupe: the four live flags survive the generic-line filter', () => {
+  // Each real flag has either concrete detail or a mechanism, never a bare
+  // judgment: "Chase" is a brand, the urgency line quotes the message, and
+  // the other two describe a mechanism with no copula-judgment.
+  assert.deepEqual(dedupePoints('', BANK_SMS_LIVE.redFlags), [
+    'Impersonation of a bank (Chase)',
+    'Urgent and threatening language ("temporarily locked", "unusual activity", "24 hours", "permanent suspension")',
+    'Request to click a link to "verify identity"',
+    'Suspicious domain name (`.top` TLD, multiple hyphens, attempts to mimic brand)',
+  ]);
+});
+
+test('dedupe: "This message is a scam" drops even when it arrives as a flag', () => {
+  const spotted = dedupePoints('', ['Impersonation of a bank (Chase)', 'This message is a scam']);
+  assert.deepEqual(spotted, ['Impersonation of a bank (Chase)']);
+});
+
+test('threat intelligence: a summary sentence whose only new fact is a linked domain drops — the domain lives in Threat intelligence', () => {
+  const spotted = dedupePoints(
+    'The link goes to chase-secure-verify.top, which is not the real bank site.',
+    ['Impersonation of a bank (Chase)'],
+    ['http://chase-secure-verify.top/login'],
+  );
+  assert.deepEqual(spotted, ['Impersonation of a bank (Chase)']);
+  // Without the links, the same sentence is kept — the rule only fires
+  // when the domain is already shown in Threat intelligence.
+  const withoutLinks = dedupePoints(
+    'The link goes to chase-secure-verify.top, which is not the real bank site.',
+    ['Impersonation of a bank (Chase)'],
+  );
+  assert.ok(withoutLinks.some((line) => line.includes('chase-secure-verify.top')));
+});
+
+test('threat intelligence: a summary naming only a linked domain drops end to end', () => {
+  const card = normalizeMessageResult({
+    verdict: 'Scam',
+    scamType: 'Fake bank SMS (phishing)',
+    summary: 'The link goes to chase-secure-verify.top, which is not the real bank site.',
+    redFlags: ['Impersonation of a bank (Chase)', 'Urgent and threatening language'],
+    nextSteps: ['Do not click the link.'],
+    links: [{ url: 'http://chase-secure-verify.top/login', listed: false }],
+  });
+  assert.equal(card.status, 'complete');
+  assert.ok(!card.spotted.some((line) => line.includes('chase-secure-verify.top')));
+  assert.ok(card.links.some((link) => link.url.includes('chase-secure-verify.top')));
+});
+
+test('threat intelligence: a sentence naming a linked domain AND another new fact is kept', () => {
+  const card = normalizeMessageResult({
+    verdict: 'Scam',
+    scamType: 'Fake bank SMS (phishing)',
+    summary: 'The link goes to chase-secure-verify.top and asks for $500 by 12 Dec 2026.',
+    redFlags: ['Impersonation of a bank (Chase)', 'Urgent and threatening language'],
+    nextSteps: ['Do not click the link.'],
+    links: [{ url: 'http://chase-secure-verify.top/login', listed: false }],
+  });
+  assert.equal(card.status, 'complete');
+  assert.ok(card.spotted.some((line) => line.includes('chase-secure-verify.top')));
+  assert.ok(card.links.some((link) => link.url.includes('chase-secure-verify.top')));
+});
+
 test('dedupe: a sentence at the coverage boundary is kept when it names a new money amount', () => {
   // Coverage 3/10 (0.30) — at the threshold — but "$500" is a concrete fact
   // the flags don't have, so the sentence stays.

@@ -41,7 +41,9 @@ not echoed beyond what the result needs.
   safe."
 - Links live in their own "Threat intelligence" section, after "What we
   couldn't verify" and before the disclaimer end note. A link appears
-  exactly once — never in "What we spotted" as well. A message with no
+  exactly once — never in "What we spotted" as well. A summary sentence
+  whose only new fact is a domain already shown in Threat intelligence is
+  dropped — the domain appears once, there. A message with no
   links says "No links in this message to check." — honest, not invented.
   The statement card has no links, so it has no Threat intelligence section.
 - No action in a card contains a link, a `mailto:` or a `tel:`.
@@ -73,6 +75,31 @@ this check." — never a verdict and never reassurance.
   their own actionable messages and are not masked as service failures.
 
 ## Current run
+
+12 Dec 2026, PR #41 branch `scamcheck/dedupe-hardening` (generic-line fix):
+`npm test` 120/120 (83 baseline + 37 new card/gate tests), `npm run build`
+passes. All four checks pass. Two rules added on top of the structural
+dedupe. (1) Generic-line filter: a line with no concrete detail (no
+domain/URL, phone number, money amount, date, quoted phrase, or
+capitalized brand/name) that only judges the message — a copula +
+judgment ("is not legitimate", "is a scam"), a bare "not genuine", an
+intent-to-steal construction ("designed to steal"), or a
+seems/looks/appears judgment — is dropped from the final spotted list,
+flags as well as summary sentences, because the backend returns judgment
+lines as flags too (the live fifth line, "The link provided is not
+legitimate and is designed to steal your information", is pinned dropping
+both ways). A bare adjective with no copula ("Suspicious domain name…")
+and a mechanism description ("Request to verify identity via an
+unsolicited link") are not judgments and survive; all four live flags are
+pinned surviving. (2) Linked-domain rule: a summary sentence whose only
+new concrete token is a domain already shown in Threat intelligence is
+dropped — the domain appears once, there; a sentence carrying any other
+new concrete token (a date, an amount, another name) is kept. The old
+residual is narrowed but not gone: a restatement paraphrased in entirely
+different words (coverage near zero, no concrete token) can still survive
+— the only complete fix is a structured backend response / the
+deterministic engine (rebuild), not display-layer repair. Upstream
+retention remains UNRESOLVED (see check 2).
 
 12 Dec 2026, PR #41 branch `scamcheck/dedupe-hardening`: `npm test` 114/114
 (83 baseline + 31 new card/gate tests), `npm run build` passes. All four
