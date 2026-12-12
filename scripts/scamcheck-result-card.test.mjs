@@ -310,6 +310,162 @@ test('dedupe: a summary sentence with a fact the flags do not have is kept', () 
   assert.ok(spotted.some((line) => line.includes('support@chase-secure-verify.top')));
 });
 
+test('dedupe: the second live wording — "This message is a phishing scam attempting to steal …" — drops against the four live flags', () => {
+  // Observed in the 00:02 re-check: the backend reworded the summary between runs.
+  // restatesVerdict catches the "This message is a … phishing" opening, and the
+  // structural rule is the backstop: coverage 5/14 (0.36) is above the 0.3
+  // threshold and the sentence carries no concrete token the flags lack.
+  const spotted = dedupePoints(
+    'This message is a phishing scam attempting to steal your bank account details by impersonating Chase Bank and creating a false sense of urgency',
+    BANK_SMS_LIVE.redFlags,
+  );
+  assert.deepEqual(spotted, [
+    'Impersonation of a bank (Chase)',
+    'Urgent and threatening language ("temporarily locked", "unusual activity", "24 hours", "permanent suspension")',
+    'Request to click a link to "verify identity"',
+    'Suspicious domain name (`.top` TLD, multiple hyphens, attempts to mimic brand)',
+  ]);
+});
+
+test('dedupe: a low-coverage abstract restatement with no new concrete token is dropped', () => {
+  // Coverage 2/6 (0.33) — below the old 0.5 threshold, so the old rule kept
+  // it; above the new 0.3 threshold, so the structural rule drops it. It
+  // matches no verdict pattern and names no domain, phone, amount, brand,
+  // or date the flags lack. This is the class the old rule could never catch.
+  const spotted = dedupePoints(
+    'The note threatens to lock your account if you do not act quickly.',
+    BANK_SMS_LIVE.redFlags,
+  );
+  assert.deepEqual(spotted, [
+    'Impersonation of a bank (Chase)',
+    'Urgent and threatening language ("temporarily locked", "unusual activity", "24 hours", "permanent suspension")',
+    'Request to click a link to "verify identity"',
+    'Suspicious domain name (`.top` TLD, multiple hyphens, attempts to mimic brand)',
+  ]);
+});
+
+test('dedupe: a generic judgment line drops whether it arrives as a summary or as a flag', () => {
+  const GENERIC = 'The link provided is not legitimate and is designed to steal your information';
+  // As a summary sentence against the four live flags: coverage is 1/6,
+  // below the 0.3 threshold, so the structural rule alone would keep it —
+  // the generic-line filter is what drops it.
+  assert.deepEqual(dedupePoints(GENERIC, BANK_SMS_LIVE.redFlags), [
+    'Impersonation of a bank (Chase)',
+    'Urgent and threatening language ("temporarily locked", "unusual activity", "24 hours", "permanent suspension")',
+    'Request to click a link to "verify identity"',
+    'Suspicious domain name (`.top` TLD, multiple hyphens, attempts to mimic brand)',
+  ]);
+  // As a flag: the rule never touched flags before; now it does.
+  assert.deepEqual(dedupePoints('', [...BANK_SMS_LIVE.redFlags, `${GENERIC}.`]), [
+    'Impersonation of a bank (Chase)',
+    'Urgent and threatening language ("temporarily locked", "unusual activity", "24 hours", "permanent suspension")',
+    'Request to click a link to "verify identity"',
+    'Suspicious domain name (`.top` TLD, multiple hyphens, attempts to mimic brand)',
+  ]);
+});
+
+test('dedupe: the four live flags survive the generic-line filter', () => {
+  // Each real flag has either concrete detail or a mechanism, never a bare
+  // judgment: "Chase" is a brand, the urgency line quotes the message, and
+  // the other two describe a mechanism with no copula-judgment.
+  assert.deepEqual(dedupePoints('', BANK_SMS_LIVE.redFlags), [
+    'Impersonation of a bank (Chase)',
+    'Urgent and threatening language ("temporarily locked", "unusual activity", "24 hours", "permanent suspension")',
+    'Request to click a link to "verify identity"',
+    'Suspicious domain name (`.top` TLD, multiple hyphens, attempts to mimic brand)',
+  ]);
+});
+
+test('dedupe: "This message is a scam" drops even when it arrives as a flag', () => {
+  const spotted = dedupePoints('', ['Impersonation of a bank (Chase)', 'This message is a scam']);
+  assert.deepEqual(spotted, ['Impersonation of a bank (Chase)']);
+});
+
+test('threat intelligence: a summary sentence whose only new fact is a linked domain drops — the domain lives in Threat intelligence', () => {
+  const spotted = dedupePoints(
+    'The link goes to chase-secure-verify.top, which is not the real bank site.',
+    ['Impersonation of a bank (Chase)'],
+    ['http://chase-secure-verify.top/login'],
+  );
+  assert.deepEqual(spotted, ['Impersonation of a bank (Chase)']);
+  // Without the links, the same sentence is kept — the rule only fires
+  // when the domain is already shown in Threat intelligence.
+  const withoutLinks = dedupePoints(
+    'The link goes to chase-secure-verify.top, which is not the real bank site.',
+    ['Impersonation of a bank (Chase)'],
+  );
+  assert.ok(withoutLinks.some((line) => line.includes('chase-secure-verify.top')));
+});
+
+test('threat intelligence: a summary naming only a linked domain drops end to end', () => {
+  const card = normalizeMessageResult({
+    verdict: 'Scam',
+    scamType: 'Fake bank SMS (phishing)',
+    summary: 'The link goes to chase-secure-verify.top, which is not the real bank site.',
+    redFlags: ['Impersonation of a bank (Chase)', 'Urgent and threatening language'],
+    nextSteps: ['Do not click the link.'],
+    links: [{ url: 'http://chase-secure-verify.top/login', listed: false }],
+  });
+  assert.equal(card.status, 'complete');
+  assert.ok(!card.spotted.some((line) => line.includes('chase-secure-verify.top')));
+  assert.ok(card.links.some((link) => link.url.includes('chase-secure-verify.top')));
+});
+
+test('threat intelligence: a sentence naming a linked domain AND another new fact is kept', () => {
+  const card = normalizeMessageResult({
+    verdict: 'Scam',
+    scamType: 'Fake bank SMS (phishing)',
+    summary: 'The link goes to chase-secure-verify.top and asks for $500 by 12 Dec 2026.',
+    redFlags: ['Impersonation of a bank (Chase)', 'Urgent and threatening language'],
+    nextSteps: ['Do not click the link.'],
+    links: [{ url: 'http://chase-secure-verify.top/login', listed: false }],
+  });
+  assert.equal(card.status, 'complete');
+  assert.ok(card.spotted.some((line) => line.includes('chase-secure-verify.top')));
+  assert.ok(card.links.some((link) => link.url.includes('chase-secure-verify.top')));
+});
+
+test('dedupe: a sentence at the coverage boundary is kept when it names a new money amount', () => {
+  // Coverage 3/10 (0.30) — at the threshold — but "$500" is a concrete fact
+  // the flags don't have, so the sentence stays.
+  const spotted = dedupePoints(
+    'The message impersonates Chase Bank and asks for a $500 gift card to unlock the account.',
+    ['Impersonation of Chase Bank.'],
+  );
+  assert.deepEqual(spotted, [
+    'Impersonation of Chase Bank',
+    'The message impersonates Chase Bank and asks for a $500 gift card to unlock the account',
+  ]);
+});
+
+test('dedupe: a sentence at the coverage boundary is kept when it names a new brand', () => {
+  // Coverage 5/11 (0.45), but "Wells Fargo" is a brand the flags don't name.
+  // "Chase Bank" in the same sentence is not new — the flags already say it.
+  const spotted = dedupePoints(
+    'The message impersonates Chase Bank, claims Wells Fargo flagged the transfer, and creates urgency.',
+    ['Impersonation of Chase Bank.', 'Creates a false sense of urgency.'],
+  );
+  assert.deepEqual(spotted, [
+    'Impersonation of Chase Bank',
+    'Creates a false sense of urgency',
+    'The message impersonates Chase Bank, claims Wells Fargo flagged the transfer, and creates urgency',
+  ]);
+});
+
+test('dedupe: a sentence at the coverage boundary is kept when it names a new phone number', () => {
+  // Coverage 3/10 (0.30), but the phone number is a concrete fact the flags
+  // don't have. The number is shown as evidence from the user's own message,
+  // in plain text — never as an instruction to call it.
+  const spotted = dedupePoints(
+    'The message impersonates Chase Bank and tells you to call 555-014-7789 to verify.',
+    ['Impersonation of Chase Bank.'],
+  );
+  assert.deepEqual(spotted, [
+    'Impersonation of Chase Bank',
+    'The message impersonates Chase Bank and tells you to call 555-014-7789 to verify',
+  ]);
+});
+
 test('next steps: a distinct step that shares generic words with the primary action is kept', () => {
   const card = normalizeMessageResult({
     verdict: 'Scam',
@@ -320,6 +476,119 @@ test('next steps: a distinct step that shares generic words with the primary act
   });
   assert.equal(card.status, 'complete');
   assert.ok(card.nextSteps.some((step) => step.includes('Report the message')));
+});
+
+test('next steps: a step asking for a distinct outcome is kept even when it shares the bank/card channel words', () => {
+  // Documented over-drop, now fixed: "Ask your bank to issue a new card"
+  // used to drop because it shares "bank" + "card" with the boxed action.
+  // A new card (or a freeze) is a different action from "call your bank".
+  // Each step is checked in its own card: two near-identical steps in one
+  // card collapse against each other, which is correct dedupe, not the bug.
+  const newCard = normalizeMessageResult({
+    verdict: 'Scam',
+    scamType: 'Bank scam',
+    summary: 'Your account is locked.',
+    redFlags: ['Urgent account action.'],
+    nextSteps: ['Ask your bank to issue a new card', 'Do not click the link.'],
+  });
+  assert.equal(newCard.status, 'complete');
+  assert.ok(newCard.nextSteps.some((step) => step.includes('issue a new card')));
+  assert.ok(newCard.nextSteps.some((step) => step.includes('Do not click the link')));
+
+  const freeze = normalizeMessageResult({
+    verdict: 'Scam',
+    scamType: 'Bank scam',
+    summary: 'Your account is locked.',
+    redFlags: ['Urgent account action.'],
+    nextSteps: ['Ask your bank to freeze your card', 'Do not click the link.'],
+  });
+  assert.equal(freeze.status, 'complete');
+  assert.ok(freeze.nextSteps.some((step) => step.includes('freeze your card')));
+  assert.ok(freeze.nextSteps.some((step) => step.includes('Do not click the link')));
+});
+
+test('next steps: a step that only repeats the contact instruction, with no distinct outcome, is still dropped', () => {
+  const card = normalizeMessageResult({
+    verdict: 'Scam',
+    scamType: 'Bank scam',
+    summary: 'Your account is locked.',
+    redFlags: ['Urgent account action.'],
+    nextSteps: ['Contact your bank on the number on your card to check your account', 'Do not click the link.'],
+  });
+  assert.equal(card.status, 'complete');
+  assert.deepEqual(card.nextSteps, ['Do not click the link']);
+});
+
+test('next steps: the live Bank SMS contact-repeat step drops against the boxed bank action', () => {
+  // Regression caught by the live PR #41 preview check: this step survived
+  // next to "Open your bank's app, or call the number on your card." — the
+  // exact repeat PR #40's polish fix 2 had removed. Root cause: the
+  // DISTINCT_OBJECTS guard used wordsMatch, and "suspicious" (in "from the
+  // suspicious message") shares a 4-letter stem prefix with "suspended"
+  // ("suspiciou" vs "suspend"), so the guard fired and the step was kept.
+  // The guard now uses exact equality, so "suspicious" no longer matches
+  // any distinct outcome and the repeat drops.
+  const card = normalizeMessageResult({
+    verdict: 'Scam',
+    scamType: 'Bank scam',
+    summary: 'Your account is locked.',
+    redFlags: ['Urgent account action.'],
+    nextSteps: [
+      'If you are concerned about your Chase account, contact Chase directly using the official phone number on your bank card or their official website (do not use any contact information from the suspicious message)',
+      'Do not click the link.',
+    ],
+  });
+  assert.equal(card.status, 'complete');
+  assert.deepEqual(card.nextSteps, ['Do not click the link']);
+});
+
+test('next steps: "suspicious" alone never counts as a distinct outcome', () => {
+  // The same false positive in miniature: a step that repeats the primary
+  // action and only mentions the suspicious message must drop — "suspicious"
+  // is not a distinct outcome, and must not trip the DISTINCT_OBJECTS guard.
+  const card = normalizeMessageResult({
+    verdict: 'Scam',
+    scamType: 'Bank scam',
+    summary: 'Your account is locked.',
+    redFlags: ['Urgent account action.'],
+    nextSteps: ['Contact your bank on the number on your card — ignore the suspicious message', 'Do not click the link.'],
+  });
+  assert.equal(card.status, 'complete');
+  assert.deepEqual(card.nextSteps, ['Do not click the link']);
+});
+
+test('next steps: distinct-outcome keeps still pass after the exact-equality guard fix', () => {
+  // Each step is checked in its own card: two near-identical steps in one
+  // card collapse against each other, which is correct dedupe, not the bug.
+  const newCard = normalizeMessageResult({
+    verdict: 'Scam',
+    scamType: 'Bank scam',
+    summary: 'Your account is locked.',
+    redFlags: ['Urgent account action.'],
+    nextSteps: ['Ask your bank to issue a new card', 'Do not click the link.'],
+  });
+  assert.equal(newCard.status, 'complete');
+  assert.ok(newCard.nextSteps.some((step) => step.includes('issue a new card')));
+
+  const freeze = normalizeMessageResult({
+    verdict: 'Scam',
+    scamType: 'Bank scam',
+    summary: 'Your account is locked.',
+    redFlags: ['Urgent account action.'],
+    nextSteps: ['Ask your bank to freeze your card', 'Do not click the link.'],
+  });
+  assert.equal(freeze.status, 'complete');
+  assert.ok(freeze.nextSteps.some((step) => step.includes('freeze your card')));
+
+  const report = normalizeMessageResult({
+    verdict: 'Scam',
+    scamType: 'Employment scam / Impersonation scam',
+    summary: 'Fake job offer.',
+    redFlags: ['Impersonation of a well-known company (Amazon).'],
+    nextSteps: ['Report the message to Amazon through its official site.'],
+  });
+  assert.equal(report.status, 'complete');
+  assert.ok(report.nextSteps.some((step) => step.includes('Report the message')));
 });
 
 test('disclaimer: "guidance, not a guarantee" is a card footer, never an unverified item', () => {

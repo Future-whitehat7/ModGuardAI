@@ -41,7 +41,9 @@ not echoed beyond what the result needs.
   safe."
 - Links live in their own "Threat intelligence" section, after "What we
   couldn't verify" and before the disclaimer end note. A link appears
-  exactly once — never in "What we spotted" as well. A message with no
+  exactly once — never in "What we spotted" as well. A summary sentence
+  whose only new fact is a domain already shown in Threat intelligence is
+  dropped — the domain appears once, there. A message with no
   links says "No links in this message to check." — honest, not invented.
   The statement card has no links, so it has no Threat intelligence section.
 - No action in a card contains a link, a `mailto:` or a `tel:`.
@@ -73,6 +75,54 @@ this check." — never a verdict and never reassurance.
   their own actionable messages and are not masked as service failures.
 
 ## Current run
+
+12 Dec 2026, PR #41 branch `scamcheck/dedupe-hardening` (contact-repeat regression fix): `npm test` 123/123 (83 baseline + 40 new card/gate tests), `npm run build` passes. All four checks pass. Root cause: the DISTINCT_OBJECTS guard in sameActionAsPrimary used wordsMatch, and "suspicious" shares a 4-letter stem prefix with "suspended" ("suspiciou" vs "suspend"), so the guard fired on nearly every backend step — which mentions the suspicious message — and the contact-repeat dedupe stopped working; the live Bank SMS step ("contact Chase directly using the official phone number on your bank card…") survived next to the boxed action, the exact repeat PR #40's polish fix 2 had removed. Fix: the guard now uses exact word equality against the set as written (the set already lists the inflected forms — freeze/frozen, cancel/cancelled, suspend/suspended — so nothing is lost); the shared-words counting below the guard still uses wordsMatch, which is correct there. Pinned by tests: the exact live step drops, a "suspicious"-only repeat drops, and the distinct-outcome keeps (new card, freeze, report to Amazon) still pass. The generic-line filter and the structural summary rule are untouched. Em-dash spacing fix (same branch, later commit): the Threat intelligence line was `<code>{link.url}</code> — {link.note}`, and JSX trims the whitespace around the dash, so the live text read "{url} —Not on a phishing blocklist…"; it now uses the `{' — '}` expression, so the line reads "{url} — Not on a phishing blocklist — that does not make it safe." / "{url} — On a phishing blocklist." with a space on each side of the dash. No wording, layout, or logic changed. Upstream retention remains UNRESOLVED (see check 2).
+
+12 Dec 2026, PR #41 branch `scamcheck/dedupe-hardening` (generic-line fix):
+`npm test` 120/120 (83 baseline + 37 new card/gate tests), `npm run build`
+passes. All four checks pass. Two rules added on top of the structural
+dedupe. (1) Generic-line filter: a line with no concrete detail (no
+domain/URL, phone number, money amount, date, quoted phrase, or
+capitalized brand/name) that only judges the message — a copula +
+judgment ("is not legitimate", "is a scam"), a bare "not genuine", an
+intent-to-steal construction ("designed to steal"), or a
+seems/looks/appears judgment — is dropped from the final spotted list,
+flags as well as summary sentences, because the backend returns judgment
+lines as flags too (the live fifth line, "The link provided is not
+legitimate and is designed to steal your information", is pinned dropping
+both ways). A bare adjective with no copula ("Suspicious domain name…")
+and a mechanism description ("Request to verify identity via an
+unsolicited link") are not judgments and survive; all four live flags are
+pinned surviving. (2) Linked-domain rule: a summary sentence whose only
+new concrete token is a domain already shown in Threat intelligence is
+dropped — the domain appears once, there; a sentence carrying any other
+new concrete token (a date, an amount, another name) is kept. The old
+residual is narrowed but not gone: a restatement paraphrased in entirely
+different words (coverage near zero, no concrete token) can still survive
+— the only complete fix is a structured backend response / the
+deterministic engine (rebuild), not display-layer repair. Upstream
+retention remains UNRESOLVED (see check 2).
+
+12 Dec 2026, PR #41 branch `scamcheck/dedupe-hardening`: `npm test` 114/114
+(83 baseline + 31 new card/gate tests), `npm run build` passes. All four
+checks pass. Summary dedupe is now structural, not phrasing-chasing: a
+summary sentence is kept only when it adds a concrete new fact — a
+domain/URL, phone number, money amount, brand/name, or date the flags don't
+name — or when its word-coverage against the flags is below 0.3; it is
+dropped when it matches a verdict restatement, or when coverage is 0.3 or
+above with no new concrete token. This closes the earlier known limitation
+for the observed class: a restatement scoring 0.3–0.5 coverage now drops
+even without a "This is a …" opening (the live Bank SMS sentence scored
+5/14 with stemming; the second live wording, "This message is a phishing
+scam attempting to steal …", is pinned against the four live flags, as is a
+low-coverage abstract restatement at 2/6). dedupeSteps was refined the same
+way: a step naming a distinct outcome (a new card, a dispute, a freeze) is
+kept even when it shares the bank/card channel words; a step that only
+repeats the contact instruction still drops. Honest residual: a restatement
+paraphrased in entirely different words (coverage near zero, no concrete
+token) can still survive — the only complete fix is a structured backend
+response / the deterministic engine (rebuild), not display-layer repair.
+Upstream retention remains UNRESOLVED (see check 2).
 
 12 Dec 2026, PR #40 branch `scamcheck/results-card`: `npm test` 107/107
 (83 baseline + 24 new card/gate tests), `npm run build` passes. All four
