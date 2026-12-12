@@ -63,6 +63,10 @@ this check." — never a verdict and never reassurance.
 
 ## Current run
 
-11 Dec 2026, PR #40 branch `scamcheck/results-card`: `npm test` 97/97
-(83 baseline + 14 new card/gate tests), `npm run build` passes. All four
-checks pass. Upstream retention remains UNRESOLVED (see check 2).
+11 Dec 2026, PR #40 branch `scamcheck/results-card`: `npm test` 102/102
+(83 baseline + 19 new card/gate tests), `npm run build` passes. All four
+checks pass. Polish commit: summary sentences restating the flags are dropped
+(coverage rule), a backend step restating the boxed action is dropped
+(same-channel rule), and the "guidance, not a guarantee" note moved from
+inside "What we couldn't verify" to a card footer. Upstream retention
+remains UNRESOLVED (see check 2).

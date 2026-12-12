@@ -13,7 +13,9 @@
  * - An inconclusive or malformed response never becomes "safe". It becomes
  *   the incomplete state: "We couldn't complete this check."
  * - The same point never appears twice: the summary and the flags are
- *   collapsed into one short list, one idea per line.
+ *   collapsed into one short list, one idea per line. A summary sentence
+ *   that restates the flags in different words is dropped, and a backend
+ *   step that repeats the primary action is dropped too.
  * - Suspicious URLs are plain text. Nothing in a card is a link, and no
  *   card can open a link, send a report, or contact anyone.
  */
@@ -133,6 +135,18 @@ function jaccard(left: Set<string>, right: Set<string>): number {
   return shared / (left.size + right.size - shared);
 }
 
+function commonPrefixLength(left: string, right: string): number {
+  let shared = 0;
+  while (shared < left.length && shared < right.length && left[shared] === right[shared]) shared += 1;
+  return shared;
+}
+
+/** Same word, or the same stem reworded ("impersonating" / "impersonation", "creating" / "creates"). */
+function wordsMatch(left: string, right: string): boolean {
+  if (left === right) return true;
+  return commonPrefixLength(left, right) >= 4;
+}
+
 function normalizeText(text: string): string {
   return text.toLowerCase().replace(/[^a-z0-9]+/g, ' ').replace(/\s+/g, ' ').trim();
 }
@@ -165,8 +179,33 @@ function samePoint(left: string, right: string): boolean {
 }
 
 /**
+ * A summary sentence that restates the flags adds nothing — the flags already
+ * say it, in the user's own spotted list. Dropped when at least half of its
+ * content words already appear in the flag list (stem-aware, so
+ * "impersonating Chase Bank and creating a false sense of urgency" is caught
+ * by flags saying "Impersonation of Chase Bank" and "Creates a false sense
+ * of urgency"). A sentence with a genuinely new fact stays: its words are
+ * mostly not in the flags.
+ */
+function restatesFlags(sentence: string, flagWords: Set<string>): boolean {
+  const words = [...contentWords(sentence)];
+  if (words.length === 0) return false;
+  let covered = 0;
+  for (const word of words) {
+    for (const flagWord of flagWords) {
+      if (wordsMatch(word, flagWord)) {
+        covered += 1;
+        break;
+      }
+    }
+  }
+  return covered / words.length >= 0.5;
+}
+
+/**
  * Collapse a prose summary and a flag list into one short list, one idea per
- * line. Flags win over summary sentences that say the same thing.
+ * line. Flags win over summary sentences that say the same thing — whether
+ * worded identically or reworded.
  */
 export function dedupePoints(summary: string, flags: string[]): string[] {
   const kept: string[] = [];
@@ -177,11 +216,44 @@ export function dedupePoints(summary: string, flags: string[]): string[] {
     kept.push(clean);
   };
   for (const flag of flags) add(flag);
+  const flagWords = new Set<string>();
+  for (const line of kept) for (const word of contentWords(line)) flagWords.add(word);
   for (const sentence of splitSentences(summary)) {
     if (restatesVerdict(sentence)) continue;
+    if (restatesFlags(sentence, flagWords)) continue;
     add(sentence);
   }
   return kept.slice(0, 5);
+}
+
+/** Words that name a contact channel. A backend step repeating the primary action's channel is the same action, reworded. */
+const CONTACT_WORDS = new Set([
+  'number', 'card', 'phone', 'call', 'contact', 'app', 'website', 'site', 'email', 'bank', 'account',
+]);
+
+/**
+ * A step that tells the user to do what the boxed primary action already
+ * tells them — same contact channel, reworded ("contact Chase directly using
+ * the official phone number on the back of your card" vs "call the number on
+ * your card"). Dropped only when at least two shared words name the channel,
+ * so a distinct step that merely shares generic words ("Report the message
+ * to Amazon through its official site") is kept.
+ */
+function sameActionAsPrimary(step: string, primaryAction: string): boolean {
+  const primaryWords = contentWords(primaryAction);
+  const stepWords = contentWords(step);
+  let shared = 0;
+  let sharedContact = 0;
+  for (const word of stepWords) {
+    for (const primaryWord of primaryWords) {
+      if (wordsMatch(word, primaryWord)) {
+        shared += 1;
+        if (CONTACT_WORDS.has(word) || CONTACT_WORDS.has(primaryWord)) sharedContact += 1;
+        break;
+      }
+    }
+  }
+  return shared >= 2 && sharedContact >= 2;
 }
 
 function dedupeSteps(steps: string[], primaryAction: string): string[] {
@@ -190,6 +262,7 @@ function dedupeSteps(steps: string[], primaryAction: string): string[] {
     const clean = step.trim().replace(/\.$/, '');
     if (clean.length === 0) continue;
     if (samePoint(clean, primaryAction)) continue;
+    if (sameActionAsPrimary(clean, primaryAction)) continue;
     if (kept.some((existing) => samePoint(existing, clean))) continue;
     kept.push(clean);
   }

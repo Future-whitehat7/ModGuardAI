@@ -35,6 +35,24 @@ const AMAZON_JOB = {
   links: [{ url: 'icloud.com', listed: false }],
 };
 
+/** The Bank SMS sample from the live walkthrough of the PR #40 preview: the summary restates the impersonation and urgency flags, and the last backend step restates the boxed action. Reconstructed from the walkthrough report. */
+const BANK_SMS = {
+  verdict: 'Scam',
+  scamType: 'Bank scam / Phishing',
+  confidence: 92,
+  summary:
+    'This is a phishing scam attempting to trick you into giving up your bank account details by impersonating Chase Bank and creating a false sense of urgency',
+  redFlags: [
+    'Impersonation of Chase Bank.',
+    'Creates a false sense of urgency.',
+  ],
+  nextSteps: [
+    'Do not click the link in the message.',
+    'If you are concerned about your Chase account, contact Chase directly using the official phone number on the back of your card or their official website (not from this message)',
+  ],
+  links: [{ url: 'chase-secure-verify.top', listed: false }],
+};
+
 // --- Check 1: false reassurance. An inconclusive check never becomes "safe". ---
 
 test('check 1: a scam result shows no confidence number and no "safe" wording', () => {
@@ -221,6 +239,58 @@ test('next steps: a backend step that repeats the primary action is dropped', ()
   assert.equal(card.status, 'complete');
   assert.equal(card.nextSteps.length, 1);
   assert.match(card.nextSteps[0], /Do not click the link/);
+});
+
+test('polish: the Bank SMS card shows each spotted item and each next step once', () => {
+  const card = normalizeMessageResult(BANK_SMS);
+  assert.equal(card.status, 'complete');
+  assert.equal(card.primaryAction, 'Open your bank’s app, or call the number on your card.');
+  // The summary sentence restates the two flags — it must not appear as a third spotted line.
+  assert.deepEqual(card.spotted, ['Impersonation of Chase Bank', 'Creates a false sense of urgency']);
+  // The long last step restates the boxed action — it must not appear again.
+  assert.deepEqual(card.nextSteps, ['Do not click the link in the message']);
+  assert.doesNotMatch(JSON.stringify(card), /%/);
+});
+
+test('dedupe: a summary sentence restating two flags in different words is dropped', () => {
+  const spotted = dedupePoints(
+    'This is a phishing scam attempting to trick you into giving up your bank account details by impersonating Chase Bank and creating a false sense of urgency',
+    ['Impersonation of Chase Bank.', 'Creates a false sense of urgency.'],
+  );
+  assert.deepEqual(spotted, ['Impersonation of Chase Bank', 'Creates a false sense of urgency']);
+});
+
+test('dedupe: a summary sentence with a fact the flags do not have is kept', () => {
+  const spotted = dedupePoints(
+    'The sender address is support@chase-secure-verify.top, which is not the bank’s domain.',
+    ['Impersonation of Chase Bank.'],
+  );
+  assert.ok(spotted.some((line) => line.includes('support@chase-secure-verify.top')));
+});
+
+test('next steps: a distinct step that shares generic words with the primary action is kept', () => {
+  const card = normalizeMessageResult({
+    verdict: 'Scam',
+    scamType: 'Employment scam / Impersonation scam',
+    summary: 'Fake job offer.',
+    redFlags: ['Impersonation of a well-known company (Amazon).'],
+    nextSteps: ['Report the message to Amazon through its official site.'],
+  });
+  assert.equal(card.status, 'complete');
+  assert.ok(card.nextSteps.some((step) => step.includes('Report the message')));
+});
+
+test('disclaimer: "guidance, not a guarantee" is a card footer, never an unverified item', () => {
+  const source = readFileSync(new URL('../src/components/scamcheck/ScamChecker.tsx', import.meta.url), 'utf8');
+  const verdictStart = source.indexOf('function MessageVerdict');
+  const verdictEnd = source.indexOf('function IncompleteCheck');
+  assert.ok(verdictStart > 0 && verdictEnd > verdictStart);
+  const verdictBody = source.slice(verdictStart, verdictEnd);
+  assert.doesNotMatch(verdictBody, /guidance, not a guarantee/);
+  assert.doesNotMatch(verdictBody, /check-fine/);
+  const flat = source.replace(/\s+/g, ' ');
+  assert.match(flat, /Check another message <\/button> <p className="check-fine">ScamCheck gives guidance, not a guarantee\.<\/p>/);
+  assert.match(flat, /Check another statement <\/button> <p className="check-fine">This is guidance, not a guarantee\.<\/p>/);
 });
 
 test('statement result: flagged charges get a bank action; a clean statement gets no action; malformed is incomplete', () => {

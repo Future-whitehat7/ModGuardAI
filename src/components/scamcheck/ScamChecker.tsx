@@ -341,6 +341,7 @@ function MessageCheck() {
             <button type="button" className="check-secondary check-again" onClick={reset}>
               Check another message
             </button>
+            <p className="check-fine">ScamCheck gives guidance, not a guarantee.</p>
           </div>
         )}
       </section>
@@ -395,7 +396,6 @@ function MessageVerdict({ result }: { result: MessageCard }) {
           <li key={line}>{line}</li>
         ))}
       </ul>
-      <p className="check-fine">ScamCheck gives guidance, not a guarantee.</p>
     </div>
   );
 }
@@ -594,11 +594,11 @@ function StatementCheck() {
                   <li key={line}>{line}</li>
                 ))}
               </ul>
-              <p className="check-fine">This is guidance, not a guarantee. Only your bank can confirm fraud.</p>
             </div>
             <button type="button" className="check-secondary check-again" onClick={reset}>
               Check another statement
             </button>
+            <p className="check-fine">This is guidance, not a guarantee.</p>
           </div>
         )}
       </section>
