@@ -35,8 +35,8 @@ function App() {
           <Route path="/give-back" element={<GiveBack />} />
           <Route path="/community" element={<Community />} />
           <Route path="/defence-drill" element={<DefenceDrill />} />
-          <Route path="/verify" element={<VerifyBadge />} />
-          <Route path="/verify/:id" element={<VerifyBadge />} />
+          <Route path="/badge" element={<VerifyBadge />} />
+          <Route path="/badge/:id" element={<VerifyBadge />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Route>
       </Routes>

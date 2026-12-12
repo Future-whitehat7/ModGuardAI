@@ -20,7 +20,7 @@ export function VerifyBadge() {
       setDetail(null);
       return;
     }
-    const url = `${window.location.origin}/verify?c=${encodeURIComponent(token)}`;
+    const url = `${window.location.origin}/badge?c=${encodeURIComponent(token)}`;
     setVerifyUrl(url);
     setState('checking');
     void verifyBadgeToken(token).then((result) => {
@@ -42,7 +42,7 @@ export function VerifyBadge() {
 
   return (
     <article className="page-wrap certificate-page mx-auto w-full max-w-5xl px-4 sm:px-6">
-      <h1 className="certificate-page-title">Verify</h1>
+      <h1 className="certificate-page-title">Verify a badge</h1>
       {state === 'checking' ? <p>Checking the signature.</p> : null}
       {state === 'empty' ? (
         <Certificate empty id="verify-empty">
