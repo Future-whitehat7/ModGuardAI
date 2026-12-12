@@ -19,7 +19,7 @@ export function SocialBuzz({ posts }: { posts: BuzzPost[] }) {
   if (!posts.length) return null;
   return (
     <div>
-      <p className="daily-note">Public posts from the platform named on each card. These are not ModGuard testimonials.</p>
+      <p className="daily-note">Not ModGuard testimonials.</p>
       <SwipeDeck
         items={posts}
         label="What people are saying"

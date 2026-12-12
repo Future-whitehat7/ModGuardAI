@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { excerpt, fromBluesky, fromHackerNews, fromReddit, fromX, keepBuzz } from '../netlify/functions/lib/buzz.mjs';
 import { keepPublicPost } from '../src/lib/buzzQuality.ts';
-import { cleanText, dailyCategory, freshness, isDailyRelevant, isPublishable, rankDaily, sponsoredCard, strongStats } from '../src/lib/daily.ts';
+import { cleanText, dailyCategory, feedProgress, freshness, isDailyRelevant, isPublishable, pageFeed, rankDaily, sponsoredCard, strongStats } from '../src/lib/daily.ts';
 import { PROMPT_PRESETS, buildAdvancedPrompt, buildPrompt } from '../src/lib/prompts.ts';
 
 test('daily categories follow the headline, and an unrelated title stays unlabeled', () => {
@@ -134,4 +134,29 @@ test('advanced prompt presets resolve to named starting points', () => {
   for (const preset of PROMPT_PRESETS) {
     assert.doesNotThrow(() => buildAdvancedPrompt({ ...preset.input, context: '' }));
   }
+});
+
+test('daily feed paging shows a first chunk, then more, then a clear end', () => {
+  const first = pageFeed(18, 5);
+  assert.equal(first.count, 5);
+  assert.equal(first.hasMore, true);
+  assert.equal(first.remaining, 13);
+  assert.equal(first.nextShown, 10);
+  assert.equal(first.isDone, false);
+  const last = pageFeed(18, 20);
+  assert.equal(last.count, 18);
+  assert.equal(last.hasMore, false);
+  assert.equal(last.isDone, true);
+  assert.equal(last.nextShown, 18);
+  const empty = pageFeed(0, 5);
+  assert.equal(empty.count, 0);
+  assert.equal(empty.isDone, false);
+  const short = pageFeed(3, 5);
+  assert.equal(short.count, 3);
+  assert.equal(short.isDone, true);
+});
+
+test('daily feed progress names the shown count and the total', () => {
+  assert.equal(feedProgress(5, 18), 'Showing 5 of 18');
+  assert.equal(feedProgress(18, 18), 'Showing 18 of 18');
 });

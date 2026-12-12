@@ -26,6 +26,8 @@ const empty = {
 export function PromptGenerator() {
   const [input, setInput] = useState(empty);
   const [copied, setCopied] = useState(false);
+  const [advancedOpen, setAdvancedOpen] = useState(false);
+  const [previewOpen, setPreviewOpen] = useState(false);
   const prompt = buildAdvancedPrompt(input);
 
   const set = (patch: Partial<typeof empty>) => {
@@ -75,31 +77,38 @@ export function PromptGenerator() {
             ))}
           </select>
         </label>
-        <label htmlFor="prompt-depth">
-          Depth
-          <select id="prompt-depth" value={input.depth} onChange={(event) => set({ depth: event.target.value as PromptDepthId })}>
-            {PROMPT_DEPTHS.map((item) => (
-              <option key={item.id} value={item.id}>{item.label}</option>
-            ))}
-          </select>
-        </label>
-        <label htmlFor="prompt-format">
-          Output format
-          <select id="prompt-format" value={input.format} onChange={(event) => set({ format: event.target.value })}>
-            {PROMPT_FORMATS.map((format) => (
-              <option key={format} value={format}>{format}</option>
-            ))}
-          </select>
-        </label>
-        <label htmlFor="prompt-tone">
-          Tone
-          <select id="prompt-tone" value={input.tone} onChange={(event) => set({ tone: event.target.value })}>
-            {PROMPT_TONES.map((tone) => (
-              <option key={tone} value={tone}>{tone}</option>
-            ))}
-          </select>
-        </label>
       </div>
+      <button type="button" className="daily-disclosure" aria-expanded={advancedOpen} aria-controls="prompt-advanced" onClick={() => setAdvancedOpen((value) => !value)}>
+        {advancedOpen ? 'Hide more options' : 'More options: depth, format, tone'}
+      </button>
+      {advancedOpen ? (
+        <div id="prompt-advanced" className="prompt-fields">
+          <label htmlFor="prompt-depth">
+            Depth
+            <select id="prompt-depth" value={input.depth} onChange={(event) => set({ depth: event.target.value as PromptDepthId })}>
+              {PROMPT_DEPTHS.map((item) => (
+                <option key={item.id} value={item.id}>{item.label}</option>
+              ))}
+            </select>
+          </label>
+          <label htmlFor="prompt-format">
+            Output format
+            <select id="prompt-format" value={input.format} onChange={(event) => set({ format: event.target.value })}>
+              {PROMPT_FORMATS.map((format) => (
+                <option key={format} value={format}>{format}</option>
+              ))}
+            </select>
+          </label>
+          <label htmlFor="prompt-tone">
+            Tone
+            <select id="prompt-tone" value={input.tone} onChange={(event) => set({ tone: event.target.value })}>
+              {PROMPT_TONES.map((tone) => (
+                <option key={tone} value={tone}>{tone}</option>
+              ))}
+            </select>
+          </label>
+        </div>
+      ) : null}
       <label htmlFor="prompt-context">
         Context
         <textarea
@@ -113,12 +122,17 @@ export function PromptGenerator() {
       <p className="prompt-count" aria-live="polite">
         {input.context.length.toLocaleString('en-US')} / {CONTEXT_LIMIT.toLocaleString('en-US')} characters. Never paste passwords, keys, or private customer data.
       </p>
-      <div className="prompt-output" aria-live="polite">
-        <pre>{prompt}</pre>
-      </div>
+      <button type="button" className="daily-disclosure" aria-expanded={previewOpen} aria-controls="prompt-preview" onClick={() => setPreviewOpen((value) => !value)}>
+        {previewOpen ? 'Hide it' : 'See it'}
+      </button>
+      {previewOpen ? (
+        <div id="prompt-preview" className="prompt-output" aria-live="polite">
+          <pre>{prompt}</pre>
+        </div>
+      ) : null}
       <div className="prompt-actions">
         <button type="button" className="check-go" onClick={() => void copy()}>
-          {copied ? 'Copied' : 'Copy prompt'}
+          {copied ? 'Copied' : 'Copy'}
         </button>
         <button
           type="button"
@@ -131,7 +145,8 @@ export function PromptGenerator() {
           Reset
         </button>
       </div>
-      <p className="prompt-note">A prompt is a starting point, not a guarantee. Check the answer against a source you trust before you act on it.</p>
+      {copied ? <p className="prompt-done" role="status">Done — paste it into the assistant you already use.</p> : null}
+      <p className="prompt-note">A prompt is a starting point, not a guarantee. Check the answer against a source you trust.</p>
     </div>
   );
 }

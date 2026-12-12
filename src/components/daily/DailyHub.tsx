@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { adSlots } from '../../config/adSlots';
-import { DAILY_CATEGORIES, dailyCategory, freshness, sponsoredCard, type DailyCategory, type DailyItem } from '../../lib/daily';
+import { DAILY_CATEGORIES, DAILY_PAGE_SIZE, dailyCategory, feedProgress, freshness, pageFeed, sponsoredCard, type DailyCategory, type DailyItem } from '../../lib/daily';
 import { SwipeDeck } from './SwipeDeck';
 import type { DailyStat } from './useDailyFeed';
 
@@ -10,6 +10,15 @@ type Filter = 'All' | DailyCategory;
 function monogram(source: string) {
   const parts = source.split(/[^A-Za-z0-9]+/).filter(Boolean);
   return `${parts[0]?.[0] ?? 'M'}${parts[1]?.[0] ?? ''}`.toUpperCase();
+}
+
+/** List-row visual: the story's own image, or a source monogram when it has none. */
+function ListThumb({ item }: { item: DailyItem }) {
+  const [imageFailed, setImageFailed] = useState(false);
+  if (item.image && !imageFailed) {
+    return <img className="daily-list-thumb" src={item.image} alt="" onError={() => setImageFailed(true)} />;
+  }
+  return <span className="daily-list-thumb daily-list-tile" aria-hidden="true">{monogram(item.source)}</span>;
 }
 
 function StoryCard({ item }: { item: DailyItem }) {
@@ -55,8 +64,18 @@ export function DailyHub({
   showList: boolean;
 }) {
   const [filter, setFilter] = useState<Filter>('All');
-  const visible = useMemo(() => items.filter((item) => matches(item, filter)).slice(0, showList ? items.length : 12), [filter, items, showList]);
+  const [shown, setShown] = useState(DAILY_PAGE_SIZE);
+  const [fullOpen, setFullOpen] = useState(false);
+  const filtered = useMemo(() => items.filter((item) => matches(item, filter)), [filter, items]);
+  const visible = showList ? filtered : filtered.slice(0, 12);
+  const page = pageFeed(visible.length, shown);
+  const shownItems = visible.slice(0, page.count);
   const sponsor = sponsoredCard(adSlots['home-between'].sponsor);
+
+  const pickFilter = (category: Filter) => {
+    setFilter(category);
+    setShown(DAILY_PAGE_SIZE);
+  };
 
   return (
     <div>
@@ -68,7 +87,7 @@ export function DailyHub({
             role="tab"
             aria-selected={filter === category}
             className={filter === category ? 'on' : ''}
-            onClick={() => setFilter(category)}
+            onClick={() => pickFilter(category)}
           >
             {category}
           </button>
@@ -89,36 +108,73 @@ export function DailyHub({
         </ul>
       ) : null}
       {visible.length === 0 ? (
-        <p className="daily-note">No public items in this category right now.</p>
-      ) : (
-        <SwipeDeck
-          items={sponsor ? [{ kind: 'sponsor' as const, sponsor }, ...visible.map((item) => ({ kind: 'news' as const, item }))] : visible.map((item) => ({ kind: 'news' as const, item }))}
-          label="ModGuard Daily stories"
-          getKey={(entry) => (entry.kind === 'sponsor' ? 'sponsor' : entry.item.url)}
-          render={(entry) => (entry.kind === 'sponsor' ? (
-            <article className="daily-story daily-sponsored">
-              <p className="daily-kicker">Sponsored</p>
-              <h3><a href={entry.sponsor.href}>{entry.sponsor.name}</a></h3>
-              <p>{entry.sponsor.message}</p>
-            </article>
+        <p className="daily-note">Nothing in this category right now.</p>
+      ) : showList ? (
+        <>
+          <ul className="daily-list">
+            {shownItems.map((item) => (
+              <li key={item.url}>
+                <a href={item.url}>
+                  <ListThumb item={item} />
+                  <span className="daily-list-text">
+                    <span>{item.source}{item.date ? ` · ${item.date}` : ''}</span>
+                    {item.title}
+                  </span>
+                </a>
+              </li>
+            ))}
+          </ul>
+          <p className="daily-progress" aria-live="polite">{feedProgress(page.count, page.total)}</p>
+          {page.hasMore ? (
+            <button type="button" className="daily-show-more" onClick={() => setShown(page.nextShown)}>
+              Show {Math.min(DAILY_PAGE_SIZE, page.remaining)} more
+            </button>
           ) : (
-            <StoryCard item={entry.item} />
-          ))}
-        />
+            <p className="daily-end">Nothing more for now.</p>
+          )}
+          <div className="daily-full">
+            <button type="button" className="daily-disclosure" aria-expanded={fullOpen} aria-controls="daily-full-stories" onClick={() => setFullOpen((value) => !value)}>
+              {fullOpen ? 'Hide full stories' : `Full stories with summaries (${visible.length})`}
+            </button>
+            {fullOpen ? (
+              <div id="daily-full-stories">
+                <SwipeDeck
+                  items={sponsor ? [{ kind: 'sponsor' as const, sponsor }, ...visible.map((item) => ({ kind: 'news' as const, item }))] : visible.map((item) => ({ kind: 'news' as const, item }))}
+                  label="ModGuard Daily stories"
+                  getKey={(entry) => (entry.kind === 'sponsor' ? 'sponsor' : entry.item.url)}
+                  render={(entry) => (entry.kind === 'sponsor' ? (
+                    <article className="daily-story daily-sponsored">
+                      <p className="daily-kicker">Sponsored</p>
+                      <h3><a href={entry.sponsor.href}>{entry.sponsor.name}</a></h3>
+                      <p>{entry.sponsor.message}</p>
+                    </article>
+                  ) : (
+                    <StoryCard item={entry.item} />
+                  ))}
+                />
+              </div>
+            ) : null}
+          </div>
+        </>
+      ) : (
+        <>
+          <SwipeDeck
+            items={sponsor ? [{ kind: 'sponsor' as const, sponsor }, ...visible.map((item) => ({ kind: 'news' as const, item }))] : visible.map((item) => ({ kind: 'news' as const, item }))}
+            label="ModGuard Daily stories"
+            getKey={(entry) => (entry.kind === 'sponsor' ? 'sponsor' : entry.item.url)}
+            render={(entry) => (entry.kind === 'sponsor' ? (
+              <article className="daily-story daily-sponsored">
+                <p className="daily-kicker">Sponsored</p>
+                <h3><a href={entry.sponsor.href}>{entry.sponsor.name}</a></h3>
+                <p>{entry.sponsor.message}</p>
+              </article>
+            ) : (
+              <StoryCard item={entry.item} />
+            ))}
+          />
+          <Link className="offer-link" to="/daily">Open ModGuard Daily</Link>
+        </>
       )}
-      {showList && visible.length > 0 ? (
-        <ul className="daily-list">
-          {visible.map((item) => (
-            <li key={item.url}>
-              <a href={item.url}>
-                <span>{item.source}{item.date ? ` · ${item.date}` : ''}</span>
-                {item.title}
-              </a>
-            </li>
-          ))}
-        </ul>
-      ) : null}
-      {!showList ? <Link className="offer-link" to="/daily">Open ModGuard Daily</Link> : null}
     </div>
   );
 }
