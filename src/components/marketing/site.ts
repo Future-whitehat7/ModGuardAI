@@ -96,7 +96,7 @@ export function metaForPath(pathname: string): RouteMeta {
     return {
       title: 'Community | ModGuard AI',
       description:
-        'The ModGuard community: a doorway task, partnerships, and sponsorship inquiries. Sponsorship pricing is on request.',
+        'The ModGuard community: practice the checks, use the free tools, and contribute work the team can review.',
     };
   }
   if (path === '/sponsor') {

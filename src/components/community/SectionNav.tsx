@@ -8,15 +8,10 @@ const links = [
   { href: '#prompts', label: 'Prompts' },
   { href: '#resources', label: 'Resources' },
   { href: '#showcase', label: 'Builds' },
-  { href: '#sprints', label: 'Sprints' },
   { href: '#mission', label: 'Mission' },
   { href: '#campus', label: 'Chapters' },
-  { href: '#rewards', label: 'Rewards' },
-  { href: '#career', label: 'Career' },
   { href: '#readiness', label: 'Readiness' },
-  { href: '#sponsor-community', label: 'Sponsorship' },
-  { href: '#partnerships', label: 'Partnerships' },
-  { href: '#next', label: 'Next' },
+  { href: '#next', label: 'Join the list' },
 ];
 
 export function SectionNav() {
