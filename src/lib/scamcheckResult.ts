@@ -13,9 +13,14 @@
  * - An inconclusive or malformed response never becomes "safe". It becomes
  *   the incomplete state: "We couldn't complete this check."
  * - The same point never appears twice: the summary and the flags are
- *   collapsed into one short list, one idea per line. A summary sentence
- *   that restates the flags in different words is dropped, and a backend
- *   step that repeats the primary action is dropped too.
+ *   collapsed into one short list, one idea per line. A summary sentence is
+ *   kept only when it adds a concrete new fact — a domain/URL, phone number,
+ *   money amount, brand/name, or date the flags don't name — or is
+ *   substantially non-overlapping with the flags; otherwise it is dropped.
+ *   The rule is structural, not a list of phrasings: the old word-overlap
+ *   heuristic failed twice on live data because the backend rewords its
+ *   flags. A backend step that repeats the primary action is dropped too,
+ *   unless it asks for a distinct outcome (a new card, a dispute, a freeze).
  * - Suspicious URLs are plain text. Nothing in a card is a link, and no
  *   card can open a link, send a report, or contact anyone.
  * - A listed link is named generically — "On a phishing blocklist." — never
@@ -203,18 +208,10 @@ function samePoint(left: string, right: string): boolean {
   return jaccard(contentWords(left), contentWords(right)) >= 0.5;
 }
 
-/**
- * A summary sentence that restates the flags adds nothing — the flags already
- * say it, in the user's own spotted list. Dropped when at least half of its
- * content words already appear in the flag list (stem-aware, so
- * "impersonating Chase Bank and creating a false sense of urgency" is caught
- * by flags saying "Impersonation of Chase Bank" and "Creates a false sense
- * of urgency"). A sentence with a genuinely new fact stays: its words are
- * mostly not in the flags.
- */
-function restatesFlags(sentence: string, flagWords: Set<string>): boolean {
+/** Share of a sentence's content words that already appear in the flags (stem-aware). */
+function coverageOf(sentence: string, flagWords: Set<string>): number {
   const words = [...contentWords(sentence)];
-  if (words.length === 0) return false;
+  if (words.length === 0) return 0;
   let covered = 0;
   for (const word of words) {
     for (const flagWord of flagWords) {
@@ -224,7 +221,137 @@ function restatesFlags(sentence: string, flagWords: Set<string>): boolean {
       }
     }
   }
-  return covered / words.length >= 0.5;
+  return covered / words.length;
+}
+
+/**
+ * Restatement threshold. The old 0.5 let reworded restatements through: the
+ * live Bank SMS summary scored 4/14 (0.29) against the live flags with a
+ * plain prefix match, and 5/14 (0.36) with stemming — a restatement that
+ * still says nothing new. 0.3 drops that class while keeping genuinely
+ * non-overlapping sentences.
+ */
+const RESTATEMENT_COVERAGE = 0.3;
+
+/** Generic words that can appear in a capitalized run without making it a
+ *  new name — "Chase Bank" is not new when the flags already say "bank
+ *  (Chase)". A run counts as a new name only when it has a non-generic
+ *  word the flags don't already contain. */
+const GENERIC_NAME_WORDS = new Set([
+  'bank', 'account', 'company', 'team', 'support', 'service', 'services',
+  'group', 'department', 'security', 'fraud', 'message', 'email', 'website',
+  'site', 'link', 'card', 'phone', 'number', 'payment', 'money', 'person',
+  'people', 'user', 'customer', 'member', 'agent', 'representative', 'officer',
+  'staff', 'center', 'centre', 'help', 'desk',
+]);
+
+const CAPITAL_STOPWORDS = new Set([
+  'the', 'this', 'that', 'these', 'those', 'a', 'an', 'and', 'but', 'or',
+  'if', 'when', 'after', 'before', 'it', 'its', 'he', 'she', 'we', 'you',
+  'they', 'his', 'her', 'their', 'our', 'your', 'my', 'is', 'are', 'was',
+  'were', 'be', 'has', 'have', 'do', 'does', 'did', 'can', 'could', 'will',
+  'would', 'should', 'may', 'might', 'not', 'no', 'one', 'in', 'on', 'at',
+  'to', 'of', 'for', 'from', 'with', 'by', 'as', 'so', 'than', 'then',
+]);
+
+/**
+ * A concrete token is a specific, checkable fact: a domain/URL, a phone
+ * number, a money amount, a brand/name, or a date. Returns true when the
+ * sentence carries at least one that does not appear in the flags. This is
+ * a shape check, not a phrasing list — it is what lets a sentence survive
+ * the coverage rule below.
+ */
+function hasNewConcreteToken(sentence: string, flagText: string, flagWords: Set<string>): boolean {
+  const flagNorm = normalizeText(flagText);
+  const flagDigitRuns = flagText.match(/\d+/g) ?? [];
+
+  // Domains / URLs / email addresses. Compare the bare domain, so
+  // "support@chase-secure-verify.top" counts as new only when the domain
+  // itself is absent from the flags.
+  const domains = new Set<string>();
+  for (const match of sentence.matchAll(/[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}/gi)) {
+    domains.add(match[0].toLowerCase().split('@')[1]);
+  }
+  for (const match of sentence.matchAll(/(?:https?:\/\/)?(?:www\.)?([a-z0-9-]+(?:\.[a-z0-9-]+)*\.[a-z]{2,})(?:\/[^\s]*)?/gi)) {
+    domains.add(match[1].toLowerCase());
+  }
+  for (const domain of domains) {
+    if (!flagNorm.includes(normalizeText(domain))) return true;
+  }
+
+  // Phone numbers: seven or more digits, separators allowed.
+  for (const match of sentence.matchAll(/\+?\d[\d\s().-]{5,}\d/g)) {
+    const digits = match[0].replace(/\D/g, '');
+    if (digits.length >= 7 && !flagDigitRuns.some((run) => run.includes(digits) || digits.includes(run))) return true;
+  }
+
+  // Money: $1,234.56, £50, €100, "200 dollars".
+  for (const match of sentence.matchAll(/[$£€]\s?[\d,]+(?:\.\d{1,2})?/g)) {
+    const amount = match[0].toLowerCase().replace(/[\s,]/g, '');
+    if (!flagText.toLowerCase().replace(/[\s,]/g, '').includes(amount)) return true;
+  }
+  for (const match of sentence.matchAll(/\b\d[\d,]*\s?(?:dollars|usd|gbp|eur|pounds|naira)\b/gi)) {
+    if (!flagNorm.includes(normalizeText(match[0]))) return true;
+  }
+
+  // Dates: 2026-12-12, 10/08, 12 Dec 2026, October 8.
+  for (const match of sentence.matchAll(/\b\d{4}-\d{2}-\d{2}\b|\b\d{1,2}\/\d{1,2}(?:\/\d{2,4})?\b|\b\d{1,2}\s+(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\s+\d{2,4}\b|\b(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\s+\d{1,2}(?:,?\s+\d{2,4})?\b/gi)) {
+    if (!flagNorm.includes(normalizeText(match[0]))) return true;
+  }
+
+  // Brand / proper names: runs of capitalized words. A run at the start of
+  // the sentence counts only when it is at least two words — a single
+  // capitalized word there is positional, not a name.
+  const tokens = sentence
+    .split(/\s+/)
+    .map((token) => token.replace(/^[^a-zA-Z0-9]+|[^a-zA-Z0-9]+$/g, '').replace(/'s$/i, ''));
+  const isCapitalized = (token: string): boolean =>
+    token.length >= 2 && !CAPITAL_STOPWORDS.has(token.toLowerCase())
+    && (/^[A-Z][a-z]+$/.test(token) || /^[A-Z]{2,}$/.test(token));
+  const runs: { words: string[]; startsSentence: boolean }[] = [];
+  let run: string[] = [];
+  let runStart = -1;
+  tokens.forEach((token, index) => {
+    if (isCapitalized(token)) {
+      if (run.length === 0) runStart = index;
+      run.push(token);
+    } else if (run.length > 0) {
+      runs.push({ words: run, startsSentence: runStart === 0 });
+      run = [];
+    }
+  });
+  if (run.length > 0) runs.push({ words: run, startsSentence: runStart === 0 });
+  for (const entry of runs) {
+    if (entry.startsSentence && entry.words.length < 2) continue;
+    const content = entry.words
+      .map((word) => word.toLowerCase())
+      .filter((word) => !GENERIC_NAME_WORDS.has(word) && !STOPWORDS.has(word));
+    if (content.length === 0) continue;
+    const isNew = content.some(
+      (word) => ![...flagWords].some((flagWord) => wordsMatch(word, flagWord)),
+    );
+    if (isNew) return true;
+  }
+  return false;
+}
+
+/**
+ * Structural restatement check. A summary sentence is dropped when it adds
+ * nothing the flags don't already say: its word-coverage against the flags
+ * is at least RESTATEMENT_COVERAGE and it carries no concrete new fact.
+ * A sentence is KEPT when it names something concrete the flags don't — a
+ * domain/URL, phone number, money amount, brand/name, or date — or when its
+ * coverage is below the threshold (substantially non-overlapping).
+ *
+ * Honest residual: a restatement paraphrased in entirely different words
+ * (coverage near zero, no concrete token) still survives — the display
+ * layer cannot tell a paraphrase from new information. The complete fix is
+ * a structured backend response / the deterministic engine, not more
+ * display-layer repair.
+ */
+function restatesFlags(sentence: string, flagWords: Set<string>, flagText: string): boolean {
+  if (coverageOf(sentence, flagWords) < RESTATEMENT_COVERAGE) return false;
+  return !hasNewConcreteToken(sentence, flagText, flagWords);
 }
 
 /**
@@ -243,9 +370,10 @@ export function dedupePoints(summary: string, flags: string[]): string[] {
   for (const flag of flags) add(flag);
   const flagWords = new Set<string>();
   for (const line of kept) for (const word of contentWords(line)) flagWords.add(word);
+  const flagText = kept.join(' ');
   for (const sentence of splitSentences(summary)) {
     if (restatesVerdict(sentence)) continue;
-    if (restatesFlags(sentence, flagWords)) continue;
+    if (restatesFlags(sentence, flagWords, flagText)) continue;
     add(sentence);
   }
   return kept.slice(0, 5);
@@ -256,17 +384,35 @@ const CONTACT_WORDS = new Set([
   'number', 'card', 'phone', 'call', 'contact', 'app', 'website', 'site', 'email', 'bank', 'account',
 ]);
 
+/** Words that name a distinct outcome of contacting the bank — a new card, a
+ *  dispute, a freeze — rather than the contact itself. A step naming one is
+ *  a different action from "call your bank", even when it shares the channel
+ *  words ("bank", "card"). */
+const DISTINCT_OBJECTS = new Set([
+  'new', 'replacement', 'replace', 'reissue', 'dispute', 'freeze', 'frozen',
+  'unfreeze', 'cancel', 'cancelled', 'block', 'blocked', 'report', 'refund',
+  'chargeback', 'limit', 'pin', 'password', 'close', 'closed', 'suspend',
+  'suspended', 'activate', 'deactivate', 'lost', 'stolen',
+]);
+
 /**
  * A step that tells the user to do what the boxed primary action already
  * tells them — same contact channel, reworded ("contact Chase directly using
  * the official phone number on the back of your card" vs "call the number on
  * your card"). Dropped only when at least two shared words name the channel,
  * so a distinct step that merely shares generic words ("Report the message
- * to Amazon through its official site") is kept.
+ * to Amazon through its official site") is kept. A step that asks for a
+ * distinct outcome ("Ask your bank to issue a new card") is kept too — it
+ * is a different action, not the same contact reworded.
  */
 function sameActionAsPrimary(step: string, primaryAction: string): boolean {
   const primaryWords = contentWords(primaryAction);
   const stepWords = contentWords(step);
+  for (const word of stepWords) {
+    for (const object of DISTINCT_OBJECTS) {
+      if (wordsMatch(word, object)) return false;
+    }
+  }
   let shared = 0;
   let sharedContact = 0;
   for (const word of stepWords) {

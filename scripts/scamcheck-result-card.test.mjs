@@ -310,6 +310,81 @@ test('dedupe: a summary sentence with a fact the flags do not have is kept', () 
   assert.ok(spotted.some((line) => line.includes('support@chase-secure-verify.top')));
 });
 
+test('dedupe: the second live wording — "This message is a phishing scam attempting to steal …" — drops against the four live flags', () => {
+  // Observed in the 00:02 re-check: the backend reworded the summary between runs.
+  // restatesVerdict catches the "This message is a … phishing" opening, and the
+  // structural rule is the backstop: coverage 5/14 (0.36) is above the 0.3
+  // threshold and the sentence carries no concrete token the flags lack.
+  const spotted = dedupePoints(
+    'This message is a phishing scam attempting to steal your bank account details by impersonating Chase Bank and creating a false sense of urgency',
+    BANK_SMS_LIVE.redFlags,
+  );
+  assert.deepEqual(spotted, [
+    'Impersonation of a bank (Chase)',
+    'Urgent and threatening language ("temporarily locked", "unusual activity", "24 hours", "permanent suspension")',
+    'Request to click a link to "verify identity"',
+    'Suspicious domain name (`.top` TLD, multiple hyphens, attempts to mimic brand)',
+  ]);
+});
+
+test('dedupe: a low-coverage abstract restatement with no new concrete token is dropped', () => {
+  // Coverage 2/6 (0.33) — below the old 0.5 threshold, so the old rule kept
+  // it; above the new 0.3 threshold, so the structural rule drops it. It
+  // matches no verdict pattern and names no domain, phone, amount, brand,
+  // or date the flags lack. This is the class the old rule could never catch.
+  const spotted = dedupePoints(
+    'The note threatens to lock your account if you do not act quickly.',
+    BANK_SMS_LIVE.redFlags,
+  );
+  assert.deepEqual(spotted, [
+    'Impersonation of a bank (Chase)',
+    'Urgent and threatening language ("temporarily locked", "unusual activity", "24 hours", "permanent suspension")',
+    'Request to click a link to "verify identity"',
+    'Suspicious domain name (`.top` TLD, multiple hyphens, attempts to mimic brand)',
+  ]);
+});
+
+test('dedupe: a sentence at the coverage boundary is kept when it names a new money amount', () => {
+  // Coverage 3/10 (0.30) — at the threshold — but "$500" is a concrete fact
+  // the flags don't have, so the sentence stays.
+  const spotted = dedupePoints(
+    'The message impersonates Chase Bank and asks for a $500 gift card to unlock the account.',
+    ['Impersonation of Chase Bank.'],
+  );
+  assert.deepEqual(spotted, [
+    'Impersonation of Chase Bank',
+    'The message impersonates Chase Bank and asks for a $500 gift card to unlock the account',
+  ]);
+});
+
+test('dedupe: a sentence at the coverage boundary is kept when it names a new brand', () => {
+  // Coverage 5/11 (0.45), but "Wells Fargo" is a brand the flags don't name.
+  // "Chase Bank" in the same sentence is not new — the flags already say it.
+  const spotted = dedupePoints(
+    'The message impersonates Chase Bank, claims Wells Fargo flagged the transfer, and creates urgency.',
+    ['Impersonation of Chase Bank.', 'Creates a false sense of urgency.'],
+  );
+  assert.deepEqual(spotted, [
+    'Impersonation of Chase Bank',
+    'Creates a false sense of urgency',
+    'The message impersonates Chase Bank, claims Wells Fargo flagged the transfer, and creates urgency',
+  ]);
+});
+
+test('dedupe: a sentence at the coverage boundary is kept when it names a new phone number', () => {
+  // Coverage 3/10 (0.30), but the phone number is a concrete fact the flags
+  // don't have. The number is shown as evidence from the user's own message,
+  // in plain text — never as an instruction to call it.
+  const spotted = dedupePoints(
+    'The message impersonates Chase Bank and tells you to call 555-014-7789 to verify.',
+    ['Impersonation of Chase Bank.'],
+  );
+  assert.deepEqual(spotted, [
+    'Impersonation of Chase Bank',
+    'The message impersonates Chase Bank and tells you to call 555-014-7789 to verify',
+  ]);
+});
+
 test('next steps: a distinct step that shares generic words with the primary action is kept', () => {
   const card = normalizeMessageResult({
     verdict: 'Scam',
@@ -320,6 +395,47 @@ test('next steps: a distinct step that shares generic words with the primary act
   });
   assert.equal(card.status, 'complete');
   assert.ok(card.nextSteps.some((step) => step.includes('Report the message')));
+});
+
+test('next steps: a step asking for a distinct outcome is kept even when it shares the bank/card channel words', () => {
+  // Documented over-drop, now fixed: "Ask your bank to issue a new card"
+  // used to drop because it shares "bank" + "card" with the boxed action.
+  // A new card (or a freeze) is a different action from "call your bank".
+  // Each step is checked in its own card: two near-identical steps in one
+  // card collapse against each other, which is correct dedupe, not the bug.
+  const newCard = normalizeMessageResult({
+    verdict: 'Scam',
+    scamType: 'Bank scam',
+    summary: 'Your account is locked.',
+    redFlags: ['Urgent account action.'],
+    nextSteps: ['Ask your bank to issue a new card', 'Do not click the link.'],
+  });
+  assert.equal(newCard.status, 'complete');
+  assert.ok(newCard.nextSteps.some((step) => step.includes('issue a new card')));
+  assert.ok(newCard.nextSteps.some((step) => step.includes('Do not click the link')));
+
+  const freeze = normalizeMessageResult({
+    verdict: 'Scam',
+    scamType: 'Bank scam',
+    summary: 'Your account is locked.',
+    redFlags: ['Urgent account action.'],
+    nextSteps: ['Ask your bank to freeze your card', 'Do not click the link.'],
+  });
+  assert.equal(freeze.status, 'complete');
+  assert.ok(freeze.nextSteps.some((step) => step.includes('freeze your card')));
+  assert.ok(freeze.nextSteps.some((step) => step.includes('Do not click the link')));
+});
+
+test('next steps: a step that only repeats the contact instruction, with no distinct outcome, is still dropped', () => {
+  const card = normalizeMessageResult({
+    verdict: 'Scam',
+    scamType: 'Bank scam',
+    summary: 'Your account is locked.',
+    redFlags: ['Urgent account action.'],
+    nextSteps: ['Contact your bank on the number on your card to check your account', 'Do not click the link.'],
+  });
+  assert.equal(card.status, 'complete');
+  assert.deepEqual(card.nextSteps, ['Do not click the link']);
 });
 
 test('disclaimer: "guidance, not a guarantee" is a card footer, never an unverified item', () => {

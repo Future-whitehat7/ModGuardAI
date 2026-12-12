@@ -74,6 +74,27 @@ this check." — never a verdict and never reassurance.
 
 ## Current run
 
+12 Dec 2026, PR #41 branch `scamcheck/dedupe-hardening`: `npm test` 114/114
+(83 baseline + 31 new card/gate tests), `npm run build` passes. All four
+checks pass. Summary dedupe is now structural, not phrasing-chasing: a
+summary sentence is kept only when it adds a concrete new fact — a
+domain/URL, phone number, money amount, brand/name, or date the flags don't
+name — or when its word-coverage against the flags is below 0.3; it is
+dropped when it matches a verdict restatement, or when coverage is 0.3 or
+above with no new concrete token. This closes the earlier known limitation
+for the observed class: a restatement scoring 0.3–0.5 coverage now drops
+even without a "This is a …" opening (the live Bank SMS sentence scored
+5/14 with stemming; the second live wording, "This message is a phishing
+scam attempting to steal …", is pinned against the four live flags, as is a
+low-coverage abstract restatement at 2/6). dedupeSteps was refined the same
+way: a step naming a distinct outcome (a new card, a dispute, a freeze) is
+kept even when it shares the bank/card channel words; a step that only
+repeats the contact instruction still drops. Honest residual: a restatement
+paraphrased in entirely different words (coverage near zero, no concrete
+token) can still survive — the only complete fix is a structured backend
+response / the deterministic engine (rebuild), not display-layer repair.
+Upstream retention remains UNRESOLVED (see check 2).
+
 12 Dec 2026, PR #40 branch `scamcheck/results-card`: `npm test` 107/107
 (83 baseline + 24 new card/gate tests), `npm run build` passes. All four
 checks pass. Threat intelligence section added: links moved out of "What we
