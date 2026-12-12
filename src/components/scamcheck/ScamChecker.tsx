@@ -18,7 +18,7 @@ type CheckStep = 'message' | 'statement';
 const MODES: { id: CheckMode; label: string }[] = [
   { id: 'text', label: 'Text' },
   { id: 'link', label: 'Link' },
-  { id: 'call', label: 'Call' },
+  { id: 'call', label: 'Call transcript' },
   { id: 'shot', label: 'Screenshot' },
 ];
 
@@ -55,7 +55,7 @@ const STATEMENT_SAMPLES: { label: string; text: string }[] = [
   },
 ];
 
-const MESSAGE_WAIT = ['Reading message…', 'Checking links against blocklists…', 'Writing your verdict…'];
+const MESSAGE_WAIT = ['Reading message…', 'Checking links…', 'Writing your verdict…'];
 const MESSAGE_LIMIT = 6000;
 const STATEMENT_LIMIT = 8000;
 
@@ -148,7 +148,7 @@ export function ScamChecker() {
           Message
         </button>
         <button type="button" role="tab" aria-selected={step === 'statement'} className={step === 'statement' ? 'on' : ''} onClick={() => setStep('statement')}>
-          Statement
+          Card statement
         </button>
       </div>
       {step === 'message' ? <MessageCheck /> : <StatementCheck />}
@@ -599,7 +599,7 @@ function StatementCheck() {
             <button type="button" className="check-secondary check-again" onClick={reset}>
               Check another statement
             </button>
-            <p className="check-fine">This is guidance, not a guarantee.</p>
+            <p className="check-fine">ScamCheck gives guidance, not a guarantee.</p>
           </div>
         )}
       </section>
