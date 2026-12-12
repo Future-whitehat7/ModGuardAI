@@ -15,11 +15,13 @@ import { ScamCheckTool } from './pages/ScamCheckTool';
 import { Sponsor } from './pages/Sponsor';
 import { MarketingShell } from './components/marketing/MarketingShell';
 import { RouteMeta } from './components/marketing/RouteMeta';
+import { ScrollToHash } from './components/marketing/ScrollToHash';
 
 function App() {
   return (
     <Router>
       <RouteMeta />
+      <ScrollToHash />
       <Routes>
         <Route element={<MarketingShell />}>
           <Route path="/" element={<LandingPage />} />
