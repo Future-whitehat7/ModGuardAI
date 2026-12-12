@@ -34,7 +34,7 @@ export const ImpersonationCheck = () => {
         </a>
       </div>
       <p className="mt-4 max-w-xl text-sm text-frost">
-        $199 one-time for creators with 100K to 1 million followers. This is not the Sponsors Growth tier at $199/month.
+        The $199 on this page is a one-time check for creators with 100K to 1 million followers. It is not the $199-a-month Sponsors Growth tier.
       </p>
       <ImageSlot image={brandImages.impersonation} />
 
@@ -51,7 +51,7 @@ export const ImpersonationCheck = () => {
           $499. Over 1 million followers, or public figures booked through a manager.
         </p>
         <p className="mt-4 text-sm text-frost">
-          The $199 price is one-time. It is not the Sponsors Growth tier at $199/month. The $499 option is not that monthly Elite price either.
+          The $199 price is one-time. The $499 option is not that monthly Elite price either.
         </p>
         <a className="btn-ghost mt-6 w-full" href="#intake">
           Start my check
@@ -136,12 +136,8 @@ export const ImpersonationCheck = () => {
           <div className="glass p-6">
             <dt className="eyebrow">Price</dt>
             <dd className="mt-3 text-ice">
-              $199 one-time for creators with 100K to 1 million followers. $499. Over 1 million followers, or public figures booked through a manager. The $199 one-time check is not the Sponsors Growth tier at $199/month.
+              $199 one-time for creators with 100K to 1 million followers. $499. Over 1 million followers, or public figures booked through a manager.
             </dd>
-          </div>
-          <div className="glass p-6">
-            <dt className="eyebrow">Turnaround</dt>
-            <dd className="mt-3 text-ice">After a verified payment. The email includes a private link if you close the tab.</dd>
           </div>
           <div className="glass p-6">
             <dt className="eyebrow">You receive</dt>

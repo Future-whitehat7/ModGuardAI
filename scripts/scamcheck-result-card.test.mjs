@@ -332,7 +332,7 @@ test('disclaimer: "guidance, not a guarantee" is a card footer, never an unverif
   assert.doesNotMatch(verdictBody, /check-fine/);
   const flat = source.replace(/\s+/g, ' ');
   assert.match(flat, /Check another message <\/button> <p className="check-fine">ScamCheck gives guidance, not a guarantee\.<\/p>/);
-  assert.match(flat, /Check another statement <\/button> <p className="check-fine">This is guidance, not a guarantee\.<\/p>/);
+  assert.match(flat, /Check another statement <\/button> <p className="check-fine">ScamCheck gives guidance, not a guarantee\.<\/p>/);
 });
 
 test('card styling: a suspicious URL wraps at "/" or "-" — never split mid-word', () => {

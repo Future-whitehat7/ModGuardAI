@@ -51,7 +51,7 @@ export const LandingPage = () => {
             </h1>
             <div className="hero-rule" aria-hidden="true" />
             <p className="hero-lede">
-              Check the message before you pay. Check the account before it asks as you.
+              Check the message before you pay. Check the account before it speaks as you.
             </p>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
               <Link className="btn-accent" to="/scamcheck">Check a message — free, no account</Link>
@@ -71,21 +71,21 @@ export const LandingPage = () => {
           <div className="section-rule" aria-hidden="true" />
           <div className="mt-8 grid gap-5 md:grid-cols-3">
             <article className="glass plate">
-              <p className="eyebrow">The product</p>
+              <p className="eyebrow">Verify payments</p>
               <h3 className="display mt-3 text-3xl text-ice">Verify</h3>
               <p className="mt-3 leading-relaxed text-frost">Supplier bank-detail changes are verified through a trusted channel before any payment moves. For businesses of 1–50 people.</p>
               <p className="tier-price">$99 / month</p>
               <a className="offer-link" href="#verify">See how Verify works</a>
             </article>
             <article className="glass plate">
-              <p className="eyebrow">The front door</p>
+              <p className="eyebrow">Check messages</p>
               <h3 className="display mt-3 text-3xl text-ice">ScamCheck</h3>
-              <p className="mt-3 leading-relaxed text-frost">A message, link or request checked in seconds, with an honest, evidence-based answer. No account, no noise.</p>
+              <p className="mt-3 leading-relaxed text-frost">A message, link or request, with an honest, evidence-based answer. No account, no noise.</p>
               <p className="tier-price">Free</p>
-              <Link className="offer-link" to="/scamcheck">Check a message — free, no account</Link>
+              <Link className="offer-link" to="/scamcheck">Check a message</Link>
             </article>
             <article className="glass plate">
-              <p className="eyebrow">The intelligence</p>
+              <p className="eyebrow">Read the reporting</p>
               <h3 className="display mt-3 text-3xl text-ice">Signal</h3>
               <p className="mt-3 leading-relaxed text-frost">Public cybersecurity and AI reporting. Every item links to its source.</p>
               <p className="tier-price">Free to read</p>
@@ -121,13 +121,13 @@ export const LandingPage = () => {
           <h2 id="scamcheck-title" className="display section-display mt-4 text-ice">A message checked in seconds.</h2>
           <div className="section-rule" aria-hidden="true" />
           <p className="mt-4 max-w-2xl text-lg leading-relaxed text-frost">
-            Paste a message, link, call, screenshot, or a card statement. The verdict shows here.
+            Paste a message, link, call, screenshot, or a card statement. The verdict shows on ScamCheck.
           </p>
           <div className="sample-card mt-8">
             <p className="sample-note">Sample result — example only, not a live check</p>
             <p className="sample-message">{BANK_SMS_SAMPLE}</p>
             <div className="sample-verdict">
-              <p className="sample-verdict-name">Suspicious</p>
+              <p className="sample-verdict-name">Scam</p>
               <ul className="sample-flags">
                 {sampleFlags.map((flag) => (
                   <li key={flag.label}>
@@ -135,18 +135,18 @@ export const LandingPage = () => {
                   </li>
                 ))}
               </ul>
-              <p className="sample-next">Do not reply, pay, or open the link. Review the check on ScamCheck before you act.</p>
+              <p className="sample-next">Do not reply, pay, or open the link. Run the check on ScamCheck before you act.</p>
             </div>
           </div>
           <div className="mt-8">
-            <Link className="btn-accent" to="/scamcheck">Check a message — free, no account</Link>
+            <Link className="btn-accent" to="/scamcheck">Run a free check</Link>
           </div>
         </div>
       </section>
 
       <section className="page-section" aria-labelledby="trust-title">
         <div className="mx-auto w-full max-w-6xl px-4 sm:px-6">
-          <p className="eyebrow">Why trust it?</p>
+          <p className="eyebrow">The scale of the problem</p>
           <h2 id="trust-title" className="display section-display mt-4 text-ice">The scale of the problem</h2>
           <div className="section-rule" aria-hidden="true" />
           <ul className="stat-row">
@@ -160,15 +160,6 @@ export const LandingPage = () => {
               </li>
             ))}
           </ul>
-          <p className="mt-8 max-w-3xl text-lg leading-relaxed text-frost">
-            The FBI&rsquo;s 6 April 2026 release of the 2025 IC3 report records{' '}
-            <a href={fbi}>nearly $21 billion in reported losses</a>
-            {' '}and{' '}
-            <a href={fbi}>22,364 artificial-intelligence complaints</a>
-            . The FTC&rsquo;s 19 October 2026 report to Congress says adults 60 and over reported{' '}
-            <a href={ftc}>about $3 billion in fraud losses for 2025</a>
-            .
-          </p>
         </div>
       </section>
 
@@ -181,14 +172,13 @@ export const LandingPage = () => {
             <article className="glass plate">
               <h3 className="display text-3xl text-ice">Verify</h3>
               <p className="tier-price">$99 / month</p>
-              <p className="mt-3 leading-relaxed text-frost">One plan, priced against a single stopped payment.</p>
               <a className="offer-link" href="#verify">See how Verify works</a>
             </article>
             <article className="glass plate">
               <h3 className="display text-3xl text-ice">ScamCheck</h3>
               <p className="tier-price">Free</p>
-              <p className="mt-3 leading-relaxed text-frost">A message, link or request checked in seconds, with an honest, evidence-based answer. No account, no noise.</p>
-              <Link className="offer-link" to="/scamcheck">Check a message — free, no account</Link>
+              <p className="mt-3 leading-relaxed text-frost">An honest, evidence-based answer for a message, link or request. No account, no noise.</p>
+              <Link className="offer-link" to="/scamcheck">Check a message — free</Link>
             </article>
             <article className="glass plate">
               <h3 className="display text-3xl text-ice">Impersonation Check</h3>
