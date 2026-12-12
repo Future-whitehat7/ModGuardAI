@@ -228,7 +228,7 @@ test('primary action: one concrete independent action, from the category', () =>
   assert.equal(primaryActionFor('Unknown', 'Something odd.'), GENERIC_ACTION);
 });
 
-test('links: a listed link says so; an unlisted link is never reassuring', () => {
+test('links: a listed link is named generically — never by source', () => {
   const card = normalizeMessageResult({
     verdict: 'Scam',
     scamType: 'Phishing',
@@ -236,12 +236,15 @@ test('links: a listed link says so; an unlisted link is never reassuring', () =>
     redFlags: ['Lookalike link.'],
     nextSteps: [],
     links: [
+      // The backend still reports a source, but the card must not surface it:
+      // the live sources are the paused OpenPhish/Phishing Army feeds.
       { url: 'evil.example', listed: true, source: 'Phishing Army' },
       { url: 'icloud.com', listed: false },
     ],
   });
   assert.equal(card.status, 'complete');
-  assert.equal(card.links[0].note, 'On Phishing Army');
+  assert.equal(card.links[0].note, 'On a phishing blocklist.');
+  assert.doesNotMatch(JSON.stringify(card), /Phishing Army|OpenPhish/i);
   assert.match(card.links[1].note, /does not make it safe/);
 });
 
@@ -338,6 +341,45 @@ test('card styling: a suspicious URL wraps at "/" or "-" — never split mid-wor
   assert.ok(rule, 'check-result code rule found');
   assert.doesNotMatch(rule[0], /word-break:\s*break-all/);
   assert.match(rule[0], /overflow-wrap:\s*break-word/);
+});
+
+test('threat intelligence: the Bank SMS link lives in its own section, never in "What we spotted"', () => {
+  const card = normalizeMessageResult(BANK_SMS_LIVE);
+  assert.equal(card.status, 'complete');
+  assert.equal(card.links.length, 1);
+  assert.equal(card.links[0].url, 'http://chase-secure-verify.top/login');
+  assert.equal(card.links[0].note, 'Not on a phishing blocklist — that does not make it safe.');
+  // The link appears exactly once: in links, never as a spotted line.
+  assert.ok(!card.spotted.some((line) => line.includes('chase-secure-verify')));
+
+  // Render placement: the links list is in Threat intelligence, after
+  // "What we couldn't verify" — and "What we spotted" holds only flag lines.
+  const source = readFileSync(new URL('../src/components/scamcheck/ScamChecker.tsx', import.meta.url), 'utf8');
+  const verdictStart = source.indexOf('function MessageVerdict');
+  const verdictEnd = source.indexOf('function IncompleteCheck');
+  assert.ok(verdictStart > 0 && verdictEnd > verdictStart);
+  const verdictBody = source.slice(verdictStart, verdictEnd);
+  assert.ok(verdictBody.indexOf('What we spotted') < verdictBody.indexOf('What we couldn’t verify'));
+  assert.ok(verdictBody.indexOf('What we couldn’t verify') < verdictBody.indexOf('Threat intelligence'));
+  const spottedBlock = verdictBody.slice(verdictBody.indexOf('What we spotted'), verdictBody.indexOf('What we couldn’t verify'));
+  assert.doesNotMatch(spottedBlock, /check-links/);
+  assert.doesNotMatch(spottedBlock, /link\.url/);
+  const tiBlock = verdictBody.slice(verdictBody.indexOf('Threat intelligence'));
+  assert.match(tiBlock, /check-links/);
+  assert.match(tiBlock, /link\.url/);
+  assert.match(tiBlock, /No links in this message to check\./);
+});
+
+test('threat intelligence: a message with no links says so honestly', () => {
+  const card = normalizeMessageResult({
+    verdict: 'Suspicious',
+    scamType: 'Phishing',
+    summary: 'This message asks for a gift card.',
+    redFlags: ['Asks for payment by gift card.'],
+    nextSteps: ['Do not send money.'],
+  });
+  assert.equal(card.status, 'complete');
+  assert.deepEqual(card.links, []);
 });
 
 test('statement result: flagged charges get a bank action; a clean statement gets no action; malformed is incomplete', () => {

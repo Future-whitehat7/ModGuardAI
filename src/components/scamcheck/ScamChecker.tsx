@@ -369,25 +369,14 @@ function MessageVerdict({ result }: { result: MessageCard }) {
           ))}
         </ol>
       )}
-      {(result.spotted.length > 0 || result.links.length > 0) && (
+      {result.spotted.length > 0 && (
         <>
           <h2>What we spotted</h2>
-          {result.spotted.length > 0 && (
-            <ul>
-              {result.spotted.map((point) => (
-                <li key={point}>{point}</li>
-              ))}
-            </ul>
-          )}
-          {result.links.length > 0 && (
-            <ul className="check-links">
-              {result.links.map((link) => (
-                <li key={link.url}>
-                  <code>{link.url}</code> — {link.note}
-                </li>
-              ))}
-            </ul>
-          )}
+          <ul>
+            {result.spotted.map((point) => (
+              <li key={point}>{point}</li>
+            ))}
+          </ul>
         </>
       )}
       <h2>What we couldn’t verify</h2>
@@ -396,6 +385,18 @@ function MessageVerdict({ result }: { result: MessageCard }) {
           <li key={line}>{line}</li>
         ))}
       </ul>
+      <h2>Threat intelligence</h2>
+      {result.links.length > 0 ? (
+        <ul className="check-links">
+          {result.links.map((link) => (
+            <li key={link.url}>
+              <code>{link.url}</code> — {link.note}
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p>No links in this message to check.</p>
+      )}
     </div>
   );
 }

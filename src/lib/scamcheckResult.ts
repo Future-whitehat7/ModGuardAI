@@ -18,6 +18,12 @@
  *   step that repeats the primary action is dropped too.
  * - Suspicious URLs are plain text. Nothing in a card is a link, and no
  *   card can open a link, send a report, or contact anyone.
+ * - A listed link is named generically — "On a phishing blocklist." — never
+ *   by source. The live backend's sources are the paused OpenPhish/Phishing
+ *   Army feeds; naming one would surface a paused feed as a trust signal.
+ * - Links live in their own "Threat intelligence" section, after "What we
+ *   couldn't verify" — never inside "What we spotted". A link appears
+ *   exactly once. A message with no links says so honestly.
  */
 
 export type CardTone = 'scam' | 'suspicious' | 'clear';
@@ -40,7 +46,8 @@ export interface MessageCard {
   notVerified: string[];
   /** Remaining backend next steps, deduped against the primary action. */
   nextSteps: string[];
-  /** Links found in the message, as plain text with a neutral note. */
+  /** Links found in the message, as plain text with a neutral note. A listed
+   *  link is named generically — never by source (see the header rules). */
   links: CardLink[];
 }
 
@@ -320,17 +327,17 @@ function cardLinks(links: unknown): CardLink[] {
   const out: CardLink[] = [];
   for (const item of links) {
     if (typeof item !== 'object' || item === null) continue;
-    const record = item as { url?: unknown; listed?: unknown; source?: unknown };
+    const record = item as { url?: unknown; listed?: unknown };
     const url = asNonEmptyString(record.url);
     if (url.length === 0) continue;
     const listed = record.listed === true;
-    const source = asNonEmptyString(record.source);
+    // Generic on purpose: the backend's sources are the paused OpenPhish /
+    // Phishing Army feeds, and naming one would surface a paused feed as a
+    // trust signal. See docs/scamcheck-result-release-gate.md, check 2.
     out.push({
       url,
       note: listed
-        ? source.length > 0
-          ? `On ${source}`
-          : 'On a phishing blocklist'
+        ? 'On a phishing blocklist.'
         : 'Not on a phishing blocklist — that does not make it safe.',
     });
     if (out.length >= 3) break;

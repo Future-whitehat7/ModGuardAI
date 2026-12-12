@@ -33,6 +33,17 @@ not echoed beyond what the result needs.
 
 - Every URL in a card is plain text (`<code>`), never an `<a>`. No card
   carries an `href`.
+- A listed link is named generically — "On a phishing blocklist." — never by
+  source. The live backend's sources are the paused OpenPhish/Phishing Army
+  feeds (founder decision 8 Dec 2026: pause, replace with Google Web Risk
+  Lookup); naming one would surface a paused feed as a trust signal.
+  Unlisted links read "Not on a phishing blocklist — that does not make it
+  safe."
+- Links live in their own "Threat intelligence" section, after "What we
+  couldn't verify" and before the disclaimer end note. A link appears
+  exactly once — never in "What we spotted" as well. A message with no
+  links says "No links in this message to check." — honest, not invented.
+  The statement card has no links, so it has no Threat intelligence section.
 - No action in a card contains a link, a `mailto:` or a `tel:`.
 - **Upstream retention: UNRESOLVED.** The main-site relay forwards
   submissions to the live ScamCheck service, and that service's logging and
@@ -63,9 +74,13 @@ this check." — never a verdict and never reassurance.
 
 ## Current run
 
-11 Dec 2026, PR #40 branch `scamcheck/results-card`: `npm test` 105/105
-(83 baseline + 22 new card/gate tests), `npm run build` passes. All four
-checks pass. Polish follow-up: the live Bank SMS summary survived the first
+12 Dec 2026, PR #40 branch `scamcheck/results-card`: `npm test` 107/107
+(83 baseline + 24 new card/gate tests), `npm run build` passes. All four
+checks pass. Threat intelligence section added: links moved out of "What we
+spotted" into their own section after "What we couldn't verify"; listed
+links are named generically — "On a phishing blocklist." — never by source
+(see check 2); a message with no links says "No links in this message to
+check." Earlier polish: the live Bank SMS summary survived the first
 polish because the live backend returns four differently-worded flags (the
 earlier test reconstructed two) — coverage scored 4/14, under the 0.5
 threshold. Fixed by catching "This is a … scam" prose as a verdict
