@@ -1,4 +1,4 @@
-import { SCAMCHECK_LABEL, SCAMCHECK_URL } from '../components/marketing/site';
+import { SCAMCHECK_LABEL } from '../components/marketing/site';
 
 export const About = () => {
   return (
@@ -18,7 +18,7 @@ export const About = () => {
           ScamCheck is live and free. Impersonation Check is live for creators. Verify is coming — join the waitlist to be first. This site does not promise dates.
         </p>
       </div>
-      <a href={SCAMCHECK_URL} className="btn-accent mt-8 w-full sm:w-auto">
+      <a href="/scamcheck" className="btn-accent mt-8 w-full sm:w-auto">
         {SCAMCHECK_LABEL}
       </a>
 
@@ -28,8 +28,8 @@ export const About = () => {
         <p className="rise mt-4 text-lg leading-relaxed text-ice/80">
           ScamCheck is the shipped product. Open it to run a check.
         </p>
-        <a href={SCAMCHECK_URL} className="btn-ghost mt-6 w-full sm:w-auto">
-          scamcheck.modguardai.org
+        <a href="/scamcheck" className="btn-ghost mt-6 w-full sm:w-auto">
+          Open ScamCheck
         </a>
       </section>
     </main>
