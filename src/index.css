@@ -1737,6 +1737,39 @@ h2,
   font-size: 0.875rem;
 }
 
+/** The one concrete next action — shown first, above everything else. */
+.check-next {
+  margin: 0.35rem 0 0;
+  padding: 0.8rem 1rem;
+  border: 1px solid #1E3A8A;
+  border-radius: 12px;
+  background: #FFFFFF;
+  color: #0F172A;
+  font-weight: 600;
+  line-height: 1.55;
+}
+
+.check-result .check-links {
+  margin-top: 0.4rem;
+}
+
+/** Timeout, rate limit, or unreadable answer. Never a verdict, never reassurance. */
+.check-incomplete {
+  padding: 0.95rem 1rem;
+  border: 1px solid #C5A059;
+  border-radius: 16px;
+  background: #FAFAFA;
+}
+
+.check-incomplete h2 {
+  margin-top: 0;
+}
+
+.check-incomplete p {
+  color: #334155;
+  line-height: 1.55;
+}
+
 .check-steps-indicator {
   display: flex;
   flex-wrap: wrap;
