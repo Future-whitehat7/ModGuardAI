@@ -63,10 +63,14 @@ this check." — never a verdict and never reassurance.
 
 ## Current run
 
-11 Dec 2026, PR #40 branch `scamcheck/results-card`: `npm test` 102/102
-(83 baseline + 19 new card/gate tests), `npm run build` passes. All four
-checks pass. Polish commit: summary sentences restating the flags are dropped
-(coverage rule), a backend step restating the boxed action is dropped
-(same-channel rule), and the "guidance, not a guarantee" note moved from
-inside "What we couldn't verify" to a card footer. Upstream retention
+11 Dec 2026, PR #40 branch `scamcheck/results-card`: `npm test` 105/105
+(83 baseline + 22 new card/gate tests), `npm run build` passes. All four
+checks pass. Polish follow-up: the live Bank SMS summary survived the first
+polish because the live backend returns four differently-worded flags (the
+earlier test reconstructed two) — coverage scored 4/14, under the 0.5
+threshold. Fixed by catching "This is a … scam" prose as a verdict
+restatement, plus light stemming in the coverage check ("urgency" now matches
+"urgent"). A live-path test with the exact four live flags now pins this.
+Suspicious URLs also wrap at "/" or "-" instead of splitting mid-word
+(`overflow-wrap: break-word`, was `word-break: break-all`). Upstream retention
 remains UNRESOLVED (see check 2).

@@ -1728,7 +1728,8 @@ h2,
 
 .check-result code {
   color: #0F172A;
-  word-break: break-all;
+  /* Break long URLs after "/" or "-" first; only split mid-word if one segment alone is wider than the line. break-all split "login" into "l/ogin". */
+  overflow-wrap: break-word;
 }
 
 .check-privacy,

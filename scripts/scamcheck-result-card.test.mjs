@@ -53,6 +53,23 @@ const BANK_SMS = {
   links: [{ url: 'chase-secure-verify.top', listed: false }],
 };
 
+/** The Bank SMS sample exactly as the live backend returns it on the PR #40 preview: four differently-worded flags. The BANK_SMS reconstruction above used two flags, which the coverage check caught (7/14) — the live wording scores only 4/14, so the summary survived as a fifth spotted line. This fixture is the live path; keep it in sync with what the preview actually returns. */
+const BANK_SMS_LIVE = {
+  verdict: 'Scam',
+  scamType: 'Fake bank SMS (phishing)',
+  confidence: 92,
+  summary:
+    'This is a phishing scam attempting to trick you into giving up your bank account details by impersonating Chase Bank and creating a false sense of urgency',
+  redFlags: [
+    'Impersonation of a bank (Chase)',
+    'Urgent and threatening language ("temporarily locked", "unusual activity", "24 hours", "permanent suspension")',
+    'Request to click a link to "verify identity"',
+    'Suspicious domain name (`.top` TLD, multiple hyphens, attempts to mimic brand)',
+  ],
+  nextSteps: ['Do not click the link or reply to the message', "Block the sender's number"],
+  links: [{ url: 'http://chase-secure-verify.top/login', listed: false }],
+};
+
 // --- Check 1: false reassurance. An inconclusive check never becomes "safe". ---
 
 test('check 1: a scam result shows no confidence number and no "safe" wording', () => {
@@ -252,6 +269,28 @@ test('polish: the Bank SMS card shows each spotted item and each next step once'
   assert.doesNotMatch(JSON.stringify(card), /%/);
 });
 
+test('polish: the live Bank SMS response — four live flags — shows no summary sentence', () => {
+  const card = normalizeMessageResult(BANK_SMS_LIVE);
+  assert.equal(card.status, 'complete');
+  // The summary opens "This is a phishing scam …" — a verdict restatement, not a fifth spotted item.
+  assert.deepEqual(card.spotted, [
+    'Impersonation of a bank (Chase)',
+    'Urgent and threatening language ("temporarily locked", "unusual activity", "24 hours", "permanent suspension")',
+    'Request to click a link to "verify identity"',
+    'Suspicious domain name (`.top` TLD, multiple hyphens, attempts to mimic brand)',
+  ]);
+  assert.doesNotMatch(JSON.stringify(card), /phishing scam attempting to trick/);
+  assert.doesNotMatch(JSON.stringify(card), /%/);
+});
+
+test('dedupe: "This is a … scam" in prose form is a verdict restatement, not a spotted line', () => {
+  const spotted = dedupePoints(
+    'This is an investment scam promising guaranteed returns.',
+    ['Guaranteed returns promised.'],
+  );
+  assert.deepEqual(spotted, ['Guaranteed returns promised']);
+});
+
 test('dedupe: a summary sentence restating two flags in different words is dropped', () => {
   const spotted = dedupePoints(
     'This is a phishing scam attempting to trick you into giving up your bank account details by impersonating Chase Bank and creating a false sense of urgency',
@@ -291,6 +330,14 @@ test('disclaimer: "guidance, not a guarantee" is a card footer, never an unverif
   const flat = source.replace(/\s+/g, ' ');
   assert.match(flat, /Check another message <\/button> <p className="check-fine">ScamCheck gives guidance, not a guarantee\.<\/p>/);
   assert.match(flat, /Check another statement <\/button> <p className="check-fine">This is guidance, not a guarantee\.<\/p>/);
+});
+
+test('card styling: a suspicious URL wraps at "/" or "-" — never split mid-word', () => {
+  const css = readFileSync(new URL('../src/index.css', import.meta.url), 'utf8');
+  const rule = css.match(/\.check-result code \{[^}]*\}/);
+  assert.ok(rule, 'check-result code rule found');
+  assert.doesNotMatch(rule[0], /word-break:\s*break-all/);
+  assert.match(rule[0], /overflow-wrap:\s*break-word/);
 });
 
 test('statement result: flagged charges get a bank action; a clean statement gets no action; malformed is incomplete', () => {

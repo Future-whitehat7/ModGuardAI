@@ -141,10 +141,27 @@ function commonPrefixLength(left: string, right: string): number {
   return shared;
 }
 
-/** Same word, or the same stem reworded ("impersonating" / "impersonation", "creating" / "creates"). */
+/** Light stem: strip common derivational suffixes so "urgency" matches "urgent" and "attempting" matches "attempts". Exact equality and the shared-prefix check below still do most of the work; this only closes the pairs a plain prefix misses. */
+function stem(word: string): string {
+  let stemmed = word;
+  if (stemmed.endsWith('ies') && stemmed.length > 4) stemmed = `${stemmed.slice(0, -3)}y`;
+  else if (stemmed.endsWith('es') && stemmed.length > 4) stemmed = stemmed.slice(0, -2);
+  else if (stemmed.endsWith('s') && stemmed.length > 4 && !stemmed.endsWith('ss')) stemmed = stemmed.slice(0, -1);
+  if (stemmed.endsWith('ing') && stemmed.length > 6) stemmed = stemmed.slice(0, -3);
+  else if (stemmed.endsWith('ed') && stemmed.length > 5) stemmed = stemmed.slice(0, -2);
+  if (stemmed.endsWith('ency') && stemmed.length > 6) stemmed = `${stemmed.slice(0, -4)}ent`;
+  else if (stemmed.endsWith('ation') && stemmed.length > 7) stemmed = stemmed.slice(0, -5);
+  else if (stemmed.endsWith('tion') && stemmed.length > 6) stemmed = stemmed.slice(0, -4);
+  return stemmed;
+}
+
+/** Same word, or the same stem reworded ("impersonating" / "impersonation", "creating" / "creates", "urgency" / "urgent"). */
 function wordsMatch(left: string, right: string): boolean {
   if (left === right) return true;
-  return commonPrefixLength(left, right) >= 4;
+  const leftStem = stem(left);
+  const rightStem = stem(right);
+  if (leftStem === rightStem) return true;
+  return commonPrefixLength(leftStem, rightStem) >= 4;
 }
 
 function normalizeText(text: string): string {
@@ -158,9 +175,10 @@ function splitSentences(text: string): string[] {
     .filter((sentence) => sentence.length > 0);
 }
 
-/** Sentences that only restate the verdict add nothing — the verdict is already the header. */
+/** Sentences that only restate the verdict add nothing — the verdict is already the header. That includes the prose form "This is a phishing scam attempting to …", where the type word sits between "a" and "scam". */
 function restatesVerdict(sentence: string): boolean {
   return /this is (a |an )?(a )?scam/i.test(sentence)
+    || /this (message )?is (a |an )?([\w-]+ ){0,3}?(scam|fraud|phishing)/i.test(sentence)
     || /this is not (a )?scam/i.test(sentence)
     || /no obvious indicators/i.test(sentence)
     || /looks (safe|legitimate|genuine)/i.test(sentence)
