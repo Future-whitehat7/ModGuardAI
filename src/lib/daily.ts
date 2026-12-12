@@ -152,3 +152,25 @@ export function readDailyItems(items: unknown): DailyItem[] {
     return isDailyRelevant(row) ? [row] : [];
   });
 }
+
+export const DAILY_PAGE_SIZE = 5;
+
+/** Bounded paging for the daily feed: a first chunk, more on request, a clear end. */
+export function pageFeed(total: number, shown: number, pageSize: number = DAILY_PAGE_SIZE) {
+  const safeTotal = Math.max(0, total);
+  const count = Math.max(0, Math.min(shown, safeTotal));
+  const hasMore = count < safeTotal;
+  return {
+    total: safeTotal,
+    count,
+    hasMore,
+    remaining: safeTotal - count,
+    nextShown: Math.min(safeTotal, count + pageSize),
+    isDone: safeTotal > 0 && !hasMore,
+  };
+}
+
+/** "Showing 5 of 18" — the user always knows where the end is. */
+export function feedProgress(count: number, total: number) {
+  return `Showing ${count} of ${total}`;
+}

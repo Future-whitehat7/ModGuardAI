@@ -4157,3 +4157,147 @@ h2,
   letter-spacing: 0.04em;
   text-transform: uppercase;
 }
+
+/* Daily calm: disclosures, bounded feed, clear endings. */
+.daily-disclosure,
+.daily-show-more {
+  min-height: 44px;
+  padding: 0.6rem 1.1rem;
+  border: 1px solid #C5A059;
+  border-radius: 999px;
+  background: #FFFFFF;
+  color: #0F172A;
+  font: inherit;
+  cursor: pointer;
+}
+
+.daily-disclosure:hover,
+.daily-disclosure:focus-visible,
+.daily-show-more:hover,
+.daily-show-more:focus-visible {
+  background: #1E3A8A;
+  color: #FAFAFA;
+  border-color: #D4AF37;
+}
+
+.daily-disclosure {
+  margin-top: 1rem;
+}
+
+.daily-show-more {
+  margin-top: 0.75rem;
+}
+
+.daily-progress,
+.daily-end,
+.daily-next,
+.prompt-done {
+  color: #334155;
+  font-size: 0.875rem;
+  line-height: 1.55;
+}
+
+.daily-progress {
+  margin: 0.75rem 0 0;
+}
+
+.daily-end {
+  margin: 0.75rem 0 0;
+  color: #0F172A;
+  font-weight: 600;
+}
+
+.daily-next {
+  margin: 0.4rem 0 0;
+}
+
+.daily-next a,
+.daily-finish a {
+  color: #1E3A8A;
+  font-weight: 600;
+}
+
+.daily-full {
+  margin-top: 1.25rem;
+}
+
+.daily-finish {
+  margin-top: 2.5rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid #C5A059;
+}
+
+.daily-finish p {
+  margin: 0;
+  color: #0F172A;
+}
+
+.daily-finish .daily-note {
+  margin-top: 0.35rem;
+  color: #334155;
+}
+
+.prompt-done {
+  margin: 0.5rem 0 0;
+  color: #1E3A8A;
+  font-weight: 600;
+}
+
+@media (max-width: 640px) {
+  .daily-disclosure,
+  .daily-show-more {
+    width: 100%;
+  }
+}
+
+/* Daily visuals: official mark, gold section rules, story thumbnails. */
+.daily-mark {
+  display: block;
+  height: 2.25rem;
+  width: auto;
+  margin-bottom: 0.75rem;
+}
+
+.daily-rule {
+  display: block;
+  width: 2.5rem;
+  height: 3px;
+  margin: 0 0 0.6rem;
+  background: #C5A059;
+}
+
+.daily-list a {
+  grid-template-columns: 3rem 1fr;
+  gap: 0.75rem;
+  align-items: start;
+}
+
+.daily-list-thumb {
+  display: block;
+  width: 3rem;
+  height: 3rem;
+  border-radius: 0.5rem;
+  object-fit: cover;
+}
+
+.daily-list-tile {
+  display: grid;
+  place-items: center;
+  color: #0F172A;
+  font-family: "Instrument Serif", Georgia, serif;
+  font-size: 1.1rem;
+  letter-spacing: 0.04em;
+  background: #F6F6F3;
+}
+
+.daily-list .daily-list-text {
+  display: grid;
+  gap: 0.2rem;
+  color: #0F172A;
+  font-size: 1rem;
+}
+
+.daily-list .daily-list-text > span {
+  color: #334155;
+  font-size: 0.8rem;
+}
