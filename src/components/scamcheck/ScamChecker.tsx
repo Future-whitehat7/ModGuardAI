@@ -390,7 +390,7 @@ function MessageVerdict({ result }: { result: MessageCard }) {
         <ul className="check-links">
           {result.links.map((link) => (
             <li key={link.url}>
-              <code>{link.url}</code> — {link.note}
+              <code>{link.url}</code>{' — '}{link.note}
             </li>
           ))}
         </ul>
