@@ -23,4 +23,6 @@
 /fellowship/*       /    301
 /enterprise-dashboard /  301
 /threat-map         /    301
+/verify             /badge  301
+/verify/*           /badge/:splat  301
 /*                  /index.html   200
