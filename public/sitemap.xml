@@ -10,5 +10,10 @@
   <url><loc>https://modguardai.org/insights/dbir-2026-vulnerability-exploitation</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
   <url><loc>https://modguardai.org/insights/eu-labeling-rules-for-deepfakes</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
   <url><loc>https://modguardai.org/sponsor</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://modguardai.org/daily</loc><changefreq>daily</changefreq><priority>0.8</priority></url>
+  <url><loc>https://modguardai.org/community</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://modguardai.org/defence-drill</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://modguardai.org/give-back</loc><changefreq>monthly</changefreq><priority>0.5</priority></url>
+  <url><loc>https://modguardai.org/verify</loc><changefreq>monthly</changefreq><priority>0.5</priority></url>
   <url><loc>https://modguardai.org/about</loc><changefreq>monthly</changefreq><priority>0.5</priority></url>
 </urlset>

@@ -283,10 +283,9 @@ export function IntakeForm() {
         <p className="hint" id="offers-hint">
           Products, courses, or offers you actually run. Used only to compare with the accounts or ads you sent.
         </p>
-        <label className="mt-4 block text-sm text-frost" htmlFor="screenshots">
-          Screenshots of known fakes <span className="opt">Optional</span>
-        </label>
-        <input id="screenshots" className="mt-2 block min-h-12" type="file" name="screenshots" accept="image/*" />
+        <p className="hint">
+          Screenshots can&rsquo;t be attached to this form. Describe what the screenshot shows in the field above.
+        </p>
         <label className="mt-4 block text-sm text-frost" htmlFor="fan-reports">
           Have fans reported scams using your name? <span className="opt">Optional</span>
         </label>
