@@ -57,6 +57,16 @@
   status = 301
 
 [[redirects]]
+  from = "/verify"
+  to = "/badge"
+  status = 301
+
+[[redirects]]
+  from = "/verify/*"
+  to = "/badge/:splat"
+  status = 301
+
+[[redirects]]
   from = "/earlyaccess"
   to = "/"
   status = 301

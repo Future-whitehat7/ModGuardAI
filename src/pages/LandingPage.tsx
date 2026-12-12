@@ -4,6 +4,8 @@ import { useDailyFeed } from '../components/daily/useDailyFeed';
 const fbi = 'https://www.fbi.gov/news/press-releases/cryptocurrency-and-ai-scams-bilk-americans-of-billions';
 const ftc = 'https://www.ftc.gov/news-events/news/press-releases/2026/10/ftc-issues-annual-report-congress-agencys-actions-protect-older-adults';
 
+const VERIFY_WAITLIST = 'mailto:samuel.Fagbamigbe@modguardai.org?subject=Verify%20waitlist';
+
 const stats = [
   { value: 'Nearly $21B', label: '2025 IC3 reported losses', href: fbi, source: 'FBI, 6 April 2026' },
   { value: 'About $3B', label: '2025 fraud losses reported by adults 60 and over', href: ftc, source: 'FTC, 19 October 2026' },
@@ -76,6 +78,7 @@ export const LandingPage = () => {
               <p className="mt-3 leading-relaxed text-frost">Supplier bank-detail changes are verified through a trusted channel before any payment moves. For businesses of 1–50 people.</p>
               <p className="tier-price">$99 / month</p>
               <a className="offer-link" href="#verify">See how Verify works</a>
+              <a className="offer-link" href={VERIFY_WAITLIST}>Join the waitlist</a>
             </article>
             <article className="glass plate">
               <p className="eyebrow">The front door</p>
@@ -110,8 +113,8 @@ export const LandingPage = () => {
             ))}
           </ol>
           <p className="tier-price mt-8">$99 / month</p>
-          <p className="mt-3 max-w-3xl text-lg leading-relaxed text-frost">One plan, priced against a single stopped payment.</p>
           <a className="offer-link" href="#pricing">See what it costs</a>
+          <a className="offer-link" href={VERIFY_WAITLIST}>Join the waitlist</a>
         </div>
       </section>
 
@@ -181,8 +184,8 @@ export const LandingPage = () => {
             <article className="glass plate">
               <h3 className="display text-3xl text-ice">Verify</h3>
               <p className="tier-price">$99 / month</p>
-              <p className="mt-3 leading-relaxed text-frost">One plan, priced against a single stopped payment.</p>
               <a className="offer-link" href="#verify">See how Verify works</a>
+              <a className="offer-link" href={VERIFY_WAITLIST}>Join the waitlist</a>
             </article>
             <article className="glass plate">
               <h3 className="display text-3xl text-ice">ScamCheck</h3>

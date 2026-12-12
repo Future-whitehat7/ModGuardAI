@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { SCAMCHECK_FAQ_URL } from '../../config/platform';
 import {
   CheckFailure,
   INCOMPLETE_HEADING,
@@ -153,7 +152,7 @@ export function ScamChecker() {
       </div>
       {step === 'message' ? <MessageCheck /> : <StatementCheck />}
       <p className="check-privacy">
-        <a href={SCAMCHECK_FAQ_URL}>How a check is handled</a>
+        <strong>How a check is handled.</strong> Your message is sent to ModGuardAI&rsquo;s check service for this check. Links are checked against a phishing blocklist. ScamCheck gives guidance, not a guarantee.
       </p>
     </div>
   );
