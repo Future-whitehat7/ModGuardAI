@@ -52,11 +52,6 @@
   status = 301
 
 [[redirects]]
-  from = "/pricing"
-  to = "/#pricing"
-  status = 301
-
-[[redirects]]
   from = "/earlyaccess"
   to = "/"
   status = 301
