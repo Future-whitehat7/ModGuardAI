@@ -15,7 +15,7 @@ export const About = () => {
           ScamCheck gives a verdict and an explanation for the message or link you paste in.
         </p>
         <p>
-          Other work is in research. This site does not describe unreleased tools, and it does not promise dates.
+          ScamCheck is live and free. Impersonation Check is live for creators. Verify is coming — join the waitlist to be first. This site does not promise dates.
         </p>
       </div>
       <a href={SCAMCHECK_URL} className="btn-accent mt-8 w-full sm:w-auto">
