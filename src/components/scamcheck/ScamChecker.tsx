@@ -1,40 +1,19 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { SCAMCHECK_FAQ_URL } from '../../config/platform';
+import {
+  CheckFailure,
+  INCOMPLETE_HEADING,
+  failureFromStatus,
+  normalizeMessageResult,
+  normalizeStatementResult,
+  serviceFailure,
+  type CardTone,
+  type MessageCard,
+  type StatementCard,
+} from '../../lib/scamcheckResult';
 
 type CheckMode = 'text' | 'link' | 'call' | 'shot';
 type CheckStep = 'message' | 'statement';
-
-interface CheckedLink {
-  url: string;
-  listed: boolean;
-  source?: string;
-  flags?: string[];
-}
-
-interface MessageResult {
-  verdict: string;
-  scamType: string;
-  confidence: number;
-  summary: string;
-  redFlags: string[];
-  nextSteps: string[];
-  links?: CheckedLink[];
-}
-
-interface ChargeLine {
-  merchant: string;
-  amount: string;
-  date?: string;
-  flag: string;
-  reason: string;
-}
-
-interface StatementResult {
-  verdict: string;
-  summary: string;
-  charges: ChargeLine[];
-  nextSteps: string[];
-}
 
 const MODES: { id: CheckMode; label: string }[] = [
   { id: 'text', label: 'Text' },
@@ -76,7 +55,6 @@ const STATEMENT_SAMPLES: { label: string; text: string }[] = [
   },
 ];
 
-const FLAG_ORDER = ['Unknown', 'Duplicate', 'Trial conversion', 'Recurring', 'Normal'];
 const MESSAGE_WAIT = ['Reading message…', 'Checking links against blocklists…', 'Writing your verdict…'];
 const MESSAGE_LIMIT = 6000;
 const STATEMENT_LIMIT = 8000;
@@ -98,17 +76,10 @@ function placeholderFor(mode: CheckMode): string {
   }
 }
 
-function verdictClass(verdict: string): string {
-  const name = verdict.toLowerCase();
-  if (name === 'scam' || name.includes('fraud')) return 'verdict-scam';
-  if (name === 'safe' || name.includes('clean')) return 'verdict-safe';
+function toneClass(tone: CardTone): string {
+  if (tone === 'scam') return 'verdict-scam';
+  if (tone === 'clear') return 'verdict-safe';
   return 'verdict-review';
-}
-
-function linkNote(link: CheckedLink): string {
-  if (link.listed) return link.source ? `on ${link.source}` : 'on a phishing blocklist';
-  if (link.flags && link.flags.length > 0) return link.flags.join(' · ');
-  return 'not on phishing blocklists';
 }
 
 async function readImage(file: File): Promise<string> {
@@ -125,15 +96,28 @@ async function readImage(file: File): Promise<string> {
   return result;
 }
 
-async function runCheck(kind: CheckStep, text: string, image?: string): Promise<MessageResult & StatementResult> {
-  const response = await fetch('/api/scamcheck', {
-    method: 'POST',
-    headers: { 'content-type': 'application/json' },
-    body: JSON.stringify(image ? { kind, text, image } : { kind, text }),
-  });
-  const data = (await response.json().catch(() => ({}))) as { error?: string };
-  if (!response.ok) throw new Error(data.error || 'Something went wrong');
-  return data as MessageResult & StatementResult;
+async function runCheck(kind: CheckStep, text: string, image?: string): Promise<unknown> {
+  let response: Response;
+  try {
+    response = await fetch('/api/scamcheck', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify(image ? { kind, text, image } : { kind, text }),
+    });
+  } catch {
+    // Network error or timeout: the check itself failed, not the input.
+    throw serviceFailure();
+  }
+  const data: unknown = await response.json().catch(() => null);
+  if (!response.ok) {
+    const message =
+      data !== null && typeof data === 'object' && 'error' in data && typeof (data as { error: unknown }).error === 'string'
+        ? (data as { error: string }).error
+        : 'Something went wrong';
+    throw failureFromStatus(response.status, message);
+  }
+  if (data === null) throw serviceFailure();
+  return data;
 }
 
 /** Three visible steps: choose, paste, result. The current step is marked. */
@@ -182,7 +166,8 @@ function MessageCheck() {
   const [busy, setBusy] = useState(false);
   const [tick, setTick] = useState(0);
   const [error, setError] = useState('');
-  const [result, setResult] = useState<MessageResult>();
+  const [serviceFailed, setServiceFailed] = useState(false);
+  const [result, setResult] = useState<MessageCard>();
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const resultRef = useRef<HTMLDivElement>(null);
 
@@ -194,15 +179,16 @@ function MessageCheck() {
   }, [busy]);
 
   useEffect(() => {
-    if (result) resultRef.current?.focus();
-  }, [result]);
+    if (result || serviceFailed) resultRef.current?.focus();
+  }, [result, serviceFailed]);
 
   const ready = text.trim().length > 0 || (mode === 'shot' && Boolean(image));
-  const step: 1 | 2 | 3 = result ? 3 : busy ? 2 : ready ? 2 : 1;
+  const step: 1 | 2 | 3 = result || serviceFailed ? 3 : busy ? 2 : ready ? 2 : 1;
 
   function clearResult() {
     setResult(undefined);
     setError('');
+    setServiceFailed(false);
   }
 
   function reset() {
@@ -227,12 +213,23 @@ function MessageCheck() {
   async function submit() {
     setError('');
     setResult(undefined);
+    setServiceFailed(false);
     setBusy(true);
     try {
-      const data = await runCheck('message', text, mode === 'shot' ? image : undefined);
-      setResult(data);
+      const card = normalizeMessageResult(await runCheck('message', text, mode === 'shot' ? image : undefined));
+      if (card.status === 'incomplete') {
+        // Malformed or unreadable answer: never a verdict, never reassurance.
+        setServiceFailed(true);
+      } else {
+        setResult(card);
+      }
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : 'Something went wrong');
+      if (cause instanceof CheckFailure && cause.service) {
+        // Timeout, rate limit, or server error: the check did not complete.
+        setServiceFailed(true);
+      } else {
+        setError(cause instanceof Error ? cause.message : 'Something went wrong');
+      }
     } finally {
       setBusy(false);
     }
@@ -287,6 +284,7 @@ function MessageCheck() {
             setText(event.target.value);
             if (result) setResult(undefined);
             if (error) setError('');
+            if (serviceFailed) setServiceFailed(false);
           }}
         />
         <p className="check-count" aria-live="polite">
@@ -326,8 +324,16 @@ function MessageCheck() {
           <p className="check-status" role="status">{MESSAGE_WAIT[tick]}</p>
         )}
         {error && <p className="check-error" role="alert">{error}</p>}
-        {!busy && !error && !result && (
-          <p className="check-empty">No check yet. Paste a message above and press “Check this message” — the verdict, red flags, and next steps will appear here.</p>
+        {!busy && !error && !serviceFailed && !result && (
+          <p className="check-empty">No check yet. Paste a message above and press “Check this message” — what to do next, what we spotted, and what we couldn’t verify will appear here.</p>
+        )}
+        {serviceFailed && (
+          <div ref={resultRef}>
+            <IncompleteCheck />
+            <button type="button" className="check-secondary check-again" onClick={reset}>
+              Check another message
+            </button>
+          </div>
         )}
         {result && (
           <div ref={resultRef}>
@@ -335,6 +341,7 @@ function MessageCheck() {
             <button type="button" className="check-secondary check-again" onClick={reset}>
               Check another message
             </button>
+            <p className="check-fine">ScamCheck gives guidance, not a guarantee.</p>
           </div>
         )}
       </section>
@@ -342,49 +349,66 @@ function MessageCheck() {
   );
 }
 
-function MessageVerdict({ result }: { result: MessageResult }) {
+function MessageVerdict({ result }: { result: MessageCard }) {
   return (
     <div className="check-result" id="result" tabIndex={-1}>
-      <div className={`check-verdict ${verdictClass(result.verdict)}`}>
-        <p className="check-verdict-name">{result.verdict}</p>
-        <p className="check-verdict-meta">
-          <strong>{result.scamType}</strong>
-          {Number.isFinite(result.confidence) ? ` · ${Math.round(result.confidence)}% confident` : ''}
-        </p>
-        <p>{result.summary}</p>
+      <div className={`check-verdict ${toneClass(result.verdictTone)}`}>
+        <p className="check-verdict-name">{result.verdictLabel}</p>
+        {result.scamType && (
+          <p className="check-verdict-meta">
+            <strong>{result.scamType}</strong>
+          </p>
+        )}
       </div>
-      {result.redFlags?.length > 0 && (
+      <h2>What to do next</h2>
+      <p className="check-next">{result.primaryAction}</p>
+      {result.nextSteps.length > 0 && (
+        <ol>
+          {result.nextSteps.map((step) => (
+            <li key={step}>{step}</li>
+          ))}
+        </ol>
+      )}
+      {result.spotted.length > 0 && (
         <>
-          <h2>Red flags found</h2>
+          <h2>What we spotted</h2>
           <ul>
-            {result.redFlags.map((flag) => (
-              <li key={flag}>{flag}</li>
+            {result.spotted.map((point) => (
+              <li key={point}>{point}</li>
             ))}
           </ul>
         </>
       )}
-      {result.links && result.links.length > 0 && (
-        <>
-          <h2>Links checked</h2>
-          <ul>
-            {result.links.map((link) => (
-              <li key={link.url}>
-                <code>{link.url}</code> — {linkNote(link)}
-              </li>
-            ))}
-          </ul>
-        </>
+      <h2>What we couldn’t verify</h2>
+      <ul>
+        {result.notVerified.map((line) => (
+          <li key={line}>{line}</li>
+        ))}
+      </ul>
+      <h2>Threat intelligence</h2>
+      {result.links.length > 0 ? (
+        <ul className="check-links">
+          {result.links.map((link) => (
+            <li key={link.url}>
+              <code>{link.url}</code> — {link.note}
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p>No links in this message to check.</p>
       )}
-      {result.nextSteps?.length > 0 && (
-        <>
-          <h2>Your next steps</h2>
-          <ol>
-            {result.nextSteps.map((step) => (
-              <li key={step}>{step}</li>
-            ))}
-          </ol>
-        </>
-      )}
+    </div>
+  );
+}
+
+/** Timeout, rate limit, or an unreadable answer. Never a verdict, never reassurance. */
+function IncompleteCheck() {
+  return (
+    <div className="check-result check-incomplete" id="result" tabIndex={-1}>
+      <h2>{INCOMPLETE_HEADING}</h2>
+      <p>Something went wrong on our side, or the answer came back unreadable. Don’t treat this as a clean bill of health.</p>
+      <h2>What to do instead</h2>
+      <p className="check-next">Contact the company through a channel you already trust — not a link or number in this message.</p>
       <p className="check-fine">ScamCheck gives guidance, not a guarantee.</p>
     </div>
   );
@@ -395,20 +419,22 @@ function StatementCheck() {
   const [image, setImage] = useState<string>();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
-  const [result, setResult] = useState<StatementResult>();
+  const [serviceFailed, setServiceFailed] = useState(false);
+  const [result, setResult] = useState<StatementCard>();
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const resultRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (result) resultRef.current?.focus();
-  }, [result]);
+    if (result || serviceFailed) resultRef.current?.focus();
+  }, [result, serviceFailed]);
 
   const ready = text.trim().length > 0 || Boolean(image);
-  const step: 1 | 2 | 3 = result ? 3 : busy ? 2 : ready ? 2 : 1;
+  const step: 1 | 2 | 3 = result || serviceFailed ? 3 : busy ? 2 : ready ? 2 : 1;
 
   function clearResult() {
     setResult(undefined);
     setError('');
+    setServiceFailed(false);
   }
 
   function reset() {
@@ -433,23 +459,25 @@ function StatementCheck() {
   async function submit() {
     setError('');
     setResult(undefined);
+    setServiceFailed(false);
     setBusy(true);
     try {
-      setResult(await runCheck('statement', text, image));
+      const card = normalizeStatementResult(await runCheck('statement', text, image));
+      if (card.status === 'incomplete') {
+        setServiceFailed(true);
+      } else {
+        setResult(card);
+      }
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : 'Something went wrong');
+      if (cause instanceof CheckFailure && cause.service) {
+        setServiceFailed(true);
+      } else {
+        setError(cause instanceof Error ? cause.message : 'Something went wrong');
+      }
     } finally {
       setBusy(false);
     }
   }
-
-  const charges = [...(result?.charges ?? [])].sort((left, right) => {
-    const rank = (flag: string) => {
-      const index = FLAG_ORDER.indexOf(flag);
-      return index === -1 ? FLAG_ORDER.length : index;
-    };
-    return rank(left.flag) - rank(right.flag);
-  });
 
   return (
     <div>
@@ -489,6 +517,7 @@ function StatementCheck() {
             setText(event.target.value);
             if (result) setResult(undefined);
             if (error) setError('');
+            if (serviceFailed) setServiceFailed(false);
           }}
         />
         <p className="check-count" aria-live="polite">
@@ -524,44 +553,53 @@ function StatementCheck() {
           <p className="check-status" role="status">Reading your statement…</p>
         )}
         {error && <p className="check-error" role="alert">{error}</p>}
-        {!busy && !error && !result && (
-          <p className="check-empty">No check yet. Paste your statement lines above and press “Check my charges” — the charges found and what to do next will appear here.</p>
+        {!busy && !error && !serviceFailed && !result && (
+          <p className="check-empty">No check yet. Paste your statement lines above and press “Check my charges” — what to do next, what we spotted, and what we couldn’t verify will appear here.</p>
+        )}
+        {serviceFailed && (
+          <div ref={resultRef}>
+            <IncompleteCheck />
+            <button type="button" className="check-secondary check-again" onClick={reset}>
+              Check another statement
+            </button>
+          </div>
         )}
         {result && (
           <div ref={resultRef}>
             <div className="check-result" id="result" tabIndex={-1}>
-              <div className={`check-verdict ${verdictClass(result.verdict)}`}>
-                <p className="check-verdict-name">{result.verdict}</p>
-                <p>{result.summary}</p>
+              <div className={`check-verdict ${toneClass(result.verdictTone)}`}>
+                <p className="check-verdict-name">{result.verdictLabel}</p>
               </div>
-              {charges.length > 0 && (
+              <h2>What to do next</h2>
+              <p className="check-next">{result.primaryAction}</p>
+              {result.nextSteps.length > 0 && (
+                <ol>
+                  {result.nextSteps.map((step) => (
+                    <li key={step}>{step}</li>
+                  ))}
+                </ol>
+              )}
+              {result.spotted.length > 0 && (
                 <>
-                  <h2>Charges found</h2>
+                  <h2>What we spotted</h2>
                   <ul>
-                    {charges.map((charge) => (
-                      <li key={`${charge.date ?? ''}-${charge.merchant}-${charge.amount}`}>
-                        <strong>{charge.flag}</strong>: {charge.merchant} {charge.amount}
-                        {charge.date ? ` (${charge.date})` : ''} — {charge.reason}
-                      </li>
+                    {result.spotted.map((point) => (
+                      <li key={point}>{point}</li>
                     ))}
                   </ul>
                 </>
               )}
-              {result.nextSteps?.length > 0 && (
-                <>
-                  <h2>What to do next</h2>
-                  <ol>
-                    {result.nextSteps.map((step) => (
-                      <li key={step}>{step}</li>
-                    ))}
-                  </ol>
-                </>
-              )}
-              <p className="check-fine">This is guidance, not a guarantee. Only your bank can confirm fraud.</p>
+              <h2>What we couldn’t verify</h2>
+              <ul>
+                {result.notVerified.map((line) => (
+                  <li key={line}>{line}</li>
+                ))}
+              </ul>
             </div>
             <button type="button" className="check-secondary check-again" onClick={reset}>
               Check another statement
             </button>
+            <p className="check-fine">This is guidance, not a guarantee.</p>
           </div>
         )}
       </section>
