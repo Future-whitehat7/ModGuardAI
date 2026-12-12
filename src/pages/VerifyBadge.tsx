@@ -22,6 +22,7 @@ export function VerifyBadge() {
     }
     const url = `${window.location.origin}/verify?c=${encodeURIComponent(token)}`;
     setVerifyUrl(url);
+    setState('checking');
     void verifyBadgeToken(token).then((result) => {
       if (!result.valid) {
         setState('invalid');

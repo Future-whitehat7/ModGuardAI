@@ -28,7 +28,7 @@ export function Daily() {
       </section>
       <section className="daily-block" aria-labelledby="daily-prompt">
         <h2 id="daily-prompt" className="display text-4xl text-ice">Cybersecurity prompt generator</h2>
-        <p className="daily-note">Pick a goal, add context, and copy a prompt for the assistant you already use. This page does not send the text to a model.</p>
+        <p className="daily-note">Pick a role, a goal, and a depth, add context, and copy a high-level prompt for the assistant you already use. This page does not send the text to a model.</p>
         <PromptGenerator />
       </section>
       <section className="daily-block" aria-labelledby="daily-sponsor">
