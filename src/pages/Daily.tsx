@@ -27,11 +27,11 @@ export function Daily() {
       <p className="eyebrow">ModGuard Daily</p>
       <h1 className="display section-display mt-4 text-ice">The public record.</h1>
       <p className="hero-lede">
-        Cybersecurity and AI news. Every card links to the original — nothing here is written by ModGuard.
+        Cybersecurity and AI news. Every card links to the original. The reporting below isn’t written by ModGuard.
       </p>
       <section className="daily-block" aria-labelledby="daily-news">
         <span className="daily-rule" aria-hidden="true" />
-        <h2 id="daily-news" className="display text-4xl text-ice">Today</h2>
+        <h2 id="daily-news" className="display text-4xl text-ice">Latest reporting</h2>
         {!ready ? <p className="daily-note">Loading the feed.</p> : null}
         {ready && feed && feed.news.length === 0 ? <p className="daily-note">The feed is not available right now.</p> : null}
         {ready && feed && feed.news.length > 0 ? (
