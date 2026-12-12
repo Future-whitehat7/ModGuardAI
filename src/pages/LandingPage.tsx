@@ -25,7 +25,7 @@ const sampleFlags = [
 const verifySteps = [
   {
     title: 'A change arrives',
-    copy: 'Flagged before anyone acts.',
+    copy: 'Entered before anyone acts.',
   },
   {
     title: 'Verify out-of-band',
@@ -33,7 +33,7 @@ const verifySteps = [
   },
   {
     title: 'Release',
-    copy: 'Payment moves only then, with a permanent record. No verification, no payment. The rule has no exceptions.',
+    copy: 'Payment moves only then, with a permanent record. No verification, no payment.',
   },
 ];
 
