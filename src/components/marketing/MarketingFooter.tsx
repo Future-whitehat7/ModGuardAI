@@ -27,7 +27,7 @@ export function MarketingFooter() {
             ModGuard AI is an AI safety studio. ScamCheck is the first live tool: a free AI scam checker.
           </p>
           <Link to="/scamcheck" className="mt-5 inline-flex min-h-12 items-center text-sm text-accent">
-            Open the tools
+            Open ScamCheck
           </Link>
         </div>
         <div>

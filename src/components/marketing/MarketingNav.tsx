@@ -82,7 +82,7 @@ export function MarketingNav() {
           ))}
         </nav>
         <Link to="/scamcheck" className="hud-pill">
-          Open the tools
+          Open ScamCheck
         </Link>
         <button
           type="button"
