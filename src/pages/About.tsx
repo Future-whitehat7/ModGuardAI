@@ -24,12 +24,12 @@ export const About = () => {
 
       <section id="contact" className="mt-16 border-t border-ice/10 pt-12">
         <p className="eyebrow">Contact</p>
-        <h2 className="rise display mt-4 text-3xl text-ice">Use the live tool</h2>
+        <h2 className="rise display mt-4 text-3xl text-ice">Email us</h2>
         <p className="rise mt-4 text-lg leading-relaxed text-ice/80">
-          ScamCheck is the shipped product. Open it to run a check.
+          Questions, feedback, or something to report — email us.
         </p>
-        <a href="/scamcheck" className="btn-ghost mt-6 w-full sm:w-auto">
-          Open ScamCheck
+        <a href="mailto:samuel.Fagbamigbe@modguardai.org?subject=Contact%20ModGuardAI" className="btn-ghost mt-6 w-full sm:w-auto">
+          Email ModGuardAI
         </a>
       </section>
     </main>
