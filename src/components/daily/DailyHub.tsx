@@ -134,12 +134,12 @@ export function DailyHub({
           )}
           <div className="daily-full">
             <button type="button" className="daily-disclosure" aria-expanded={fullOpen} aria-controls="daily-full-stories" onClick={() => setFullOpen((value) => !value)}>
-              {fullOpen ? 'Hide full stories' : `Full stories with summaries (${visible.length})`}
+              {fullOpen ? 'Hide full stories' : `Full stories with summaries (${shownItems.length})`}
             </button>
             {fullOpen ? (
               <div id="daily-full-stories">
                 <SwipeDeck
-                  items={sponsor ? [{ kind: 'sponsor' as const, sponsor }, ...visible.map((item) => ({ kind: 'news' as const, item }))] : visible.map((item) => ({ kind: 'news' as const, item }))}
+                  items={sponsor ? [{ kind: 'sponsor' as const, sponsor }, ...shownItems.map((item) => ({ kind: 'news' as const, item }))] : shownItems.map((item) => ({ kind: 'news' as const, item }))}
                   label="ModGuard Daily stories"
                   getKey={(entry) => (entry.kind === 'sponsor' ? 'sponsor' : entry.item.url)}
                   render={(entry) => (entry.kind === 'sponsor' ? (
