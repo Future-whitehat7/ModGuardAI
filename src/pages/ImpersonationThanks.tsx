@@ -231,7 +231,7 @@ function ReadyOrder({ status }: { status: ReadyStatus }) {
             Pay now
           </a>
           <p className="measure mt-4 text-sm text-frost">
-            Pay now for the $199 one-time check. That Stripe payment is not the Sponsors Growth tier at $199/month. Opening the link does not mark an order paid.
+            Pay now for the $199 one-time check. Opening the link does not mark an order paid.
           </p>
         </div>
       ) : null}

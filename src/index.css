@@ -512,6 +512,10 @@ html.motion-js .reveal.is-in {
   html.rise .rise.is-in {
     animation: reveal-in 0.6s ease;
   }
+
+  html.rise .rise.is-in.is-instant {
+    animation: none;
+  }
 }
 
 @keyframes live-pulse {

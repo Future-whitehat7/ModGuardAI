@@ -11,10 +11,10 @@ export function Daily() {
       <p className="eyebrow">ModGuard Daily</p>
       <h1 className="display section-display mt-4 text-ice">The public record, in one place.</h1>
       <p className="hero-lede">
-        Cybersecurity, AI, tools, and use cases from public feeds. Every card links to the original. Nothing here is written by ModGuard.
+        Cybersecurity, AI, tools, and use cases from public feeds. Every card links to the original. The reporting below isn’t written by ModGuard.
       </p>
       <section className="daily-block" aria-labelledby="daily-news">
-        <h2 id="daily-news" className="display text-4xl text-ice">Today’s reporting</h2>
+        <h2 id="daily-news" className="display text-4xl text-ice">Latest reporting</h2>
         {!ready ? <p className="daily-note">Loading the public feed.</p> : null}
         {ready && feed && feed.news.length === 0 ? <p className="daily-note">The public feed is not available right now.</p> : null}
         {ready && feed && feed.news.length > 0 ? (
