@@ -508,7 +508,13 @@ const CONTACT_WORDS = new Set([
 /** Words that name a distinct outcome of contacting the bank — a new card, a
  *  dispute, a freeze — rather than the contact itself. A step naming one is
  *  a different action from "call your bank", even when it shares the channel
- *  words ("bank", "card"). */
+ *  words ("bank", "card"). Matching against this set is EXACT word equality
+ *  (see sameActionAsPrimary): the loose stem/prefix match must never be used
+ *  here — "suspicious" shares a 4-letter prefix with "suspended" and would
+ *  misfire on nearly every backend step, which mentions the suspicious
+ *  message. The set already lists the inflected forms that matter
+ *  (freeze/frozen, cancel/cancelled, suspend/suspended), so exact equality
+ *  loses nothing. */
 const DISTINCT_OBJECTS = new Set([
   'new', 'replacement', 'replace', 'reissue', 'dispute', 'freeze', 'frozen',
   'unfreeze', 'cancel', 'cancelled', 'block', 'blocked', 'report', 'refund',
@@ -529,10 +535,14 @@ const DISTINCT_OBJECTS = new Set([
 function sameActionAsPrimary(step: string, primaryAction: string): boolean {
   const primaryWords = contentWords(primaryAction);
   const stepWords = contentWords(step);
+  // Exact equality only: wordsMatch would match "suspicious" against
+  // "suspended" (stem "suspiciou" vs "suspend", shared prefix "susp" = 4),
+  // so the guard fired on nearly every backend step and the contact-repeat
+  // dedupe stopped working. The shared-words counting below still uses
+  // wordsMatch — that part is correct, because it measures overlap with the
+  // primary action, not membership in a fixed outcome set.
   for (const word of stepWords) {
-    for (const object of DISTINCT_OBJECTS) {
-      if (wordsMatch(word, object)) return false;
-    }
+    if (DISTINCT_OBJECTS.has(word)) return false;
   }
   let shared = 0;
   let sharedContact = 0;

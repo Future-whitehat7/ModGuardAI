@@ -519,6 +519,78 @@ test('next steps: a step that only repeats the contact instruction, with no dist
   assert.deepEqual(card.nextSteps, ['Do not click the link']);
 });
 
+test('next steps: the live Bank SMS contact-repeat step drops against the boxed bank action', () => {
+  // Regression caught by the live PR #41 preview check: this step survived
+  // next to "Open your bank's app, or call the number on your card." — the
+  // exact repeat PR #40's polish fix 2 had removed. Root cause: the
+  // DISTINCT_OBJECTS guard used wordsMatch, and "suspicious" (in "from the
+  // suspicious message") shares a 4-letter stem prefix with "suspended"
+  // ("suspiciou" vs "suspend"), so the guard fired and the step was kept.
+  // The guard now uses exact equality, so "suspicious" no longer matches
+  // any distinct outcome and the repeat drops.
+  const card = normalizeMessageResult({
+    verdict: 'Scam',
+    scamType: 'Bank scam',
+    summary: 'Your account is locked.',
+    redFlags: ['Urgent account action.'],
+    nextSteps: [
+      'If you are concerned about your Chase account, contact Chase directly using the official phone number on your bank card or their official website (do not use any contact information from the suspicious message)',
+      'Do not click the link.',
+    ],
+  });
+  assert.equal(card.status, 'complete');
+  assert.deepEqual(card.nextSteps, ['Do not click the link']);
+});
+
+test('next steps: "suspicious" alone never counts as a distinct outcome', () => {
+  // The same false positive in miniature: a step that repeats the primary
+  // action and only mentions the suspicious message must drop — "suspicious"
+  // is not a distinct outcome, and must not trip the DISTINCT_OBJECTS guard.
+  const card = normalizeMessageResult({
+    verdict: 'Scam',
+    scamType: 'Bank scam',
+    summary: 'Your account is locked.',
+    redFlags: ['Urgent account action.'],
+    nextSteps: ['Contact your bank on the number on your card — ignore the suspicious message', 'Do not click the link.'],
+  });
+  assert.equal(card.status, 'complete');
+  assert.deepEqual(card.nextSteps, ['Do not click the link']);
+});
+
+test('next steps: distinct-outcome keeps still pass after the exact-equality guard fix', () => {
+  // Each step is checked in its own card: two near-identical steps in one
+  // card collapse against each other, which is correct dedupe, not the bug.
+  const newCard = normalizeMessageResult({
+    verdict: 'Scam',
+    scamType: 'Bank scam',
+    summary: 'Your account is locked.',
+    redFlags: ['Urgent account action.'],
+    nextSteps: ['Ask your bank to issue a new card', 'Do not click the link.'],
+  });
+  assert.equal(newCard.status, 'complete');
+  assert.ok(newCard.nextSteps.some((step) => step.includes('issue a new card')));
+
+  const freeze = normalizeMessageResult({
+    verdict: 'Scam',
+    scamType: 'Bank scam',
+    summary: 'Your account is locked.',
+    redFlags: ['Urgent account action.'],
+    nextSteps: ['Ask your bank to freeze your card', 'Do not click the link.'],
+  });
+  assert.equal(freeze.status, 'complete');
+  assert.ok(freeze.nextSteps.some((step) => step.includes('freeze your card')));
+
+  const report = normalizeMessageResult({
+    verdict: 'Scam',
+    scamType: 'Employment scam / Impersonation scam',
+    summary: 'Fake job offer.',
+    redFlags: ['Impersonation of a well-known company (Amazon).'],
+    nextSteps: ['Report the message to Amazon through its official site.'],
+  });
+  assert.equal(report.status, 'complete');
+  assert.ok(report.nextSteps.some((step) => step.includes('Report the message')));
+});
+
 test('disclaimer: "guidance, not a guarantee" is a card footer, never an unverified item', () => {
   const source = readFileSync(new URL('../src/components/scamcheck/ScamChecker.tsx', import.meta.url), 'utf8');
   const verdictStart = source.indexOf('function MessageVerdict');
