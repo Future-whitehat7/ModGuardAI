@@ -57,7 +57,7 @@ export const LandingPage = () => {
             </p>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
               <Link className="btn-accent" to="/scamcheck">Check a message — free, no account</Link>
-              <Link className="btn-ghost" to="/impersonation-check">Impersonation Check, $199</Link>
+              <Link className="btn-ghost" to="/impersonation-check">Impersonation Check, $199 one-time</Link>
             </div>
           </div>
           <div className="hero-emblem" aria-hidden="true">
@@ -188,7 +188,7 @@ export const LandingPage = () => {
               <h3 className="display text-3xl text-ice">Impersonation Check</h3>
               <p className="tier-price">$199 one-time</p>
               <p className="mt-3 leading-relaxed text-frost">We read the accounts and ads you submit. We do not search every platform, and we do not remove accounts.</p>
-              <Link className="offer-link" to="/impersonation-check">Start the $199 check</Link>
+              <Link className="offer-link" to="/impersonation-check">Start the $199 one-time check</Link>
             </article>
           </div>
         </div>
