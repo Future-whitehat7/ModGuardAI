@@ -23,5 +23,4 @@ export const sectionLines = {
   updates: 'Send us a note about new tools or integrations.',
   join: 'Leave your name and the kind of help you want to give.',
   sponsor: 'Supporter, hackathon, or founding. Pricing is on request.',
-  card: 'Example card. Daily games are coming soon; this is not a real score.',
 } as const;
