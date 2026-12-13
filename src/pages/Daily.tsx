@@ -24,7 +24,7 @@ export function Daily() {
   return (
     <article className="page-wrap mx-auto w-full max-w-6xl px-4 sm:px-6">
       <img className="daily-mark" src="/brand/modguard-mark-96.png" alt="" />
-      <p className="eyebrow">ModGuard Daily</p>
+      <p className="eyebrow">Signal · ModGuard Daily</p>
       <h1 className="display section-display mt-4 text-ice">The public record.</h1>
       <p className="hero-lede">
         Cybersecurity and AI news. Every card links to the original. The reporting below isn’t written by ModGuard.
