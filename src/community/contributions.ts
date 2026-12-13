@@ -99,7 +99,7 @@ export const CONTRIBUTION_CARDS: ContributionCard[] = [
 ];
 
 export const START_THIS_WEEK = [
-  { title: 'Join the list', href: '#waitlist-form', detail: 'Name and email. The invite comes when the channel opens.' },
+  { title: 'Join the list', href: '#waitlist-form', detail: 'Name and email. We write when there is something new to try.' },
   { title: 'Pass the skill check', href: '#five', detail: 'Twelve questions. A pass can earn the Member badge.' },
   { title: 'Send one sourced note', href: '#contribution-form', detail: 'A redacted report, a resource, or a warning with a public link.' },
 ];

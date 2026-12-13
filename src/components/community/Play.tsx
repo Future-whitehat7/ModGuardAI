@@ -5,7 +5,6 @@ import { Protected } from './Protected';
 import { RealOrAi } from './RealOrAi';
 import { ScamDuel } from './ScamDuel';
 import { ScamStories } from './ScamStories';
-import { Squads } from './Squads';
 
 const loop = ['Play daily', 'Spot scams', 'A checked find can reach Daily'];
 
@@ -58,7 +57,6 @@ export function Play() {
         <ScamStories />
         <ScamDuel habit={habit} onHabit={save} level={level} />
         <RealOrAi habit={habit} onHabit={save} level={level} />
-        <Squads />
         <Protected />
       </div>
     </section>

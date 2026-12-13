@@ -14,7 +14,7 @@ export const ONBOARDING_STEPS: OnboardingStep[] = [
     time: '~1 min',
     instructions: [
       'Read the welcome, then leave your name and email.',
-      'You get the chat invite when the channel opens.',
+      'We write when there is something new to try.',
     ],
     action: 'Join the list',
     href: '#waitlist-form',
