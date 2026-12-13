@@ -13,7 +13,7 @@ const links = [
   { label: 'Give back', href: '/give-back' },
   { label: 'Community', href: '/community' },
   { label: 'Defence drill', href: '/defence-drill' },
-  { label: 'AI Scam Shield Playbook', href: PLAYBOOK_URL, external: true },
+  { label: 'ModGuard Scam Defense Playbook', href: PLAYBOOK_URL, external: true },
 ];
 
 export function MarketingFooter() {
@@ -25,7 +25,7 @@ export function MarketingFooter() {
             <Logo surface="light" />
           </Link>
           <p className="mt-5 max-w-md text-base leading-relaxed text-frost">
-            ModGuard AI is an AI safety studio. ScamCheck is the first live tool: a free AI scam checker.
+            ModGuard AI is an AI safety studio. ScamCheck is a free AI scam checker. Impersonation Check is live for creators.
           </p>
           <Link to="/scamcheck" className="mt-5 inline-flex min-h-12 items-center text-sm text-accent">
             Open ScamCheck

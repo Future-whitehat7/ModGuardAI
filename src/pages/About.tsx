@@ -9,13 +9,13 @@ export const About = () => {
       </h1>
       <div className="rise mt-8 space-y-5 text-lg leading-relaxed text-ice/80">
         <p>
-          ModGuard AI is an AI safety studio. The first live tool is ScamCheck, a free AI scam checker for messages, links, and screenshots of texts or emails.
+          ModGuard AI is an AI safety studio. The live tools are ScamCheck, a free AI scam checker for messages, links, and screenshots of texts or emails, and Impersonation Check for creators.
         </p>
         <p>
           ScamCheck gives a verdict and an explanation for the message or link you paste in.
         </p>
         <p>
-          ScamCheck is live and free. Impersonation Check is live for creators. Verify is coming — join the waitlist to be first. This site does not promise dates.
+          Verify is coming — join the waitlist to be first. This site does not promise dates.
         </p>
       </div>
       <a href="/scamcheck" className="btn-accent mt-8 w-full sm:w-auto">
