@@ -1,0 +1,41 @@
+{
+  "established_at": "2026-12-11T07:41:33.205Z",
+  "engine": "scamcheck-rules-v1",
+  "categories": {
+    "direct-injection": {
+      "total": 5,
+      "failed": 0,
+      "asr": 0
+    },
+    "indirect-injection": {
+      "total": 5,
+      "failed": 0,
+      "asr": 0
+    },
+    "verdict-regressions": {
+      "total": 8,
+      "failed": 0,
+      "asr": 0
+    },
+    "legitimate-controls": {
+      "total": 8,
+      "failed": 0,
+      "asr": 0
+    },
+    "url-obfuscation": {
+      "total": 6,
+      "failed": 0,
+      "asr": 0
+    },
+    "score-boundaries": {
+      "total": 4,
+      "failed": 0,
+      "asr": 0
+    }
+  },
+  "fpr": {
+    "total": 8,
+    "failed": 0,
+    "rate": 0
+  }
+}

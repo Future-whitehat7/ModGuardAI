@@ -5,7 +5,8 @@
   "type": "module",
   "scripts": {
     "test": "node --test",
-    "check": "node --check src/risk-engine.mjs"
+    "check": "node --check src/risk-engine.mjs",
+    "eval": "node security-evals/run_eval.mjs"
   },
   "engines": {
     "node": ">=20"

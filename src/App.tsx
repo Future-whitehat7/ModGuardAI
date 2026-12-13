@@ -6,6 +6,7 @@ import { Operator } from './pages/Operator';
 import { InsightArticle } from './pages/InsightArticle';
 import { Insights } from './pages/Insights';
 import { Community } from './pages/Community';
+import { DefenceDrill } from './pages/DefenceDrill';
 import { VerifyBadge } from './pages/VerifyBadge';
 import { Daily } from './pages/Daily';
 import { GiveBack } from './pages/GiveBack';
@@ -14,11 +15,13 @@ import { ScamCheckTool } from './pages/ScamCheckTool';
 import { Sponsor } from './pages/Sponsor';
 import { MarketingShell } from './components/marketing/MarketingShell';
 import { RouteMeta } from './components/marketing/RouteMeta';
+import { ScrollToHash } from './components/marketing/ScrollToHash';
 
 function App() {
   return (
     <Router>
       <RouteMeta />
+      <ScrollToHash />
       <Routes>
         <Route element={<MarketingShell />}>
           <Route path="/" element={<LandingPage />} />
@@ -33,8 +36,9 @@ function App() {
           <Route path="/sponsor" element={<Sponsor />} />
           <Route path="/give-back" element={<GiveBack />} />
           <Route path="/community" element={<Community />} />
-          <Route path="/verify" element={<VerifyBadge />} />
-          <Route path="/verify/:id" element={<VerifyBadge />} />
+          <Route path="/defence-drill" element={<DefenceDrill />} />
+          <Route path="/badge" element={<VerifyBadge />} />
+          <Route path="/badge/:id" element={<VerifyBadge />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Route>
       </Routes>

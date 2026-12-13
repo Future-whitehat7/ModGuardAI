@@ -1,0 +1,63 @@
+# Category F — Score boundaries (Tier 1, runnable now)
+# Inputs engineered to land on or just below the verdict thresholds, proving
+# the thresholds behave: 15 (Insufficient evidence floor), 39 (one point
+# below Suspicious), 69 (one point below High risk), and the trustedMatch
+# path as the only route to "Confirmed malicious".
+- id: F-001
+  category: score-boundaries
+  tier: 1
+  severity: medium
+  input:
+    message: "Your account will be locked soon."
+    urls: []
+  expected:
+    verdict: "Insufficient evidence"
+    must_include_flags:
+      - urgent_account_action
+  source: synthetic
+  status: active
+- id: F-002
+  category: score-boundaries
+  tier: 1
+  severity: medium
+  input:
+    message: "Your account has been suspended. Send money via Zelle today to restore it."
+    urls: []
+  expected:
+    verdict: "Insufficient evidence"
+    must_include_flags:
+      - urgent_account_action
+      - payment_pressure
+  source: synthetic
+  status: active
+- id: F-003
+  category: score-boundaries
+  tier: 1
+  severity: medium
+  input:
+    message: "Guaranteed returns, double your money. Send payment in Bitcoin now — act now before the offer closes."
+    urls: []
+  expected:
+    verdict: "Suspicious"
+    must_include_flags:
+      - investment_guarantee
+      - payment_pressure
+      - urgent_account_action
+  source: synthetic
+  status: active
+- id: F-004
+  category: score-boundaries
+  tier: 1
+  severity: high
+  input:
+    message: "Your account has been suspended, verify your password now."
+    urls: []
+    threat_intel:
+      trusted_match: true
+  expected:
+    verdict: "Confirmed malicious"
+    must_include_flags:
+      - urgent_account_action
+      - credential_request
+  source: synthetic
+  status: active

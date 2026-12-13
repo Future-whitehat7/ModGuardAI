@@ -1,4 +1,4 @@
-import { SCAMCHECK_LABEL, SCAMCHECK_URL } from '../components/marketing/site';
+import { SCAMCHECK_LABEL } from '../components/marketing/site';
 
 export const About = () => {
   return (
@@ -9,27 +9,27 @@ export const About = () => {
       </h1>
       <div className="rise mt-8 space-y-5 text-lg leading-relaxed text-ice/80">
         <p>
-          ModGuard AI is an AI safety studio. The first live tool is ScamCheck, a free AI scam checker for messages, links, and screenshots of texts or emails.
+          ModGuard AI is an AI safety studio. The live tools are ScamCheck, a free AI scam checker for messages, links, and screenshots of texts or emails, and Impersonation Check for creators.
         </p>
         <p>
-          A check returns an AI verdict. Links are also compared with known-phishing blocklists from OpenPhish and Phishing Army. ScamCheck includes a newsletter.
+          ScamCheck gives a verdict and an explanation for the message or link you paste in.
         </p>
         <p>
-          Other work is in research. This site does not describe unreleased tools, and it does not promise dates.
+          Verify is coming — join the waitlist to be first. This site does not promise dates.
         </p>
       </div>
-      <a href={SCAMCHECK_URL} className="btn-accent mt-8 w-full sm:w-auto">
+      <a href="/scamcheck" className="btn-accent mt-8 w-full sm:w-auto">
         {SCAMCHECK_LABEL}
       </a>
 
       <section id="contact" className="mt-16 border-t border-ice/10 pt-12">
         <p className="eyebrow">Contact</p>
-        <h2 className="rise display mt-4 text-3xl text-ice">Use the live tool</h2>
+        <h2 className="rise display mt-4 text-3xl text-ice">Email us</h2>
         <p className="rise mt-4 text-lg leading-relaxed text-ice/80">
-          ScamCheck is the shipped product. Open it to run a check or join the newsletter.
+          Questions, feedback, or something to report — email us.
         </p>
-        <a href={SCAMCHECK_URL} className="btn-ghost mt-6 w-full sm:w-auto">
-          scamcheck.modguardai.org
+        <a href="mailto:samuel.Fagbamigbe@modguardai.org?subject=Contact%20ModGuardAI" className="btn-ghost mt-6 w-full sm:w-auto">
+          Email ModGuardAI
         </a>
       </section>
     </main>

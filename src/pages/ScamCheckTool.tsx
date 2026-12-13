@@ -11,7 +11,7 @@ export const ScamCheckTool = () => {
       </header>
       <ScamChecker />
       <p className="scamcheck-next">
-        Need a person checked across sites? <Link to="/impersonation-check">Impersonation Check is $199</Link>, and the form comes before payment.
+        Need a person checked across sites? <Link to="/impersonation-check">Impersonation Check is $199 one-time</Link>, and the form comes before payment.
       </p>
     </article>
   );

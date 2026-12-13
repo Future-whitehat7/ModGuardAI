@@ -8,7 +8,7 @@ export const SCAMCHECK_LABEL = 'ScamCheck';
 export const DEFAULT_TITLE = 'ModGuard AI — Free AI Scam Checker | ScamCheck';
 
 export const DEFAULT_DESCRIPTION =
-  'Check if a message is a scam. ModGuard ScamCheck is a free AI scam checker for texts, emails, and links, with an AI verdict and phishing link checks against OpenPhish and Phishing Army.';
+  'Check if a message is a scam. ModGuard ScamCheck is a free AI scam checker for texts, emails, and links. ScamCheck gives a verdict and an explanation for the message or link you paste in.';
 
 export interface RouteMeta {
   title: string;
@@ -25,7 +25,7 @@ export function metaForPath(pathname: string): RouteMeta {
     return {
       title: 'About ModGuard AI | ScamCheck',
       description:
-        'ModGuard AI is an AI safety studio. ScamCheck, a free AI scam checker, is the first live tool. Impersonation Check verifies accounts and ads you send. $199 one-time.',
+        'ModGuard AI is an AI safety studio. ScamCheck is a free AI scam checker. Impersonation Check verifies accounts and ads you send. $199 one-time.',
     };
   }
   if (path === '/scamcheck') {
@@ -73,7 +73,7 @@ export function metaForPath(pathname: string): RouteMeta {
     return {
       title: 'ModGuard Daily | ModGuard AI',
       description:
-        'Public cybersecurity and AI reporting, posts from public platforms, a prompt generator, and sponsor placements. Every item links to its source.',
+        'Signal — ModGuardAI’s daily intelligence: public cybersecurity and AI reporting, posts from public platforms, a prompt generator, and sponsor placements. Every item links to its source.',
     };
   }
   if (path === '/give-back') {
@@ -83,7 +83,7 @@ export function metaForPath(pathname: string): RouteMeta {
         'The Give back hiring principle for early-career community members. It is a stated principle, not a contract. The hire log lists only confirmed hires.',
     };
   }
-  if (path === '/verify' || path.startsWith('/verify/')) {
+  if (path === '/badge' || path.startsWith('/badge/')) {
     return {
       title: 'Verify a badge | ModGuard AI',
       description: 'Check a ModGuard skill badge. A valid result shows the tier, the contribution, and the date. It is not an accredited certification.',
@@ -96,7 +96,7 @@ export function metaForPath(pathname: string): RouteMeta {
     return {
       title: 'Community | ModGuard AI',
       description:
-        'The ModGuard community: a doorway task, partnerships, and sponsorship inquiries. Sponsorship pricing is on request.',
+        'The ModGuard community: practice the checks, use the free tools, and contribute work the team can review.',
     };
   }
   if (path === '/sponsor') {

@@ -1,45 +1,23 @@
-import { useEffect, useState, type ReactNode } from 'react';
-import { SCAMCHECK_FAQ_URL } from '../../config/platform';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
+import {
+  CheckFailure,
+  INCOMPLETE_HEADING,
+  failureFromStatus,
+  normalizeMessageResult,
+  normalizeStatementResult,
+  serviceFailure,
+  type CardTone,
+  type MessageCard,
+  type StatementCard,
+} from '../../lib/scamcheckResult';
 
 type CheckMode = 'text' | 'link' | 'call' | 'shot';
 type CheckStep = 'message' | 'statement';
 
-interface CheckedLink {
-  url: string;
-  listed: boolean;
-  source?: string;
-  flags?: string[];
-}
-
-interface MessageResult {
-  verdict: string;
-  scamType: string;
-  confidence: number;
-  summary: string;
-  redFlags: string[];
-  nextSteps: string[];
-  links?: CheckedLink[];
-}
-
-interface ChargeLine {
-  merchant: string;
-  amount: string;
-  date?: string;
-  flag: string;
-  reason: string;
-}
-
-interface StatementResult {
-  verdict: string;
-  summary: string;
-  charges: ChargeLine[];
-  nextSteps: string[];
-}
-
 const MODES: { id: CheckMode; label: string }[] = [
   { id: 'text', label: 'Text' },
   { id: 'link', label: 'Link' },
-  { id: 'call', label: 'Call' },
+  { id: 'call', label: 'Call transcript' },
   { id: 'shot', label: 'Screenshot' },
 ];
 
@@ -76,8 +54,9 @@ const STATEMENT_SAMPLES: { label: string; text: string }[] = [
   },
 ];
 
-const FLAG_ORDER = ['Unknown', 'Duplicate', 'Trial conversion', 'Recurring', 'Normal'];
-const MESSAGE_WAIT = ['Reading message…', 'Checking links against blocklists…', 'Writing your verdict…'];
+const MESSAGE_WAIT = ['Reading message…', 'Checking links…', 'Writing your verdict…'];
+const MESSAGE_LIMIT = 6000;
+const STATEMENT_LIMIT = 8000;
 
 function placeholderFor(mode: CheckMode): string {
   switch (mode) {
@@ -96,17 +75,10 @@ function placeholderFor(mode: CheckMode): string {
   }
 }
 
-function verdictClass(verdict: string): string {
-  const name = verdict.toLowerCase();
-  if (name === 'scam' || name.includes('fraud')) return 'verdict-scam';
-  if (name === 'safe' || name.includes('clean')) return 'verdict-safe';
+function toneClass(tone: CardTone): string {
+  if (tone === 'scam') return 'verdict-scam';
+  if (tone === 'clear') return 'verdict-safe';
   return 'verdict-review';
-}
-
-function linkNote(link: CheckedLink): string {
-  if (link.listed) return link.source ? `on ${link.source}` : 'on a phishing blocklist';
-  if (link.flags && link.flags.length > 0) return link.flags.join(' · ');
-  return 'not on phishing blocklists';
 }
 
 async function readImage(file: File): Promise<string> {
@@ -123,15 +95,46 @@ async function readImage(file: File): Promise<string> {
   return result;
 }
 
-async function runCheck(kind: CheckStep, text: string, image?: string): Promise<MessageResult & StatementResult> {
-  const response = await fetch('/api/scamcheck', {
-    method: 'POST',
-    headers: { 'content-type': 'application/json' },
-    body: JSON.stringify(image ? { kind, text, image } : { kind, text }),
-  });
-  const data = (await response.json().catch(() => ({}))) as { error?: string };
-  if (!response.ok) throw new Error(data.error || 'Something went wrong');
-  return data as MessageResult & StatementResult;
+async function runCheck(kind: CheckStep, text: string, image?: string): Promise<unknown> {
+  let response: Response;
+  try {
+    response = await fetch('/api/scamcheck', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify(image ? { kind, text, image } : { kind, text }),
+    });
+  } catch {
+    // Network error or timeout: the check itself failed, not the input.
+    throw serviceFailure();
+  }
+  const data: unknown = await response.json().catch(() => null);
+  if (!response.ok) {
+    const message =
+      data !== null && typeof data === 'object' && 'error' in data && typeof (data as { error: unknown }).error === 'string'
+        ? (data as { error: string }).error
+        : 'Something went wrong';
+    throw failureFromStatus(response.status, message);
+  }
+  if (data === null) throw serviceFailure();
+  return data;
+}
+
+/** Three visible steps: choose, paste, result. The current step is marked. */
+function StepIndicator({ step }: { step: 1 | 2 | 3 }) {
+  const steps = [
+    { number: 1 as const, label: 'Choose' },
+    { number: 2 as const, label: 'Paste' },
+    { number: 3 as const, label: 'Result' },
+  ];
+  return (
+    <ol className="check-steps-indicator" aria-label="How a check works">
+      {steps.map((item) => (
+        <li key={item.number} aria-current={step === item.number ? 'step' : undefined} className={step === item.number ? 'current' : step > item.number ? 'done' : ''}>
+          <span aria-hidden="true">{item.number}</span> {item.label}
+        </li>
+      ))}
+    </ol>
+  );
 }
 
 export function ScamChecker() {
@@ -144,13 +147,12 @@ export function ScamChecker() {
           Message
         </button>
         <button type="button" role="tab" aria-selected={step === 'statement'} className={step === 'statement' ? 'on' : ''} onClick={() => setStep('statement')}>
-          Statement
+          Card statement
         </button>
       </div>
       {step === 'message' ? <MessageCheck /> : <StatementCheck />}
       <p className="check-privacy">
-        We don&apos;t store your messages. ScamCheck analyzes them for the result and does not save them to a database.{' '}
-        <a href={SCAMCHECK_FAQ_URL}>How a check is handled</a>
+        <strong>How a check is handled.</strong> Your message is sent to ModGuardAI&rsquo;s check service for this check. Links are checked against a phishing blocklist. ScamCheck gives guidance, not a guarantee.
       </p>
     </div>
   );
@@ -163,7 +165,10 @@ function MessageCheck() {
   const [busy, setBusy] = useState(false);
   const [tick, setTick] = useState(0);
   const [error, setError] = useState('');
-  const [result, setResult] = useState<MessageResult>();
+  const [serviceFailed, setServiceFailed] = useState(false);
+  const [result, setResult] = useState<MessageCard>();
+  const inputRef = useRef<HTMLTextAreaElement>(null);
+  const resultRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (!busy) return undefined;
@@ -172,13 +177,32 @@ function MessageCheck() {
     return () => window.clearInterval(timer);
   }, [busy]);
 
+  useEffect(() => {
+    if (result || serviceFailed) resultRef.current?.focus();
+  }, [result, serviceFailed]);
+
   const ready = text.trim().length > 0 || (mode === 'shot' && Boolean(image));
+  const step: 1 | 2 | 3 = result || serviceFailed ? 3 : busy ? 2 : ready ? 2 : 1;
+
+  function clearResult() {
+    setResult(undefined);
+    setError('');
+    setServiceFailed(false);
+  }
+
+  function reset() {
+    setText('');
+    setImage(undefined);
+    clearResult();
+    inputRef.current?.focus();
+  }
 
   async function onFile(file: File | undefined) {
     if (!file) return;
     try {
       setError('');
       setImage(await readImage(file));
+      clearResult();
     } catch (cause) {
       setImage(undefined);
       setError(cause instanceof Error ? cause.message : 'Could not read that screenshot.');
@@ -188,12 +212,23 @@ function MessageCheck() {
   async function submit() {
     setError('');
     setResult(undefined);
+    setServiceFailed(false);
     setBusy(true);
     try {
-      const data = await runCheck('message', text, mode === 'shot' ? image : undefined);
-      setResult(data);
+      const card = normalizeMessageResult(await runCheck('message', text, mode === 'shot' ? image : undefined));
+      if (card.status === 'incomplete') {
+        // Malformed or unreadable answer: never a verdict, never reassurance.
+        setServiceFailed(true);
+      } else {
+        setResult(card);
+      }
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : 'Something went wrong');
+      if (cause instanceof CheckFailure && cause.service) {
+        // Timeout, rate limit, or server error: the check did not complete.
+        setServiceFailed(true);
+      } else {
+        setError(cause instanceof Error ? cause.message : 'Something went wrong');
+      }
     } finally {
       setBusy(false);
     }
@@ -201,110 +236,178 @@ function MessageCheck() {
 
   return (
     <div>
-      <div className="check-tabs" role="tablist" aria-label="Input type">
-        {MODES.map((item) => (
-          <button
-            key={item.id}
-            type="button"
-            role="tab"
-            aria-selected={mode === item.id}
-            className={mode === item.id ? 'on' : ''}
-            onClick={() => setMode(item.id)}
-          >
-            {item.label}
+      <StepIndicator step={step} />
+      <section aria-labelledby="message-choose">
+        <h2 id="message-choose" className="check-section-title">1 · What are you checking?</h2>
+        <div className="check-tabs" role="tablist" aria-label="Input type">
+          {MODES.map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              role="tab"
+              aria-selected={mode === item.id}
+              className={mode === item.id ? 'on' : ''}
+              onClick={() => {
+                setMode(item.id);
+                clearResult();
+              }}
+            >
+              {item.label}
+            </button>
+          ))}
+        </div>
+      </section>
+      <section aria-labelledby="message-input">
+        <h2 id="message-input" className="check-section-title">2 · Paste it here</h2>
+        {mode === 'shot' && (
+          <label className="check-drop">
+            {image ? 'Tap to change screenshot' : 'Tap to upload a screenshot'}
+            <input
+              type="file"
+              accept="image/*"
+              onChange={(event) => {
+                void onFile(event.target.files?.[0]);
+              }}
+            />
+            {image && <img src={image} alt="Uploaded screenshot preview" />}
+          </label>
+        )}
+        <textarea
+          ref={inputRef}
+          className="check-input"
+          placeholder={placeholderFor(mode)}
+          value={text}
+          maxLength={MESSAGE_LIMIT}
+          aria-label="Message to check"
+          onChange={(event) => {
+            setText(event.target.value);
+            if (result) setResult(undefined);
+            if (error) setError('');
+            if (serviceFailed) setServiceFailed(false);
+          }}
+        />
+        <p className="check-count" aria-live="polite">
+          {text.length.toLocaleString('en-US')} / {MESSAGE_LIMIT.toLocaleString('en-US')} characters
+        </p>
+        <SampleRow label="Try a sample:">
+          {MESSAGE_SAMPLES.map((sample) => (
+            <button
+              key={sample.label}
+              type="button"
+              onClick={() => {
+                setMode(sample.mode);
+                setText(sample.text);
+                setImage(undefined);
+                clearResult();
+              }}
+            >
+              {sample.label}
+            </button>
+          ))}
+        </SampleRow>
+        <p className="check-note">
+          Only paste what you are comfortable sharing. Leave out passwords and full card numbers.
+        </p>
+        <div className="check-actions">
+          <button type="button" className="check-go" disabled={busy || !ready} onClick={() => void submit()}>
+            {busy ? MESSAGE_WAIT[tick] : 'Check this message'}
           </button>
-        ))}
-      </div>
-      {mode === 'shot' && (
-        <label className="check-drop">
-          {image ? 'Tap to change screenshot' : 'Tap to upload a screenshot'}
-          <input
-            type="file"
-            accept="image/*"
-            onChange={(event) => {
-              void onFile(event.target.files?.[0]);
-            }}
-          />
-          {image && <img src={image} alt="Uploaded screenshot preview" />}
-        </label>
-      )}
-      <textarea
-        className="check-input"
-        placeholder={placeholderFor(mode)}
-        value={text}
-        maxLength={6000}
-        aria-label="Message to check"
-        onChange={(event) => setText(event.target.value)}
-      />
-      <button type="button" className="check-go" disabled={busy || !ready} onClick={() => void submit()}>
-        {busy ? MESSAGE_WAIT[tick] : 'Check this message'}
-      </button>
-      <SampleRow label="Try a sample:">
-        {MESSAGE_SAMPLES.map((sample) => (
-          <button
-            key={sample.label}
-            type="button"
-            onClick={() => {
-              setMode(sample.mode);
-              setText(sample.text);
-              setImage(undefined);
-              setResult(undefined);
-              setError('');
-            }}
-          >
-            {sample.label}
+          <button type="button" className="check-secondary" disabled={busy || (!text && !image)} onClick={reset}>
+            Clear
           </button>
-        ))}
-      </SampleRow>
-      {error && <p className="check-error">{error}</p>}
-      {result && <MessageVerdict result={result} />}
+        </div>
+      </section>
+      <section aria-labelledby="message-result">
+        <h2 id="message-result" className="check-section-title">3 · Your result</h2>
+        {busy && (
+          <p className="check-status" role="status">{MESSAGE_WAIT[tick]}</p>
+        )}
+        {error && <p className="check-error" role="alert">{error}</p>}
+        {!busy && !error && !serviceFailed && !result && (
+          <p className="check-empty">No check yet. Paste a message above and press “Check this message” — what to do next, what we spotted, and what we couldn’t verify will appear here.</p>
+        )}
+        {serviceFailed && (
+          <div ref={resultRef}>
+            <IncompleteCheck />
+            <button type="button" className="check-secondary check-again" onClick={reset}>
+              Check another message
+            </button>
+          </div>
+        )}
+        {result && (
+          <div ref={resultRef}>
+            <MessageVerdict result={result} />
+            <button type="button" className="check-secondary check-again" onClick={reset}>
+              Check another message
+            </button>
+            <p className="check-fine">ScamCheck gives guidance, not a guarantee.</p>
+          </div>
+        )}
+      </section>
     </div>
   );
 }
 
-function MessageVerdict({ result }: { result: MessageResult }) {
+function MessageVerdict({ result }: { result: MessageCard }) {
   return (
     <div className="check-result" id="result" tabIndex={-1}>
-      <div className={`check-verdict ${verdictClass(result.verdict)}`}>
-        <p className="check-verdict-name">{result.verdict}</p>
-        <p className="check-verdict-meta">
-          <strong>{result.scamType}</strong>
-          {Number.isFinite(result.confidence) ? ` · ${Math.round(result.confidence)}% confident` : ''}
-        </p>
-        <p>{result.summary}</p>
+      <div className={`check-verdict ${toneClass(result.verdictTone)}`}>
+        <p className="check-verdict-name">{result.verdictLabel}</p>
+        {result.scamType && (
+          <p className="check-verdict-meta">
+            <strong>{result.scamType}</strong>
+          </p>
+        )}
       </div>
-      {result.redFlags?.length > 0 && (
+      <h2>What to do next</h2>
+      <p className="check-next">{result.primaryAction}</p>
+      {result.nextSteps.length > 0 && (
+        <ol>
+          {result.nextSteps.map((step) => (
+            <li key={step}>{step}</li>
+          ))}
+        </ol>
+      )}
+      {result.spotted.length > 0 && (
         <>
-          <h2>Red flags found</h2>
+          <h2>What we spotted</h2>
           <ul>
-            {result.redFlags.map((flag) => (
-              <li key={flag}>{flag}</li>
+            {result.spotted.map((point) => (
+              <li key={point}>{point}</li>
             ))}
           </ul>
         </>
       )}
-      {result.links && result.links.length > 0 && (
-        <>
-          <h2>Links checked</h2>
-          <ul>
-            {result.links.map((link) => (
-              <li key={link.url}>
-                <code>{link.url}</code> — {linkNote(link)}
-              </li>
-            ))}
-          </ul>
-        </>
+      <h2>What we couldn’t verify</h2>
+      <ul>
+        {result.notVerified.map((line) => (
+          <li key={line}>{line}</li>
+        ))}
+      </ul>
+      <h2>Threat intelligence</h2>
+      {result.links.length > 0 ? (
+        <ul className="check-links">
+          {result.links.map((link) => (
+            <li key={link.url}>
+              <code>{link.url}</code>{' — '}{link.note}
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p>No links in this message to check.</p>
       )}
-      {result.nextSteps?.length > 0 && (
-        <>
-          <h2>Your next steps</h2>
-          <ol>
-            {result.nextSteps.map((step) => (
-              <li key={step}>{step}</li>
-            ))}
-          </ol>
-        </>
-      )}
+    </div>
+  );
+}
+
+/** Timeout, rate limit, or an unreadable answer. Never a verdict, never reassurance. */
+function IncompleteCheck() {
+  return (
+    <div className="check-result check-incomplete" id="result" tabIndex={-1}>
+      <h2>{INCOMPLETE_HEADING}</h2>
+      <p>Something went wrong on our side, or the answer came back unreadable. Don’t treat this as a clean bill of health.</p>
+      <h2>What to do instead</h2>
+      <p className="check-next">Contact the company through a channel you already trust — not a link or number in this message.</p>
       <p className="check-fine">ScamCheck gives guidance, not a guarantee.</p>
     </div>
   );
@@ -315,13 +418,37 @@ function StatementCheck() {
   const [image, setImage] = useState<string>();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
-  const [result, setResult] = useState<StatementResult>();
+  const [serviceFailed, setServiceFailed] = useState(false);
+  const [result, setResult] = useState<StatementCard>();
+  const inputRef = useRef<HTMLTextAreaElement>(null);
+  const resultRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (result || serviceFailed) resultRef.current?.focus();
+  }, [result, serviceFailed]);
+
+  const ready = text.trim().length > 0 || Boolean(image);
+  const step: 1 | 2 | 3 = result || serviceFailed ? 3 : busy ? 2 : ready ? 2 : 1;
+
+  function clearResult() {
+    setResult(undefined);
+    setError('');
+    setServiceFailed(false);
+  }
+
+  function reset() {
+    setText('');
+    setImage(undefined);
+    clearResult();
+    inputRef.current?.focus();
+  }
 
   async function onFile(file: File | undefined) {
     if (!file) return;
     try {
       setError('');
       setImage(await readImage(file));
+      clearResult();
     } catch (cause) {
       setImage(undefined);
       setError(cause instanceof Error ? cause.message : 'Could not read that screenshot.');
@@ -331,104 +458,150 @@ function StatementCheck() {
   async function submit() {
     setError('');
     setResult(undefined);
+    setServiceFailed(false);
     setBusy(true);
     try {
-      setResult(await runCheck('statement', text, image));
+      const card = normalizeStatementResult(await runCheck('statement', text, image));
+      if (card.status === 'incomplete') {
+        setServiceFailed(true);
+      } else {
+        setResult(card);
+      }
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : 'Something went wrong');
+      if (cause instanceof CheckFailure && cause.service) {
+        setServiceFailed(true);
+      } else {
+        setError(cause instanceof Error ? cause.message : 'Something went wrong');
+      }
     } finally {
       setBusy(false);
     }
   }
 
-  const charges = [...(result?.charges ?? [])].sort((left, right) => {
-    const rank = (flag: string) => {
-      const index = FLAG_ORDER.indexOf(flag);
-      return index === -1 ? FLAG_ORDER.length : index;
-    };
-    return rank(left.flag) - rank(right.flag);
-  });
-
   return (
     <div>
-      <label className="check-drop">
-        {image ? 'Change statement screenshot' : 'Upload a statement screenshot (optional)'}
-        <input
-          type="file"
-          accept="image/*"
+      <StepIndicator step={step} />
+      <section aria-labelledby="statement-choose">
+        <h2 id="statement-choose" className="check-section-title">1 · A card or bank statement</h2>
+        <p className="check-note">Paste the statement lines, or upload a screenshot — either works. Remove your name and full card number first.</p>
+      </section>
+      <section aria-labelledby="statement-input">
+        <h2 id="statement-input" className="check-section-title">2 · Paste it here</h2>
+        <label className="check-drop">
+          {image ? 'Change statement screenshot' : 'Upload a statement screenshot (optional)'}
+          <input
+            type="file"
+            accept="image/*"
+            onChange={(event) => {
+              void onFile(event.target.files?.[0]);
+            }}
+          />
+          {image && <img src={image} alt="Uploaded statement preview" />}
+        </label>
+        {image && (
+          <SampleRow label="">
+            <button type="button" onClick={() => setImage(undefined)}>
+              Remove screenshot
+            </button>
+          </SampleRow>
+        )}
+        <textarea
+          ref={inputRef}
+          className="check-input"
+          placeholder="Paste your statement lines here (date, merchant, amount). Remove your name and full card number first."
+          value={text}
+          maxLength={STATEMENT_LIMIT}
+          aria-label="Statement text to check"
           onChange={(event) => {
-            void onFile(event.target.files?.[0]);
+            setText(event.target.value);
+            if (result) setResult(undefined);
+            if (error) setError('');
+            if (serviceFailed) setServiceFailed(false);
           }}
         />
-        {image && <img src={image} alt="Uploaded statement preview" />}
-      </label>
-      {image && (
-        <SampleRow label="">
-          <button type="button" onClick={() => setImage(undefined)}>
-            Remove screenshot
-          </button>
+        <p className="check-count" aria-live="polite">
+          {text.length.toLocaleString('en-US')} / {STATEMENT_LIMIT.toLocaleString('en-US')} characters
+        </p>
+        <SampleRow label="Try a sample:">
+          {STATEMENT_SAMPLES.map((sample) => (
+            <button
+              key={sample.label}
+              type="button"
+              onClick={() => {
+                setImage(undefined);
+                setText(sample.text);
+                clearResult();
+              }}
+            >
+              {sample.label}
+            </button>
+          ))}
         </SampleRow>
-      )}
-      <textarea
-        className="check-input"
-        placeholder="Paste your statement lines here (date, merchant, amount). Remove your name and full card number first."
-        value={text}
-        maxLength={8000}
-        aria-label="Statement text to check"
-        onChange={(event) => setText(event.target.value)}
-      />
-      <button type="button" className="check-go" disabled={busy || (!text.trim() && !image)} onClick={() => void submit()}>
-        {busy ? 'Reading your statement…' : 'Check my charges'}
-      </button>
-      <SampleRow label="Try a sample:">
-        {STATEMENT_SAMPLES.map((sample) => (
-          <button
-            key={sample.label}
-            type="button"
-            onClick={() => {
-              setImage(undefined);
-              setText(sample.text);
-              setResult(undefined);
-              setError('');
-            }}
-          >
-            {sample.label}
+        <div className="check-actions">
+          <button type="button" className="check-go" disabled={busy || (!text.trim() && !image)} onClick={() => void submit()}>
+            {busy ? 'Reading your statement…' : 'Check my charges'}
           </button>
-        ))}
-      </SampleRow>
-      {error && <p className="check-error">{error}</p>}
-      {result && (
-        <div className="check-result" id="result" tabIndex={-1}>
-          <div className={`check-verdict ${verdictClass(result.verdict)}`}>
-            <p className="check-verdict-name">{result.verdict}</p>
-            <p>{result.summary}</p>
+          <button type="button" className="check-secondary" disabled={busy || (!text && !image)} onClick={reset}>
+            Clear
+          </button>
+        </div>
+      </section>
+      <section aria-labelledby="statement-result">
+        <h2 id="statement-result" className="check-section-title">3 · Your result</h2>
+        {busy && (
+          <p className="check-status" role="status">Reading your statement…</p>
+        )}
+        {error && <p className="check-error" role="alert">{error}</p>}
+        {!busy && !error && !serviceFailed && !result && (
+          <p className="check-empty">No check yet. Paste your statement lines above and press “Check my charges” — what to do next, what we spotted, and what we couldn’t verify will appear here.</p>
+        )}
+        {serviceFailed && (
+          <div ref={resultRef}>
+            <IncompleteCheck />
+            <button type="button" className="check-secondary check-again" onClick={reset}>
+              Check another statement
+            </button>
           </div>
-          {charges.length > 0 && (
-            <>
-              <h2>Charges found</h2>
+        )}
+        {result && (
+          <div ref={resultRef}>
+            <div className="check-result" id="result" tabIndex={-1}>
+              <div className={`check-verdict ${toneClass(result.verdictTone)}`}>
+                <p className="check-verdict-name">{result.verdictLabel}</p>
+              </div>
+              <h2>What to do next</h2>
+              <p className="check-next">{result.primaryAction}</p>
+              {result.nextSteps.length > 0 && (
+                <ol>
+                  {result.nextSteps.map((step) => (
+                    <li key={step}>{step}</li>
+                  ))}
+                </ol>
+              )}
+              {result.spotted.length > 0 && (
+                <>
+                  <h2>What we spotted</h2>
+                  <ul>
+                    {result.spotted.map((point) => (
+                      <li key={point}>{point}</li>
+                    ))}
+                  </ul>
+                </>
+              )}
+              <h2>What we couldn’t verify</h2>
               <ul>
-                {charges.map((charge) => (
-                  <li key={`${charge.date ?? ''}-${charge.merchant}-${charge.amount}`}>
-                    <strong>{charge.flag}</strong>: {charge.merchant} {charge.amount}
-                    {charge.date ? ` (${charge.date})` : ''} — {charge.reason}
-                  </li>
+                {result.notVerified.map((line) => (
+                  <li key={line}>{line}</li>
                 ))}
               </ul>
-            </>
-          )}
-          {result.nextSteps?.length > 0 && (
-            <>
-              <h2>What to do next</h2>
-              <ol>
-                {result.nextSteps.map((step) => (
-                  <li key={step}>{step}</li>
-                ))}
-              </ol>
-            </>
-          )}
-          <p className="check-fine">This is guidance, not a guarantee. Only your bank can confirm fraud.</p>
-        </div>
-      )}
+            </div>
+            <button type="button" className="check-secondary check-again" onClick={reset}>
+              Check another statement
+            </button>
+            <p className="check-fine">ScamCheck gives guidance, not a guarantee.</p>
+          </div>
+        )}
+      </section>
     </div>
   );
 }

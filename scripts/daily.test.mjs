@@ -2,8 +2,8 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { excerpt, fromBluesky, fromHackerNews, fromReddit, fromX, keepBuzz } from '../netlify/functions/lib/buzz.mjs';
 import { keepPublicPost } from '../src/lib/buzzQuality.ts';
-import { cleanText, dailyCategory, freshness, isDailyRelevant, isPublishable, rankDaily, sponsoredCard, strongStats } from '../src/lib/daily.ts';
-import { buildPrompt } from '../src/lib/prompts.ts';
+import { cleanText, dailyCategory, feedProgress, freshness, isDailyRelevant, isPublishable, pageFeed, rankDaily, sponsoredCard, strongStats } from '../src/lib/daily.ts';
+import { PROMPT_PRESETS, buildAdvancedPrompt, buildPrompt } from '../src/lib/prompts.ts';
 
 test('daily categories follow the headline, and an unrelated title stays unlabeled', () => {
   assert.equal(dailyCategory({ title: 'Ransomware crew lists a hospital', summary: '', tag: 'Cyber' }), 'Cybersecurity');
@@ -96,4 +96,67 @@ test('a prompt includes the chosen task and the supplied context', () => {
   assert.match(prompt, /Do not invent/);
   const empty = buildPrompt('threat', '   ');
   assert.match(empty, /No extra context/);
+});
+
+test('an advanced prompt composes role, depth, format, tone, and guardrails', () => {
+  const prompt = buildAdvancedPrompt({
+    role: 'soc',
+    goal: 'threat',
+    depth: 'deep',
+    format: 'Step by step',
+    tone: 'Brief',
+    context: 'A supplier changed bank details by email.',
+  });
+  assert.match(prompt, /SOC analyst/);
+  assert.match(prompt, /Threat-model/);
+  assert.match(prompt, /Deep/);
+  assert.match(prompt, /Step by step/);
+  assert.match(prompt, /Brief/);
+  assert.match(prompt, /supplier changed bank details/);
+  assert.match(prompt, /Stay defensive/);
+  assert.match(prompt, /Do not promise a guaranteed outcome/);
+  assert.match(prompt, /next three actions/);
+  const exec = buildAdvancedPrompt({ role: 'executive', goal: 'incident', depth: 'quick', format: 'Briefing', tone: 'Formal', context: 'A supplier changed bank details.' });
+  assert.match(exec, /an Executive/);
+  const person = buildAdvancedPrompt({ role: 'individual', goal: 'phishing', depth: 'quick', format: 'Checklist', tone: 'Plain', context: 'A text about a package.' });
+  assert.match(person, /an Individual/);
+  const empty = buildAdvancedPrompt({ role: 'executive', goal: 'incident', depth: 'quick', format: 'Briefing', tone: 'Formal', context: '   ' });
+  assert.match(empty, /No extra context/);
+});
+
+test('advanced prompt presets resolve to named starting points', () => {
+  assert.equal(PROMPT_PRESETS.length, 4);
+  const names = PROMPT_PRESETS.map((preset) => preset.name);
+  assert.ok(names.includes('Executive briefing'));
+  assert.ok(names.includes('Small-business phishing check'));
+  assert.ok(names.includes('SOC deep dive'));
+  assert.ok(names.includes('Family scam check'));
+  for (const preset of PROMPT_PRESETS) {
+    assert.doesNotThrow(() => buildAdvancedPrompt({ ...preset.input, context: '' }));
+  }
+});
+
+test('daily feed paging shows a first chunk, then more, then a clear end', () => {
+  const first = pageFeed(18, 5);
+  assert.equal(first.count, 5);
+  assert.equal(first.hasMore, true);
+  assert.equal(first.remaining, 13);
+  assert.equal(first.nextShown, 10);
+  assert.equal(first.isDone, false);
+  const last = pageFeed(18, 20);
+  assert.equal(last.count, 18);
+  assert.equal(last.hasMore, false);
+  assert.equal(last.isDone, true);
+  assert.equal(last.nextShown, 18);
+  const empty = pageFeed(0, 5);
+  assert.equal(empty.count, 0);
+  assert.equal(empty.isDone, false);
+  const short = pageFeed(3, 5);
+  assert.equal(short.count, 3);
+  assert.equal(short.isDone, true);
+});
+
+test('daily feed progress names the shown count and the total', () => {
+  assert.equal(feedProgress(5, 18), 'Showing 5 of 18');
+  assert.equal(feedProgress(18, 18), 'Showing 18 of 18');
 });

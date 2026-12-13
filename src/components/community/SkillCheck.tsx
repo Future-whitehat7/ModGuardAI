@@ -99,7 +99,7 @@ export function SkillCheck() {
   };
 
   const question = questions[index];
-  const verifyUrl = result?.badge ? `${window.location.origin}/verify?c=${encodeURIComponent(result.badge.token)}` : '';
+  const verifyUrl = result?.badge ? `${window.location.origin}/badge?c=${encodeURIComponent(result.badge.token)}` : '';
 
   return (
     <section id="five" className="community-block" aria-labelledby="skill-title">

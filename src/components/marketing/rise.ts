@@ -26,7 +26,10 @@ export function observeRises(root: ParentNode = document) {
   ensureObserver();
   const view = window.innerHeight * 0.92;
   nodes.forEach((node) => {
-    if (node.getBoundingClientRect().top < view) node.classList.add('is-in');
+    // Already in view on first paint: show at once instead of fading in from
+    // opacity 0, so the text is readable immediately. Below-fold nodes keep
+    // the scroll reveal.
+    if (node.getBoundingClientRect().top < view) node.classList.add('is-in', 'is-instant');
     else observer?.observe(node);
   });
   document.documentElement.classList.add('rise');

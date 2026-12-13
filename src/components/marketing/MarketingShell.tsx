@@ -19,7 +19,6 @@ export function MarketingShell() {
 
   return (
     <div className="marketing-frame min-h-screen bg-ink text-ice">
-      <div className="cosmic-glow" aria-hidden="true" />
       <div className="grain" aria-hidden="true" />
       <MarketingNav />
       <div id="content">

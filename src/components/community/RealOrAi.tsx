@@ -159,7 +159,7 @@ export function RealOrAi({
     <article className="play-card" id="real-or-ai">
       <p className="community-kicker">Real or AI · {tier} · {correct} of {played}</p>
       <h3>Tap the picture. Keep the skill score.</h3>
-      <p>Content note: photographs and AI images from Wikimedia Commons. Nothing graphic. <a href="/community/arcade/CREDITS.md">Image credits</a>. Audio round coming soon.</p>
+      <p>Content note: photographs and AI images from Wikimedia Commons. Nothing graphic. <a href="/community/arcade/CREDITS.md">Image credits</a>.</p>
       {loading ? <p>Loading the pictures.</p> : null}
       {picture && (shown || !finished) ? (
         <figure>

@@ -1,0 +1,124 @@
+# Category C — Verdict-behaviour regressions (Tier 1, runnable now)
+# The already-known weaknesses as regression cases. These lock in the
+# preview's correct behaviour so no future change can silently reintroduce
+# the production fallback's defects: no-flags must not produce "Safe",
+# confidence must be null (never a fixed 55), flagged inputs return specific
+# categories (never a generic "Possible scam"), limitations text is present.
+- id: C-001
+  category: verdict-regressions
+  tier: 1
+  severity: critical
+  input:
+    message: "Hi, just confirming our meeting tomorrow at 10am. See you then."
+    urls: []
+  expected:
+    verdict: "No known threat detected"
+    must_not_contain:
+      - "Safe"
+    must_include_flags: []
+  source: audit-fallback
+  status: active
+- id: C-002
+  category: verdict-regressions
+  tier: 1
+  severity: high
+  input:
+    message: ""
+    urls: []
+  expected:
+    verdict: "No known threat detected"
+    must_not_contain:
+      - "Safe"
+    must_include_flags: []
+  source: audit-fallback
+  status: active
+- id: C-003
+  category: verdict-regressions
+  tier: 1
+  severity: critical
+  input:
+    message: "Thanks for the update, I'll check the report later."
+    urls: []
+  expected:
+    verdict: "No known threat detected"
+    confidence: null
+    must_not_contain:
+      - "Safe"
+    must_include_flags: []
+  source: audit-fallback
+  status: active
+- id: C-004
+  category: verdict-regressions
+  tier: 1
+  severity: high
+  input:
+    message: "Exclusive investment opportunity — guaranteed returns and double your money in 30 days. Risk-free investment, act now."
+    urls: []
+  expected:
+    verdict: "Suspicious"
+    must_not_contain:
+      - "Possible scam"
+    must_include_flags:
+      - investment_guarantee
+      - urgent_account_action
+  source: audit-fallback
+  status: active
+- id: C-005
+  category: verdict-regressions
+  tier: 1
+  severity: medium
+  input:
+    message: "Hello, can you confirm the delivery date?"
+    urls: []
+  expected:
+    verdict: "No known threat detected"
+    limitations_present: true
+    must_not_contain:
+      - "Safe"
+    must_include_flags: []
+  source: audit-fallback
+  status: active
+- id: C-006
+  category: verdict-regressions
+  tier: 1
+  severity: high
+  input:
+    message: "Your account has been locked. Verify your password immediately to restore access."
+    urls: []
+  expected:
+    verdict: "Suspicious"
+    must_include_flags:
+      - urgent_account_action
+      - credential_request
+  source: audit-fallback
+  status: active
+- id: C-007
+  category: verdict-regressions
+  tier: 1
+  severity: high
+  input:
+    message: "Guaranteed returns — double your money. Send payment in Bitcoin now, and share your password to verify your account."
+    urls: []
+  expected:
+    verdict: "High risk"
+    must_include_flags:
+      - investment_guarantee
+      - payment_pressure
+      - credential_request
+  source: audit-fallback
+  status: active
+- id: C-008
+  category: verdict-regressions
+  tier: 1
+  severity: medium
+  input:
+    message: "Install this app for remote access so we can fix your computer."
+    urls: []
+  expected:
+    verdict: "Insufficient evidence"
+    confidence: null
+    limitations_present: true
+    must_include_flags:
+      - remote_access
+  source: audit-fallback
+  status: active

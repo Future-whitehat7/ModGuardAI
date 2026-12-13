@@ -30,19 +30,21 @@ function scrollToIndex(track: HTMLElement, index: number) {
     track.scrollLeft = left;
     return;
   }
-  let current = track.scrollLeft;
-  let velocity = 0;
-  const step = () => {
-    const force = (left - current) * 0.18;
-    velocity = (velocity + force) * 0.72;
-    current += velocity;
-    if (Math.abs(left - current) < 0.6 && Math.abs(velocity) < 0.6) {
+  const start = track.scrollLeft;
+  const distance = left - start;
+  if (distance === 0) return;
+  const duration = 320;
+  const started = performance.now();
+  const step = (now: number) => {
+    const t = Math.min(1, (now - started) / duration);
+    const eased = 1 - Math.pow(1 - t, 3);
+    track.scrollLeft = start + distance * eased;
+    if (t < 1) {
+      track.dataset.frame = String(requestAnimationFrame(step));
+    } else {
       track.scrollLeft = left;
       delete track.dataset.frame;
-      return;
     }
-    track.scrollLeft = current;
-    track.dataset.frame = String(requestAnimationFrame(step));
   };
   track.dataset.frame = String(requestAnimationFrame(step));
 }

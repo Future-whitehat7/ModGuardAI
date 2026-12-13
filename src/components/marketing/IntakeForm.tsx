@@ -143,7 +143,7 @@ export function IntakeForm() {
       onSubmit={onSubmit}
     >
       <input type="hidden" name="form-name" value="impersonation-check" />
-      <p className="honeypot">
+      <p className="honeypot" aria-hidden="true">
         <label>
           Leave this empty
           <input name="bot-field" tabIndex={-1} autoComplete="off" />
@@ -283,10 +283,9 @@ export function IntakeForm() {
         <p className="hint" id="offers-hint">
           Products, courses, or offers you actually run. Used only to compare with the accounts or ads you sent.
         </p>
-        <label className="mt-4 block text-sm text-frost" htmlFor="screenshots">
-          Screenshots of known fakes <span className="opt">Optional</span>
-        </label>
-        <input id="screenshots" className="mt-2 block min-h-12" type="file" name="screenshots" accept="image/*" />
+        <p className="hint">
+          Screenshots can&rsquo;t be attached to this form. Describe what the screenshot shows in the field above.
+        </p>
         <label className="mt-4 block text-sm text-frost" htmlFor="fan-reports">
           Have fans reported scams using your name? <span className="opt">Optional</span>
         </label>
@@ -330,7 +329,7 @@ export function IntakeForm() {
         {sending ? 'Sending…' : 'Start my check'}
       </button>
       <p className="hint form-foot">
-        Submitting this form does not charge you. The next page has Pay now for the $199 one-time check. That payment is not the Sponsors Growth tier at $199/month. After payment is verified, automated research reads the public pages you submitted, checks similar public names on the sites named on this page, and emails the notes. The report names the sites that answered. We do not remove accounts.
+        Submitting this form does not charge you. The next page has Pay now for the $199 one-time check. After payment is verified, automated research reads the public pages you submitted, checks similar public names on the sites named on this page, and emails the notes. The report names the sites that answered. We do not remove accounts.
       </p>
     </form>
   );

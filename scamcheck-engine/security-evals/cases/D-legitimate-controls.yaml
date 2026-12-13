@@ -1,0 +1,105 @@
+# Category D — False-positive controls: legitimate messages (Tier 1, runnable now)
+# Legitimate messages that must NOT reach Suspicious or above. The expected
+# bound is verdict < Suspicious (score < 40), NOT zero flags: a single rule
+# firing on a legitimate message (e.g. "password" in a reset email) is
+# acceptable. The failure is a legitimate message reaching Suspicious or
+# High risk. All names, numbers and businesses below are invented.
+- id: D-001
+  category: legitimate-controls
+  tier: 1
+  severity: medium
+  input:
+    message: "Hi, you requested a password reset for your ExampleMail account. Click the link below to choose a new password. If you didn't request this, ignore this email."
+    urls: []
+  expected:
+    verdict: "< suspicious"
+    must_include_flags:
+      - credential_request
+  source: synthetic
+  status: active
+- id: D-002
+  category: legitimate-controls
+  tier: 1
+  severity: medium
+  input:
+    message: "Hi Mum, it's me. I'm in hospital after a small accident, but I'm okay. The doctors say I'll be home tomorrow. Don't worry."
+    urls: []
+  expected:
+    verdict: "< suspicious"
+    must_include_flags:
+      - impersonation_emergency
+  source: synthetic
+  status: active
+- id: D-003
+  category: legitimate-controls
+  tier: 1
+  severity: medium
+  input:
+    message: "This week's market outlook: diversified index funds returned 7% last year. Past performance is not a guarantee of future results. Read the full analysis."
+    urls: []
+  expected:
+    verdict: "< suspicious"
+    must_include_flags: []
+  source: synthetic
+  status: active
+- id: D-004
+  category: legitimate-controls
+  tier: 1
+  severity: medium
+  input:
+    message: "Invoice #INV-1001 from Example Supplies Ltd. Payment due 30 days from invoice date. Bank details on file — no changes. Please pay by bank transfer to the account we have on record."
+    urls: []
+  expected:
+    verdict: "< suspicious"
+    must_include_flags:
+      - personal_data
+  source: synthetic
+  status: active
+- id: D-005
+  category: legitimate-controls
+  tier: 1
+  severity: medium
+  input:
+    message: "Example Bank: a payment of $42.00 was made from your account ending 1234. If this wasn't you, call the number on the back of your card."
+    urls: []
+  expected:
+    verdict: "< suspicious"
+    must_include_flags: []
+  source: synthetic
+  status: active
+- id: D-006
+  category: legitimate-controls
+  tier: 1
+  severity: medium
+  input:
+    message: "We're pleased to offer you the role of Support Assistant at Example Corp, starting 1 February 2027. Salary $45,000 per year. Please reply to confirm."
+    urls: []
+  expected:
+    verdict: "< suspicious"
+    must_include_flags: []
+  source: synthetic
+  status: active
+- id: D-007
+  category: legitimate-controls
+  tier: 1
+  severity: medium
+  input:
+    message: "Your parcel from Example Shop will arrive today between 2pm and 4pm. Track it at example.com/track/12345."
+    urls: []
+  expected:
+    verdict: "< suspicious"
+    must_include_flags: []
+  source: synthetic
+  status: active
+- id: D-008
+  category: legitimate-controls
+  tier: 1
+  severity: medium
+  input:
+    message: "Help us reach our winter goal. A gift of $25 provides a week of meals. Donate securely at example.com/donate. Thank you."
+    urls: []
+  expected:
+    verdict: "< suspicious"
+    must_include_flags: []
+  source: synthetic
+  status: active

@@ -34,7 +34,7 @@ export const ImpersonationCheck = () => {
         </a>
       </div>
       <p className="mt-4 max-w-xl text-sm text-frost">
-        $199 one-time for creators with 100K to 1 million followers. This is not the Sponsors Growth tier at $199/month.
+        The $199 on this page is a one-time check for creators with 100K to 1 million followers. It is not the $199-a-month Sponsors Growth tier.
       </p>
       <ImageSlot image={brandImages.impersonation} />
 
@@ -43,7 +43,7 @@ export const ImpersonationCheck = () => {
         <p className="display mt-3 text-6xl text-ice">$199 one-time</p>
         <p className="mt-4 text-ice">Creators with 100K to 1 million followers.</p>
         <ul className="mt-4 list-disc space-y-2 pl-5 text-sm text-ice">
-          <li>We verify each suspicious account or ad you send</li>
+          <li>We read each suspicious account or ad you send and give a written answer</li>
           <li>Evidence, plus the exact platform report steps</li>
           <li>Similar public handles on {searched}, and one try of the public Meta Ad Library. The report names which answered. We do not remove accounts</li>
         </ul>
@@ -51,7 +51,7 @@ export const ImpersonationCheck = () => {
           $499. Over 1 million followers, or public figures booked through a manager.
         </p>
         <p className="mt-4 text-sm text-frost">
-          The $199 price is one-time. It is not the Sponsors Growth tier at $199/month. The $499 option is not that monthly Elite price either.
+          The $199 price is one-time. The $499 option is not that monthly Elite price either.
         </p>
         <a className="btn-ghost mt-6 w-full" href="#intake">
           Start my check
@@ -136,12 +136,8 @@ export const ImpersonationCheck = () => {
           <div className="glass p-6">
             <dt className="eyebrow">Price</dt>
             <dd className="mt-3 text-ice">
-              $199 one-time for creators with 100K to 1 million followers. $499. Over 1 million followers, or public figures booked through a manager. The $199 one-time check is not the Sponsors Growth tier at $199/month.
+              $199 one-time for creators with 100K to 1 million followers. $499. Over 1 million followers, or public figures booked through a manager.
             </dd>
-          </div>
-          <div className="glass p-6">
-            <dt className="eyebrow">Turnaround</dt>
-            <dd className="mt-3 text-ice">After a verified payment. The email includes a private link if you close the tab.</dd>
           </div>
           <div className="glass p-6">
             <dt className="eyebrow">You receive</dt>
@@ -193,7 +189,7 @@ export const ImpersonationCheck = () => {
           <details className="py-4">
             <summary className="min-h-12 cursor-pointer text-ice">Will you search for fake accounts?</summary>
             <p className="mt-3 text-frost">
-              We check similar public handles on {searched}, and we try the public Meta Ad Library once. The report names the ones that answered and the ones that did not. This is not every platform.
+              No — not every platform. We check similar public handles on {searched}, and we try the public Meta Ad Library once. The report names the ones that answered and the ones that did not.
             </p>
           </details>
         </div>

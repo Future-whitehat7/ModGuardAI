@@ -3,7 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { ACCESS_TOKEN_KEY, readAccessToken } from '../config/accessToken';
 import { riskTier } from '../lib/riskTier';
 
-const CONTACT = 'mailto:samuel.fagbamigbe@modguardai.org?subject=Impersonation%20Check';
+const CONTACT = 'mailto:samuel.Fagbamigbe@modguardai.org?subject=Impersonation%20Check';
 
 type Load = 'none' | 'loading' | 'unavailable' | 'ready';
 type Report =
@@ -231,7 +231,7 @@ function ReadyOrder({ status }: { status: ReadyStatus }) {
             Pay now
           </a>
           <p className="measure mt-4 text-sm text-frost">
-            Pay now for the $199 one-time check. That Stripe payment is not the Sponsors Growth tier at $199/month. Opening the link does not mark an order paid.
+            Pay now for the $199 one-time check. Opening the link does not mark an order paid.
           </p>
         </div>
       ) : null}
@@ -239,7 +239,7 @@ function ReadyOrder({ status }: { status: ReadyStatus }) {
         <div className="mt-8">
           <p className="measure text-frost">
             You selected the $499 option: Over 1 million followers, or public figures booked through a manager. That option does not use the $199 one-time Stripe link. Email{' '}
-            <a href={CONTACT}>samuel.fagbamigbe@modguardai.org</a>. This page cannot confirm that email or a payment.
+            <a href={CONTACT}>samuel.Fagbamigbe@modguardai.org</a>. This page cannot confirm that email or a payment.
           </p>
           <a className="btn-accent mt-8" href={CONTACT}>
             Email about the $499 option
