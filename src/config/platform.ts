@@ -37,7 +37,7 @@ export const protectionTiers: ProtectionTier[] = [
     id: 'starter',
     name: 'Starter',
     audience: 'Small creators (under 100K followers)',
-    purpose: 'A smaller audience, before a copy of the account has much room.',
+    purpose: 'Sponsors Starter is for smaller accounts, before a copycat has room to grow.',
     prices: [
       { label: '$49/week', detail: 'week' },
       { label: '$99/month', detail: 'month' },
