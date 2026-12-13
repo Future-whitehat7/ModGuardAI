@@ -45,7 +45,7 @@ export function TierColumns({ onAsk }: { onAsk: (tier: TierId) => void }) {
         const price =
           tier.id === 'starter'
             ? starterPrice === 'week'
-              ? '$49/week'
+              ? '$23/week'
               : '$99/month'
             : tier.prices[0]?.label;
         return (
@@ -61,7 +61,7 @@ export function TierColumns({ onAsk }: { onAsk: (tier: TierId) => void }) {
                   aria-pressed={starterPrice === 'week'}
                   onClick={() => setStarterPrice('week')}
                 >
-                  $49/week
+                  $23/week
                 </button>
                 <button
                   type="button"

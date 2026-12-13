@@ -39,7 +39,7 @@ export const protectionTiers: ProtectionTier[] = [
     audience: 'Small creators (under 100K followers)',
     purpose: 'A smaller audience, before a copy of the account has much room.',
     prices: [
-      { label: '$49/week', detail: 'week' },
+      { label: '$23/week', detail: 'week' },
       { label: '$99/month', detail: 'month' },
     ],
     includes: [
