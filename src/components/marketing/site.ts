@@ -25,7 +25,7 @@ export function metaForPath(pathname: string): RouteMeta {
     return {
       title: 'About ModGuard AI | ScamCheck',
       description:
-        'ModGuard AI is an AI safety studio. ScamCheck, a free AI scam checker, is the first live tool. Impersonation Check verifies accounts and ads you send. $199 one-time.',
+        'ModGuard AI is an AI safety studio. ScamCheck is a free AI scam checker. Impersonation Check verifies accounts and ads you send. $199 one-time.',
     };
   }
   if (path === '/scamcheck') {

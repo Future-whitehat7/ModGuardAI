@@ -52,7 +52,6 @@ export function GiveBack() {
 
       <section className="mt-14" aria-labelledby="log-title">
         <h2 id="log-title" className="display text-3xl text-ice">Hire log</h2>
-        <p className="mt-3 text-sm text-frost">Last updated {log.updated || '2026-11-17'}.</p>
         <div className="hire-scroll mt-5">
           <table className="hire-log" aria-label="Confirmed Give back hires">
             <thead>

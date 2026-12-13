@@ -121,7 +121,7 @@ export const LandingPage = () => {
       <section className="page-section" aria-labelledby="scamcheck-title">
         <div className="mx-auto w-full max-w-6xl px-4 sm:px-6">
           <p className="eyebrow">ScamCheck</p>
-          <h2 id="scamcheck-title" className="display section-display mt-4 text-ice">A message checked in seconds.</h2>
+          <h2 id="scamcheck-title" className="display section-display mt-4 text-ice">A message checked.</h2>
           <div className="section-rule" aria-hidden="true" />
           <p className="mt-4 max-w-2xl text-lg leading-relaxed text-frost">
             Paste a message, link, call, screenshot, or a card statement. The verdict shows on ScamCheck.
