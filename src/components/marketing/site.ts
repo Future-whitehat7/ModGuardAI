@@ -73,7 +73,7 @@ export function metaForPath(pathname: string): RouteMeta {
     return {
       title: 'ModGuard Daily | ModGuard AI',
       description:
-        'Public cybersecurity and AI reporting, posts from public platforms, a prompt generator, and sponsor placements. Every item links to its source.',
+        'Signal — ModGuardAI’s daily intelligence: public cybersecurity and AI reporting, posts from public platforms, a prompt generator, and sponsor placements. Every item links to its source.',
     };
   }
   if (path === '/give-back') {
