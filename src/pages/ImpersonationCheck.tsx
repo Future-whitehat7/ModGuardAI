@@ -43,7 +43,7 @@ export const ImpersonationCheck = () => {
         <p className="display mt-3 text-6xl text-ice">$199 one-time</p>
         <p className="mt-4 text-ice">Creators with 100K to 1 million followers.</p>
         <ul className="mt-4 list-disc space-y-2 pl-5 text-sm text-ice">
-          <li>We verify each suspicious account or ad you send</li>
+          <li>We read each suspicious account or ad you send and give a written answer</li>
           <li>Evidence, plus the exact platform report steps</li>
           <li>Similar public handles on {searched}, and one try of the public Meta Ad Library. The report names which answered. We do not remove accounts</li>
         </ul>
@@ -189,7 +189,7 @@ export const ImpersonationCheck = () => {
           <details className="py-4">
             <summary className="min-h-12 cursor-pointer text-ice">Will you search for fake accounts?</summary>
             <p className="mt-3 text-frost">
-              We check similar public handles on {searched}, and we try the public Meta Ad Library once. The report names the ones that answered and the ones that did not. This is not every platform.
+              No — not every platform. We check similar public handles on {searched}, and we try the public Meta Ad Library once. The report names the ones that answered and the ones that did not.
             </p>
           </details>
         </div>
