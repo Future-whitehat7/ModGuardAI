@@ -89,7 +89,13 @@ export function SponsorInquiry({ initialTier = 'starter' }: { initialTier?: Tier
           The form did not go through. Try again in a moment.
         </p>
       )}
-      <button className="btn-accent mt-4" type="submit" disabled={status === 'sending'}>
+      <button
+        className="btn-accent mt-4"
+        type="submit"
+        disabled={status === 'sending'}
+        data-mg-event="contact_click"
+        data-mg-placement="sponsor-inquiry"
+      >
         {status === 'sending' ? 'Sending…' : 'Send inquiry'}
       </button>
     </form>

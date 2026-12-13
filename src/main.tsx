@@ -7,6 +7,9 @@ import '@fontsource/jetbrains-mono/latin-400.css';
 import App from './App.tsx';
 import './index.css';
 import { ToastProvider } from './context/ToastContext.tsx';
+import { initAnalytics } from './lib/analytics.ts';
+
+initAnalytics();
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
