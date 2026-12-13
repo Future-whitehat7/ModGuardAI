@@ -1,9 +1,7 @@
 import { useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { DailyHub } from '../components/daily/DailyHub';
-import { PromptGenerator } from '../components/daily/PromptGenerator';
 import { SocialBuzz } from '../components/daily/SocialBuzz';
-import { SponsorDaily } from '../components/daily/SponsorDaily';
 import { useDailyFeed } from '../components/daily/useDailyFeed';
 
 /** Secondary content, closed until the user asks for it. */
@@ -48,20 +46,6 @@ export function Daily() {
           </Disclosure>
         ) : null}
         {ready && feed && feed.posts.length === 0 ? <p className="daily-note">Posts are not available right now.</p> : null}
-      </section>
-      <section className="daily-block" aria-labelledby="daily-prompt">
-        <span className="daily-rule" aria-hidden="true" />
-        <h2 id="daily-prompt" className="display text-4xl text-ice">Make a prompt</h2>
-        <p className="daily-note">Pick a preset, add context, copy. Nothing here is sent to a model.</p>
-        <PromptGenerator />
-      </section>
-      <section className="daily-block" aria-labelledby="daily-sponsor">
-        <span className="daily-rule" aria-hidden="true" />
-        <h2 id="daily-sponsor" className="display text-4xl text-ice">Sponsor</h2>
-        <p className="daily-note">Placements are labeled. None yet.</p>
-        <Disclosure id="daily-sponsor-placements" closedLabel="See them" openLabel="Hide them">
-          <SponsorDaily />
-        </Disclosure>
       </section>
       <footer className="daily-finish">
         <p>That's the whole page.</p>
