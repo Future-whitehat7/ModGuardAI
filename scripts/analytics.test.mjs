@@ -9,15 +9,17 @@ import {
   trackEvent,
 } from '../src/lib/analytics.ts';
 
-test('only the four approved events are tracked', () => {
+test('only the five approved events are tracked', () => {
   assert.deepEqual([...TRACKED_EVENTS], [
     'pilot_cta_click',
     'pilot_application_start',
     'pilot_application_submit',
     'contact_click',
+    'verify_waitlist_click',
   ]);
   assert.equal(isTrackedEvent('contact_click'), true);
   assert.equal(isTrackedEvent('pilot_application_submit'), true);
+  assert.equal(isTrackedEvent('verify_waitlist_click'), true);
   assert.equal(isTrackedEvent('pageview'), false);
   assert.equal(isTrackedEvent('signup'), false);
   assert.equal(isTrackedEvent(''), false);
@@ -58,6 +60,26 @@ test('trackEvent sends only the event name and placement when Umami is present',
     // Unapproved event names never reach Umami.
     assert.equal(trackEvent('pageview'), false);
     assert.equal(seen.length, 2);
+  } finally {
+    // @ts-expect-error test teardown: restore Node's no-window state.
+    delete globalThis.window;
+  }
+});
+
+test('verify_waitlist_click sends with its placement, placement only', () => {
+  const seen = [];
+  globalThis.window = {
+    umami: { track: (event, data) => seen.push([event, data]) },
+  };
+  try {
+    // The three "Join the waitlist" links on the home page use these placements.
+    assert.equal(cleanPlacement('home-verify-door'), 'home-verify-door');
+    assert.equal(cleanPlacement('home-verify-section'), 'home-verify-section');
+    assert.equal(cleanPlacement('home-pricing'), 'home-pricing');
+    assert.equal(trackEvent('verify_waitlist_click', 'home-verify-door'), true);
+    assert.deepEqual(seen, [['verify_waitlist_click', { placement: 'home-verify-door' }]]);
+    assert.equal(trackEvent('verify_waitlist_click', 'home-pricing'), true);
+    assert.deepEqual(seen[1], ['verify_waitlist_click', { placement: 'home-pricing' }]);
   } finally {
     // @ts-expect-error test teardown: restore Node's no-window state.
     delete globalThis.window;
