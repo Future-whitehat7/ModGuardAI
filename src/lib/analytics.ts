@@ -1,7 +1,7 @@
 // Privacy-first event tracking for ModGuardAI, via Umami Cloud (free Hobby tier).
 //
 // Rules, agreed with the founder (2 Dec 2026):
-// - Only the four events below are ever sent. Anything else is dropped.
+// - Only the five events below are ever sent. Anything else is dropped.
 // - No personal data travels with an event: the only payload field allowed is
 //   `placement`, a short fixed label naming where on the site the action
 //   happened. Names, emails, message text, URLs and free-text values never do.
@@ -26,6 +26,7 @@ export const TRACKED_EVENTS = [
   'pilot_application_start',
   'pilot_application_submit',
   'contact_click',
+  'verify_waitlist_click',
 ] as const;
 
 export type TrackedEvent = (typeof TRACKED_EVENTS)[number];

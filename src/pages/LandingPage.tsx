@@ -78,7 +78,7 @@ export const LandingPage = () => {
               <p className="mt-3 leading-relaxed text-frost">Supplier bank-detail changes are verified through a trusted channel before any payment moves. For businesses of 1–50 people.</p>
               <p className="tier-price">$99 / month</p>
               <a className="offer-link" href="#verify">See how Verify works</a>
-              <a className="offer-link" href={VERIFY_WAITLIST}>Join the waitlist</a>
+              <a className="offer-link" href={VERIFY_WAITLIST} data-mg-event="verify_waitlist_click" data-mg-placement="home-verify-door">Join the waitlist</a>
             </article>
             <article className="glass plate">
               <p className="eyebrow">Check messages</p>
@@ -114,7 +114,7 @@ export const LandingPage = () => {
           </ol>
           <p className="tier-price mt-8">$99 / month</p>
           <a className="offer-link" href="#pricing">See what it costs</a>
-          <a className="offer-link" href={VERIFY_WAITLIST}>Join the waitlist</a>
+          <a className="offer-link" href={VERIFY_WAITLIST} data-mg-event="verify_waitlist_click" data-mg-placement="home-verify-section">Join the waitlist</a>
         </div>
       </section>
 
@@ -176,7 +176,7 @@ export const LandingPage = () => {
               <h3 className="display text-3xl text-ice">Verify</h3>
               <p className="tier-price">$99 / month</p>
               <a className="offer-link" href="#verify">See how Verify works</a>
-              <a className="offer-link" href={VERIFY_WAITLIST}>Join the waitlist</a>
+              <a className="offer-link" href={VERIFY_WAITLIST} data-mg-event="verify_waitlist_click" data-mg-placement="home-pricing">Join the waitlist</a>
             </article>
             <article className="glass plate">
               <h3 className="display text-3xl text-ice">ScamCheck</h3>
