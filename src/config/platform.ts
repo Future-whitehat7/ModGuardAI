@@ -5,8 +5,6 @@ export const OG_IMAGE_URL = 'https://modguardai.org/og.png';
 export const OG_IMAGE_WIDTH = '1347';
 export const OG_IMAGE_HEIGHT = '380';
 export const SCAMCHECK_FAQ_URL = 'https://scamcheck.modguardai.org/faq';
-export const PLAYBOOK_URL = 'https://scamcheck.modguardai.org/playbook';
-export const PLAYBOOK_CHECKOUT_URL = 'https://buy.stripe.com/14AcN60EMdcW9Rj8gj4ZG05';
 
 /** $199 one-time Impersonation Check. Not the Sponsors Growth tier at $199/month. */
 export const IMPERSONATION_CHECKOUT_URL = 'https://buy.stripe.com/28E6oIgDKc8S8NfdAD4ZG07';

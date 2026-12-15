@@ -1,8 +1,8 @@
 import { insightBySlug } from '../../content/insights';
-import { PLAYBOOK_URL, SCAMCHECK_URL } from '../../config/platform';
+import { SCAMCHECK_URL } from '../../config/platform';
 
 export const SITE_URL = 'https://modguardai.org';
-export { PLAYBOOK_URL, SCAMCHECK_URL };
+export { SCAMCHECK_URL };
 export const SCAMCHECK_LABEL = 'ScamCheck';
 
 export const DEFAULT_TITLE = 'ModGuard AI — Free AI Scam Checker | ScamCheck';
@@ -133,5 +133,4 @@ export const menuLinks: SiteLink[] = [
   { label: 'Home', href: '/' },
   ...primaryLinks,
   { label: 'About', href: '/about' },
-  { label: 'Playbook', href: PLAYBOOK_URL, external: true },
 ];
