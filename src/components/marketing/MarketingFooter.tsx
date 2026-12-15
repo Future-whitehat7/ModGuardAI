@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { Logo } from '../brand/Logo';
-import { PLAYBOOK_URL, SCAMCHECK_URL } from '../../config/platform';
+import { SCAMCHECK_URL } from '../../config/platform';
 
 const links = [
   { label: 'Home', href: '/' },
@@ -13,7 +13,6 @@ const links = [
   { label: 'Give back', href: '/give-back' },
   { label: 'Community', href: '/community' },
   { label: 'Defence drill', href: '/defence-drill' },
-  { label: 'ModGuard Scam Defense Playbook', href: PLAYBOOK_URL, external: true },
 ];
 
 export function MarketingFooter() {
